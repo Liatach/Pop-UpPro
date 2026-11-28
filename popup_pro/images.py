@@ -251,7 +251,8 @@ def sync(scene):
     if bsdf is None:
         return
     want = [pl for pl in st.images if pl.image is not None and pl.piece in meta["pieces"]]
-    sig = "v3;" + ";".join(f"{pl.uid}:{pl.image.name}:{pl.piece}:{pl.side}:{pl.metallic > 0}"
+    over = bpy.data.images.get(N(scene, "Pop-up Ink Over"))
+    sig = f"v4;{over is not None};" + ";".join(f"{pl.uid}:{pl.image.name}:{pl.piece}:{pl.side}:{pl.metallic > 0}"
                            for pl in want)
     if nt.get("pop_images") != sig:
         _rebuild_nodes(scene, mat, bsdf, want, meta)
@@ -266,7 +267,8 @@ def _rebuild_nodes(scene, mat, bsdf, want, meta):
     src = _base_source(nt, bsdf)
     _clear(nt, keep=src.node)
     _shine(nt, bsdf, None)
-    if not want:
+    over = bpy.data.images.get(N(scene, "Pop-up Ink Over"))
+    if not want and over is None:
         if src.node.name == f"{PREFIX}.source":  # back to the plain value
             bsdf.inputs["Base Color"].default_value = tuple(src.default_value)
             nt.nodes.remove(src.node)
@@ -395,8 +397,39 @@ def _rebuild_nodes(scene, mat, bsdf, want, meta):
                 nt.links.new(metal, both.inputs[0])
                 nt.links.new(mt.outputs[0], both.inputs[1])
                 metal = both.outputs[0]
+    if over is not None:
+        prev = _ink_over(nt, over, uvn, geo, prev, x0 + 120, y0 + 260)
     nt.links.new(prev, bsdf.inputs["Base Color"])
     _shine(nt, bsdf, metal)
+
+
+def _ink_over(nt, img, uvn, geo, prev, x, y):
+    """The ink layers drawn over the images: their own UDIM image on the art
+    UVs, over everything else on the front. (Its .opacity node is what a
+    bake turns off: the export lays it over the images itself.)"""
+    def node(kind, tag, dx, **kw):
+        n = nt.nodes.new(kind)
+        n.name = n.label = f"{PREFIX}.inkover.{tag}"
+        n.location = x + dx, y
+        for a, v in kw.items():
+            setattr(n, a, v)
+        return n
+    tex = node("ShaderNodeTexImage", "tex", -600, image=img, extension="CLIP")
+    nt.links.new(uvn.outputs["UV"], tex.inputs["Vector"])
+    front = node("ShaderNodeMath", "front", -420, operation="SUBTRACT")
+    front.inputs[0].default_value = 1.0
+    nt.links.new(geo.outputs["Backfacing"], front.inputs[1])
+    f = node("ShaderNodeMath", "f", -300, operation="MULTIPLY")
+    nt.links.new(tex.outputs["Alpha"], f.inputs[0])
+    nt.links.new(front.outputs[0], f.inputs[1])
+    op = node("ShaderNodeMath", "opacity", -180, operation="MULTIPLY")
+    nt.links.new(f.outputs[0], op.inputs[0])
+    op.inputs[1].default_value = 1.0
+    mix = node("ShaderNodeMix", "mix", -40, data_type="RGBA")
+    nt.links.new(op.outputs[0], mix.inputs["Factor"])
+    nt.links.new(prev, mix.inputs["A"])
+    nt.links.new(tex.outputs["Color"], mix.inputs["B"])
+    return mix.outputs["Result"]
 
 
 def _set_values(nt, pl, meta):

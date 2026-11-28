@@ -8,6 +8,9 @@ from .base import arcade, Hinge, Host, Panel, Piece, T_MIN, TAB_LIFT
 from .geom import ccw, clip_halfplane, frame, hinge_frame_2d
 
 
+
+MID_SET = 24.0  # (degrees: an angled box fold's middle, bent on its centre crease)
+
 class BoxFolds:
     """Box fold builders. Mixed into Model (model.py)."""
 
@@ -349,13 +352,31 @@ class BoxFolds:
         tr = max(30.0, min(120.0, self.t_ref))
         O, dL, dR, n, l, r, Y, nl, nr = page(tr)
         gap = (l + r).normalized()
-        # the branch reaching into the gap between the pages
+        # the branch reaching into the gap between the pages. Three creases:
+        # paper never lies dead flat across a crease it has been folded on, so
+        # the middle keeps its centre crease bent a little (MID_SET degrees)
+        # the way it folds as the card shuts, even opened right out
+        # (near flat open the strip has to lie flat on the page, so the bend
+        # eases off there to what its creases allow)
         s0 = math.sin(mu)
         sym = max((1.0, -1.0), key=lambda s_: self._cones(dL, cb, n, s0, s_)[0].dot(gap))
 
+        def s_mid(dL, n):
+            if not two:
+                return s0
+            ok = lambda ps: self._cones(dL, cb, n, s0 * math.cos(0.5 * ps), sym)[1] >= 0.0  # noqa: E731
+            ps = math.radians(MID_SET)
+            if not ok(ps):
+                lo, hi = 0.0, ps
+                for _ in range(24):
+                    mid = 0.5 * (lo + hi)
+                    lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+                ps = 0.8 * lo
+            return s0 * math.cos(0.5 * ps)
+
         def c_sym(t):
             O, dL, dR, n, *_ = page(t)
-            c1, k2 = self._cones(dL, cb, n, s0, sym)
+            c1, k2 = self._cones(dL, cb, n, s_mid(dL, n), sym)
             c2 = c1 - 2.0 * c1.dot(n) * n  # its mirror image
             return O, dL, dR, c1, c2, k2
 
@@ -390,6 +411,15 @@ class BoxFolds:
                 cbr = max((1.0, -1.0), key=lambda s_: self._cones(
                     c1x, math.cos(mu), n_, 0.0, s_)[0].dot(nl_ + nr_))
 
+        if two:
+            # (which way the centre crease bends: the way it goes on folding
+            # as the card shuts)
+            c1r, nr_ = c_sym(tr)[3], page(tr)
+            cbo = max((1.0, -1.0), key=lambda s_: self._cones(
+                c1r, math.cos(mu), nr_[3], 0.0, s_)[0].dot(nr_[7] + nr_[8]))
+            if t_s is not None:
+                cbo = cbr
+
         def dirs_at(t):
             if t_s is not None and t < t_s:
                 O, dL, dR, n, l, r, Y, nl, nr = page(t)
@@ -398,6 +428,8 @@ class BoxFolds:
                 ax = self._cones(c1, math.cos(mu), n, 0.0, cbr)[0]
                 return O, dL, dR, c1, ax, c2
             O, dL, dR, c1, c2, _ = c_sym(t)
+            if two:
+                return O, dL, dR, c1, self._cones(c1, math.cos(mu), page(t)[3], 0.0, cbo)[0], c2
             return O, dL, dR, c1, (c1 + c2).normalized(), c2
 
         cache = {}

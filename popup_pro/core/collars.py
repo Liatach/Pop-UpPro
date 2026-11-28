@@ -454,16 +454,28 @@ class Collars:
             # pattern: x along the edge from q0, y out from it (up the railing)
             to_pat = lambda u, v, q0=q0, d=d, nrm=nrm: q0 + d * u + nrm * v  # noqa: E731
 
-            def parts(u0, u1):
-                L1 = u1 - u0
-                if cren and rh >= 4.0 and L1 > 2.0:
-                    n_ = max(1, int(round(L1 / 5.0)))
+            # the whole run to the corner (on round the curl if it has one),
+            # so the battlements are laid out once along it: an odd count,
+            # a merlon at each end, the corner's included, even where the
+            # strip bends from the floor onto its curl
+            run = L_
+            cn0 = f"{hn}Curl"
+            if cn0 in self.panels:
+                onc0 = [Vector(q) for q in self.panels[cn0].polys[0]
+                        if abs((Vector(q) - Xc_).dot(nrm)) < 1e-4]
+                if len(onc0) >= 2:
+                    run = max(run, max((q - q0).dot(d) for q in onc0))
+
+            def parts(u0, u1, run=run):
+                if cren and rh >= 4.0 and run > 2.0:
+                    n_ = max(1, int(round(run / 5.0)))
                     n_ += 1 - n_ % 2
-                    seg, dep = L1 / n_, min(0.4 * rh, 3.0)
-                    ps = [[(u0, 0.0), (u1, 0.0), (u1, rh - dep), (u0, rh - dep)]] + \
-                        [[(u0 + i * seg, rh - dep), (u0 + (i + 1) * seg, rh - dep),
-                          (u0 + (i + 1) * seg, rh), (u0 + i * seg, rh)]
-                         for i in range(0, n_, 2)]
+                    seg, dep = run / n_, min(0.4 * rh, 3.0)
+                    ps = [[(u0, 0.0), (u1, 0.0), (u1, rh - dep), (u0, rh - dep)]]
+                    for i in range(0, n_, 2):
+                        a_, b_ = max(u0, i * seg), min(u1, (i + 1) * seg)
+                        if b_ - a_ > 0.05:
+                            ps.append([(a_, rh - dep), (b_, rh - dep), (b_, rh), (a_, rh)])
                 else:
                     ps = [[(u0, 0.0), (u1, 0.0), (u1, rh), (u0, rh)]]
                 return [ccw([to_pat(u, v)[:] for u, v in q]) for q in ps]

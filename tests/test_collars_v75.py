@@ -198,12 +198,13 @@ for ang in (20.0, -25.0):
               for q in model.panels[f"{b}.MidR"].polys[0]]
         assert abs(min(hl) - min(hr)) < 0.05 and abs(max(hl) - max(hr)) < 0.05, (t, hl, hr)
 
-    # the centre stays flat (a shelf) open, folds well before shut
+    # the centre keeps a little bend open (paper tension, v0.97), folds well
+    # before shut
     def centre(t):
         a_ = model.panels[f"{b}.MidL"].asm(t).to_3x3() @ Vector((0, 0, 1))
         c_ = model.panels[f"{b}.MidR"].asm(t).to_3x3() @ Vector((0, 0, 1))
         return math.degrees(a_.angle(c_))
-    assert centre(120.0) < 1.0 and centre(10.0) > 90.0, (centre(120.0), centre(10.0))
+    assert 10.0 < centre(120.0) < 35.0 and centre(10.0) > 90.0, (centre(120.0), centre(10.0))
 faces_in_mesh("Box")
 export_svg.export(sc, svg)
 print("three creases: a shelf folding down its centre")

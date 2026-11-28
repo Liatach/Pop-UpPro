@@ -140,6 +140,18 @@ for v, n in (("DISC", 1), ("WHEELS", 2)):
     M = model()
     assert len([x for x in M.order if x.endswith(".Disc")]) == n
     clean(M, "Box1")
+# with a pair at both ends, each pair has its own disc (one, the other, both)
+for top, bot, n in (("FRONT", "NONE", 1), ("NONE", "TOP", 1), ("FRONT", "TOP", 2)):
+    reset()
+    assert bpy.ops.popup.add(kind="BOX", variant="WHEELS") == {"FINISHED"}
+    b = st.mechs[-1]
+    b.tri_disc, b.tri_disc_b = top, bot
+    assert "tri_disc_b" in set(props_shown(draw(ui.POPUP_PT_mechs)))
+    bpy.ops.popup.build()
+    assert not warns(), (top, bot, warns())
+    M = model()
+    assert len([x for x in M.order if x.endswith(".Disc")]) == n, (top, bot)
+    assert ("Box1discB.Disc" in M.order) == (bot != "NONE")
 # the disc can be hidden: the L piece's turning arm still shows the turn
 reset()
 b = add("BOX")

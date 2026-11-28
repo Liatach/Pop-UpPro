@@ -148,7 +148,8 @@ Paint flat or folded, import and position images or simply textures, then export
   way the art stays on the paper as it folds. Erase the paper see-through
   (round a drawing, say) and cut what's erased out.
 * **Ink Layers**: what you draw is kept as strokes on layers to hide, fade,
-  reorder and edit, and the paper is redrawn from them.
+  reorder and edit, and the paper is redrawn from them. Each layer goes under
+  the images placed on pieces or, with its picture button, over them.
 * Outside glue tabs print the art of the part they glue onto, so they
   disappear into the picture.
 * A built in animated movement test with one Open slider, on a rig that needs no Python
@@ -263,12 +264,14 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.97**: ink layers can go over placed images; V-folds added to other
+  pieces stand clear of the card; three-crease angled box folds keep a bend
+  in the middle; independent wheels on box fold corners; tower collar
+  battlements run on round the corners.
 * **0.96.1**: V-fold arch cuts in even triangles (no long slivers), a true
   Square arch (the old one is Rounded Square), plainer tooltips.
 * **0.96**: triangle, window-pane and round-corner openings; line exports
   can outline where the tabs glue.
-* **0.95.1**: a slotted piece stays in its slot open flat (it slipped under
-  its face).
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

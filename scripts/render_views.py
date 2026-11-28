@@ -79,6 +79,19 @@ def angled_box():
     return (0, 105, 15), 270
 
 
+def angled_three():
+    b = add("BOX", variant="ANGLED")
+    b.y, b.fan_creases = 90.0, "THREE"
+    return (0, 100, 15), 200, (0.6, -0.4, 0.7), (165.0, 130.0, 95.0)
+
+
+def vfold_on_cube():
+    c = add("CUBE")
+    c.y = 70.0
+    add("VFOLD", host=c.uid)
+    return (0, 85, 15), 230, (0.5, -0.6, 0.6)
+
+
 def cube_tower():
     c = add("CUBE")
     c.y, c.size, c.height = 105.0, 30.0, 45.0
@@ -340,7 +353,7 @@ def on_riser():
     return (0, 105, 25), 260, (0.25, -0.9, 0.45), (175.0, 120.0, 70.0)
 
 
-SCENES = dict(strut_cutaway=strut_cutaway, rect_lid=rect_lid, strut_lid=strut_lid, turning_disc=turning_disc, disc_close=disc_close, disc_hidden=disc_hidden, lid_host=lid_host, pair=pair, head=head, head_close=head_close, head_side=head_side, head_goblin=head_goblin, head_frown=head_frown, head_mouths=head_mouths, face_close=face_close, turning_wheels=turning_wheels, jack_flat=jack_flat, bite_steps=bite_steps, beak_bite=beak_bite, swing_arm=swing_arm, swing_bare=swing_bare, swing_shut=swing_shut, house=house, on_riser=on_riser, flapping_arms=flapping_arms, slotted=slotted, vfold_hole=vfold_hole, vfold_arches=vfold_arches, slot_open=slot_open, slotted_ears=slotted_ears, vfold_bite=vfold_bite, animal_face=animal_face, box_ends=box_ends, slotted_sheet=slotted_sheet, collar_tiers=collar_tiers, loop_cone=loop_cone, cone_lid=cone_lid,
+SCENES = dict(vfold_on_cube=vfold_on_cube, angled_three=angled_three, strut_cutaway=strut_cutaway, rect_lid=rect_lid, strut_lid=strut_lid, turning_disc=turning_disc, disc_close=disc_close, disc_hidden=disc_hidden, lid_host=lid_host, pair=pair, head=head, head_close=head_close, head_side=head_side, head_goblin=head_goblin, head_frown=head_frown, head_mouths=head_mouths, face_close=face_close, turning_wheels=turning_wheels, jack_flat=jack_flat, bite_steps=bite_steps, beak_bite=beak_bite, swing_arm=swing_arm, swing_bare=swing_bare, swing_shut=swing_shut, house=house, on_riser=on_riser, flapping_arms=flapping_arms, slotted=slotted, vfold_hole=vfold_hole, vfold_arches=vfold_arches, slot_open=slot_open, slotted_ears=slotted_ears, vfold_bite=vfold_bite, animal_face=animal_face, box_ends=box_ends, slotted_sheet=slotted_sheet, collar_tiers=collar_tiers, loop_cone=loop_cone, cone_lid=cone_lid,
               angled_box=angled_box, cube_tower=cube_tower)
 
 

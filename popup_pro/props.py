@@ -545,6 +545,9 @@ def fit_to_host(m, st):
             if m.kind == "VFOLD":
                 m.glue = m.height = s_
                 m.y = 0.3 * g
+                # (the half and the page open only as far as the half's own
+                # angle: a V leaning out past that pokes through the page)
+                m.alpha_l = m.alpha_r = min(m.alpha_l, 55.0)
                 return
             if m.kind == "STANDUP":
                 m.width = 0.3 * g
@@ -625,6 +628,9 @@ def fit_to_host(m, st):
                 m.img_w, m.img_h = 0.5 * ww, 1.4 * k
             elif m.kind == "VFOLD":
                 m.glue = m.height = k
+                # (a wall's foot opens only square: a V that leans out past
+                # it pokes through the page; this stands in the corner)
+                m.alpha_l = m.alpha_r = 50.0
             elif m.kind in ("TUBE", "PYRAMID"):
                 _fit_tube(m, k, ww, 0.0)
             m.y = 0.3 * ww
@@ -701,6 +707,8 @@ def fit_to_host(m, st):
             m.y = hy + 0.25 * w
         elif m.kind in ("TUBE", "PYRAMID"):
             _fit_tube(m, k, w, hy)
+        if host.kind == "STANDUP":
+            m.tab = min(m.tab, round(0.3 * k, 1))  # (a stand-up's leg is narrow)
     finally:
         st["live"] = was
 
@@ -838,6 +846,9 @@ def sync_folds(scene):
         split_crosses(st, next(x for x in st.mechs if x.uid == u))
     for m in st.mechs:  # (0.86.0's even bite steps: each its own, v0.86.2)
         migrate_bite(m)
+        # (before v0.97 a box fold's disc went on both pairs of triangles)
+        if "tri_disc_b" not in m and m.tri45 == "BOTH" and m.tri_disc != "NONE":
+            m["tri_disc_b"] = 1 if m.tri_disc == "FRONT" else 2
 
 
 def migrate_bite(m):
@@ -1012,11 +1023,54 @@ SHAPE_NAMES = {"QUAD": "V-fold", "TRI": "Beak", "BEAK_L": "Beak", "BEAK_R": "Bea
                "FAN": "Fan", "M": "M-fold", "ZIGZAG": "Zig-zag"}
 
 
+def _m_trouble(m, st):
+    """What goes wrong with M-fold m as it stands (its own warnings)."""
+    from .core.model import Model
+    lab = m.label or ""
+    try:
+        model = Model(st.card_dict(), [x.to_dict() for x in st.mechs])
+    except Exception:  # (any failure counts as trouble)
+        return ["failed"]
+    return [w for w in model.warnings if w.startswith(lab + ":")]
+
+
+def _settle_m(m, st):
+    """A V-fold just made an M-fold: the M's angles only meet over part of
+    the range of the V's, so take the first lean and lift (A, B) near the
+    stock A 80, B 60 that stands, opens and closes cleanly. On another piece
+    its own lean is tried first (it was set to stand clear of that piece's
+    corner)."""
+    a0 = m.alpha_l
+    tries = [(80.0, 60.0)] if not m.host_uid else [(a0, 60.0), (a0, 80.0)]
+    tries += [(a, b) for a in (80.0, 70.0, 65.0, 55.0, 50.0) for b in (60.0, 80.0, 70.0, 50.0)
+              if (a, b) not in tries]
+    m.symmetric = True
+    for a, b in tries:
+        m.alpha_l, m.phi_l = a, b
+        if not _m_trouble(m, st):
+            return
+    m.alpha_l, m.phi_l = tries[0]
+
+
 def _shape_changed(self, context):
     """A V-fold given another shape takes that shape's name (if it still has
     a made-up one) and, for an M-fold, angles that stand it up."""
     import re
     st = context.scene.popup if context and context.scene else None
+    if self.shape == "M" and st is not None:
+        # the M's own lengths sized to this V-fold: still the stock ones (made
+        # for a 40 mm glue line), or longer than its glue line or crease, they
+        # spawn outer panels out of all proportion to the halves
+        g, L = self.glue, self.height
+        if (self.m_inner, self.m_outer_len, self.m_outer_h) == (30.0, 30.0, 40.0) \
+                or self.m_inner > 0.9 * g or self.m_outer_h > 0.9 * L:
+            was = st.live
+            st["live"] = False
+            try:
+                self.m_inner = self.m_outer_len = round(max(3.0, min(30.0, 0.75 * g)), 1)
+                self.m_outer_h = round(max(3.0, min(40.0, 0.8 * L)), 1)
+            finally:
+                st["live"] = was
     new = SHAPE_NAMES.get(self.shape, "V-fold")
     bases = "|".join(re.escape(b) for b in set(SHAPE_NAMES.values()))
     mt = re.fullmatch(rf"({bases}) \d+", self.label or "")
@@ -1026,8 +1080,8 @@ def _shape_changed(self, context):
         try:
             if self.shape == "M":
                 # standing well up, opening flat: A 80, B 60, C = D 120, E = F 60
-                self.alpha_l, self.phi_l, self.symmetric = 80.0, 60.0, True
                 self.m_d, self.m_e, self.m_free = 120.0, 60.0, False
+                _settle_m(self, st)
             elif self.shape == "ZIGZAG":
                 # glue lines running down and out, the walls a way out on them
                 self.phi_l, self.symmetric = 120.0, True
@@ -1035,6 +1089,15 @@ def _shape_changed(self, context):
                 self.glue = min(self.glue, 25.0)
             from .ops import unique_label
             self.label = unique_label(st.mechs, new, self)
+        finally:
+            st["live"] = was
+    elif st is not None and self.shape == "M" and _m_trouble(self, st):
+        # (named by hand: its angles kept unless they don't make an M-fold)
+        was = st.live
+        st["live"] = False
+        try:
+            self.m_d, self.m_e, self.m_free = 120.0, 60.0, False
+            _settle_m(self, st)
         finally:
             st["live"] = was
     _changed(self, context)
@@ -1729,8 +1792,16 @@ class PopupMech(bpy.types.PropertyGroup):
          "triangles meet, turned by an L-shaped piece glued to the top triangle"),
         ("TOP", "On the Top", "A disc lying on the box's top, centred where the triangles "
          "meet, turned by an L-shaped piece glued to the front triangle")],
-        description="A disc (a wheel, a face, a dial) at each pair of triangles, turning "
-        "in its own plane as the card opens and closes")
+        description="A disc (a wheel, a face, a dial) at the pair of triangles (the top "
+        "pair, with a pair at both ends), turning in its own plane as the card opens and "
+        "closes")
+    tri_disc_b: EnumProperty(name="Bottom Pair's Disc", default="NONE", update=_changed,
+                             items=[
+                                 ("NONE", "None", "Just the triangles"),
+                                 ("FRONT", "On the Front", "A disc lying on the box's front"),
+                                 ("TOP", "On the Top", "A disc lying on the box's top")],
+                             description="With a pair of triangles at both ends: the bottom "
+                             "pair's own turning disc")
     disc_show: BoolProperty(name="Show the Disc", default=True, update=_changed,
                             description="Show the turning disc itself; off, only the L "
                             "piece's turning arm shows (glue paste-ons on either)")
@@ -2154,6 +2225,7 @@ class PopupMech(bpy.types.PropertyGroup):
                      peaks=self.peaks if self.kind == "BOX" else 1,
                      pleat=self.pleat, tri45=self.tri45, tri_size=self.tri_size,
                      tri_angle=self.tri_angle, tri_disc=self.tri_disc, disc_r=self.disc_r,
+                     tri_disc_b=self.tri_disc_b,
                      disc_show=self.disc_show,
                      rail=self.rail if self.kind == "BOX" else 0.0,
                      rail_open=self.rail_open, support=self.support, bays=self.bays,

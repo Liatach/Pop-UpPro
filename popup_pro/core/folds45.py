@@ -486,7 +486,10 @@ class Folds45:
             self.cut_panels |= {f"{key}L", f"{key}R"}
             if any(not self.crease(key, s_)[3] for s_ in self.samples):
                 self.warn(f"{lab}: its 45° triangles tear on this host")
+            # (each pair its own disc: a disc at both ends overlapped)
             disc = m.get("tri_disc", "NONE") or "NONE"
+            if which == "BOTH" and tag == "B":
+                disc = m.get("tri_disc_b", "NONE") or "NONE"
             if disc != "NONE":
                 self._disc(m, hc, key, tag, yp, h, disc, lab)
 

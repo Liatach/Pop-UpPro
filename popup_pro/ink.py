@@ -27,6 +27,7 @@ from .naming import N
 
 INK_LAYERS = "Pop-up Ink Layers"
 TILE = "pop_tile"  # per stroke: its piece's art tile (0: not placed yet)
+OVER = 1  # a layer's pass index: drawn over the images placed on the pieces
 BASE = "Pop-up Art Base"
 Z = Vector((0.0, 0.0, 1.0))
 
@@ -77,6 +78,13 @@ def new_layer(scene, name=None):
     la.frames.new(scene.frame_start)
     gp.layers.active = la
     return la
+
+
+def over_images(layer):
+    """Is this ink layer drawn over the images placed on pieces? (Under them,
+    it is painted into the paper's art; over them, into Pop-up Ink Over,
+    which the paper shows on top of the images.)"""
+    return layer.pass_index == OVER
 
 
 def editing(scene):
@@ -178,13 +186,14 @@ def _read(drawing, vals, want):
     return out
 
 
-def strokes_on(scene, num, frames):
+def strokes_on(scene, num, frames, over=None):
     """Every visible layer's strokes on one tile, bottom layer first, in
-    rest space: [(layer, [(points, attrs, cyclic)])]."""
+    rest space: [(layer, [(points, attrs, cyclic)])] (over: only the layers
+    over the images, True, or under them, False)."""
     fr = frames[num]
     out = []
     for la in layers(scene):
-        if la.hide:
+        if la.hide or (over is not None and over_images(la) != over):
             continue
         dr = _drawing(la, scene)
         _at, vals = _tiles(dr)
@@ -228,17 +237,30 @@ def update_paper(scene, tiles=None):
     todo = inked_tiles(scene) if tiles is None else set(tiles)
     obj = ink_object(scene, create=False)
     mats = list(obj.data.materials) if obj is not None else []
-    patches = {}
+    # layers over the images go on an image of their own, shown over them
+    any_over = any(over_images(la) for la in layers(scene))
+    over_img = bpy.data.images.get(N(scene, art.INK_OVER))
+    if any_over or over_img is not None:
+        over_img = art.blank_like(N(scene, art.INK_OVER), img)
+        over_img.use_fake_user = True
+    patches, over_p = {}, {}
     for num in sorted(todo):
         if num not in frames or num not in sizes:
             continue  # (its piece is gone: its strokes wait, should it come back)
         fr = frames[num]
-        lay = [] if bare else strokes_on(scene, num, frames)
-        got = art._render_strokes(scene, lay, (num, fr[0], fr[3], fr[4]), sizes[num], mats) \
-            if lay else None
-        patches[num] = [got] if got is not None else []
+        for over, into in ((False, patches), (True, over_p)):
+            if over and over_img is None:
+                continue
+            lay = [] if bare else strokes_on(scene, num, frames, over)
+            got = art._render_strokes(scene, lay, (num, fr[0], fr[3], fr[4]), sizes[num],
+                                      mats) if lay else None
+            into[num] = [got] if got is not None else []
     if not patches:
         return 0
+    if over_img is not None:
+        def clear(num, px):
+            px[...] = 0.0
+        art._paint_tiles(over_img, over_p, clear, alpha=True)
 
     def under(num, px):
         import numpy as np

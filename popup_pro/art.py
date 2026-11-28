@@ -21,6 +21,7 @@ from .naming import N
 from .build import ART_UV, TILE_MM
 
 ART_IMAGE = "Pop-up Art"
+INK_OVER = "Pop-up Ink Over"  # ink layers drawn over placed images (see the ink module)
 PRINT_IMAGE = "Pop-up Print"
 SKETCH = "Pop-up Sketch"
 INK = "Pop-up Ink"
@@ -633,12 +634,43 @@ def put_strokes(drawing, strokes):
     return first
 
 
-def _paint_tiles(img, layers, under=None):
+def blank_like(name, img):
+    """A packed UDIM image named name with img's tiles, sizes and all, every
+    pixel clear (made again if its tiles no longer match)."""
+    have = bpy.data.images.get(name)
+    want = {t.number: tuple(t.size) for t in img.tiles}
+    if have is not None and {t.number: tuple(t.size) for t in have.tiles} == want:
+        return have
+    tmp = tempfile.mkdtemp(prefix="popup_art_")
+    base = os.path.join(tmp, "art")
+    for num, (w, h) in want.items():
+        t = bpy.data.images.new("_pop_tile", max(1, w), max(1, h), alpha=True)
+        t.generated_color = (0.0, 0.0, 0.0, 0.0)
+        t.filepath_raw = f"{base}.{num}.png"
+        t.file_format = "PNG"
+        t.save()
+        bpy.data.images.remove(t)
+    new = bpy.data.images.load(f"{base}.{min(want)}.png")
+    new.source = "TILED"
+    new.filepath = base + ".<UDIM>.png"
+    new.reload()
+    new.pack()
+    new.filepath = ""
+    new.alpha_mode = "STRAIGHT"
+    if have is not None:
+        have.user_remap(new)
+        bpy.data.images.remove(have)
+    new.name = name
+    return new
+
+
+def _paint_tiles(img, layers, under=None, alpha=False):
     """Lay RGBA patches over tiles of a packed UDIM image: {tile: [(x0, y0,
     (h, w, 4))]} (straight alpha; the paper's own alpha, holes and all, is
     kept). under(tile number, pixels (h, w, 4)): called for each tile before
     its patches go on, to change what is underneath (the ink layers put
-    back the paper as it was before any ink)."""
+    back the paper as it was before any ink). alpha: the patches go over
+    with their alpha too (an image of ink alone, clear round it)."""
     import numpy as np
     tmpd = tempfile.mkdtemp(prefix="popup_art_")
     base = os.path.join(tmpd, "art")
@@ -664,6 +696,12 @@ def _paint_tiles(img, layers, under=None):
                     continue
                 d = dst[y0:y0 + ph, x0:x0 + pw]
                 a = px[:ph, :pw, 3:4]
+                if alpha:
+                    da = d[..., 3:4] * (1.0 - a)
+                    out = a + da
+                    d[..., :3] = (px[:ph, :pw, :3] * a + d[..., :3] * da) / np.maximum(out, 1e-6)
+                    d[..., 3:4] = out
+                    continue
                 d[..., :3] = px[:ph, :pw, :3] * a + d[..., :3] * (1.0 - a)
             t.pixels.foreach_set(dst.ravel())
             t.filepath_raw = fn

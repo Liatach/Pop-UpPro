@@ -128,6 +128,7 @@ def _add(st, kind):
     m = st.mechs.add()
     m.uid = uid
     m.kind = kind
+    m["tri_disc_b"] = 0  # (set: made since each pair had its own disc, v0.97)
     n = sum(1 for x in st.mechs if x.kind == kind)
     m.label = unique_label(st.mechs, NAMES[kind], m)
     H = st.card_dict()["H"]
@@ -378,6 +379,7 @@ def _as_disc(st, m, wheels):
     m.tri45 = "BOTH" if wheels else "TOP"
     m.tri_angle, m.tri_disc = 45.0, "FRONT"
     if wheels:
+        m.tri_disc_b = "FRONT"
         m.width, m.tri_size, m.disc_r = 90.0, 10.0, 13.0
         m.label = unique_label(st.mechs, "Turning wheels", m)
     else:
@@ -1145,11 +1147,13 @@ class POPUP_OT_ink_update(bpy.types.Operator):
 
 class POPUP_OT_ink_layer(bpy.types.Operator):
     """Ink layers: add one, pick the one new strokes go on, show or hide
-    one, move it up or down, or remove it with its strokes"""
+    one, put it over or under the images placed on pieces, move it up or
+    down, or remove it with its strokes"""
     bl_idname = "popup.ink_layer"
     bl_label = "Ink Layer"
     bl_options = {"REGISTER", "UNDO"}
     action: EnumProperty(items=[("ADD", "Add", ""), ("PICK", "Pick", ""), ("SHOW", "Show", ""),
+                                ("OVER", "Over Images", ""),
                                 ("UP", "Up", ""), ("DOWN", "Down", ""),
                                 ("REMOVE", "Remove", "")], default="ADD")
     index: IntProperty(default=-1)
@@ -1174,6 +1178,8 @@ class POPUP_OT_ink_layer(bpy.types.Operator):
             return {"FINISHED"}
         if self.action == "SHOW":
             la.hide = not la.hide
+        elif self.action == "OVER":
+            la.pass_index = 0 if ink.over_images(la) else ink.OVER
         elif self.action in ("UP", "DOWN"):
             gp.layers.move(la, self.action)
         elif self.action == "REMOVE":

@@ -1217,8 +1217,11 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
             if m.tri45 != "NONE":
                 col.prop(m, "tri_size")
                 col.prop(m, "tri_angle")
-                col.prop(m, "tri_disc")
-                if m.tri_disc != "NONE":
+                col.prop(m, "tri_disc", text="Top Pair's Disc" if m.tri45 == "BOTH"
+                         else "Turning Disc")
+                if m.tri45 == "BOTH":
+                    col.prop(m, "tri_disc_b")
+                if m.tri_disc != "NONE" or (m.tri45 == "BOTH" and m.tri_disc_b != "NONE"):
                     col.prop(m, "disc_show")
                     col.prop(m, "disc_r")
                 col.prop(m, "tri_pic_layout")
@@ -1631,6 +1634,9 @@ def _ink_layers(lay, context):
         op = row.operator("popup.ink_layer", text="",
                           icon="HIDE_ON" if la.hide else "HIDE_OFF")
         op.action, op.index = "SHOW", i
+        op = row.operator("popup.ink_layer", text="", icon="IMAGE_DATA",
+                          depress=ink.over_images(la))
+        op.action, op.index = "OVER", i
         op = row.operator("popup.ink_layer", text="", icon="TRIA_UP")
         op.action, op.index = "UP", i
         op = row.operator("popup.ink_layer", text="", icon="TRIA_DOWN")

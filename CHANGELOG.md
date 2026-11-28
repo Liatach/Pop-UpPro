@@ -3,6 +3,27 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.97.0**: **Ink Layers** can go **over the images** placed on pieces:
+  each layer has a picture button; on, its strokes go on an image of their
+  own (Pop-up Ink Over) that the paper shows over the placed images, and the
+  export lays it over them too (off, as before, they are painted into the
+  paper's art, under the images). A **V-fold added to a cube, tube or
+  another V-fold** now leans less (half angle 50 or 55 instead of 80), so it
+  stands in the corner instead of poking through the card opened flat; on a
+  stand-up its tabs are narrower to fit the leg. A V-fold made an
+  **M-fold** gets outer panels sized to it (a small V no longer sprouts the
+  stock 30-40 mm ones), and lean and lift that make the M stand, open and
+  close (on another piece its own lean is tried first; a hand-named one keeps
+  its angles unless they don't work). **Angled box folds with three
+  creases**: the middle no longer lies dead flat like a shelf while the card
+  is open; its centre crease keeps a bend (24 degrees, easing off near flat
+  open where the strip must lie on the page) the way it goes on folding as
+  the card shuts. **Turning wheels on box fold corners**: with both corner
+  pairs folded, the bottom pair has its own wheel setting (Bottom Pair's
+  Disc), so adding wheels puts one on one pair, not overlapping ones on
+  both (files made before keep a wheel on each pair, as built). **Tower collar railings**: the battlements are laid out along the
+  whole railing, round its corners, with a merlon at each end, instead of
+  starting afresh on each side.
 * **0.96.1**: a **V-fold** glued away from the spine with a curved or square
   cut between its tabs no longer has a fan of long thin triangles from one
   corner (they posed and unwrapped badly): each half is now even triangles

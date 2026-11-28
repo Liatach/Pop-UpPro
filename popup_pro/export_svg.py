@@ -19,7 +19,7 @@ from mathutils import Vector
 
 from . import live
 from .naming import N
-from .art import ART_IMAGE, PRINT_IMAGE, SKETCH
+from .art import ART_IMAGE, INK_OVER, PRINT_IMAGE, SKETCH
 from .build import TILE_MM, make_model
 
 TOL = 0.05  # mm, collinear test
@@ -350,7 +350,7 @@ def export(scene, filepath, include_art=True, include_sketch=True, include_guide
                        f'opacity="{pl.opacity:.3g}" transform="{M.svg()}" '
                        f'href="data:image/png;base64,{data}"/>')
         return "".join(out)
-    tiles = {}
+    tiles, over_tiles = {}, {}
     baked = False
     if include_art:
         img = bpy.data.images.get(N(scene, PRINT_IMAGE))
@@ -358,6 +358,11 @@ def export(scene, filepath, include_art=True, include_sketch=True, include_guide
         img = img or bpy.data.images.get(N(scene, ART_IMAGE))
         if img is not None:
             tiles = _tile_pngs(img, tmp)
+        # ink layers drawn over the images: their own tiles, over the images
+        ov = bpy.data.images.get(N(scene, INK_OVER))
+        if ov is not None:
+            os.makedirs(os.path.join(tmp, "over"), exist_ok=True)
+            over_tiles = _tile_pngs(ov, os.path.join(tmp, "over"))
     from .build import tab_art
     carry = tab_art(model) if include_art else {}
     tile_b64 = {}
@@ -477,6 +482,13 @@ def export(scene, filepath, include_art=True, include_sketch=True, include_guide
             if include_art and faces:
                 got = "".join(placed(pl, piece, flip)
                               for pl in _images.for_piece(scene, piece, "FRONT"))
+                otile = over_tiles.get(1001 + info["slot"])
+                if otile:
+                    x0, y1, w, h = tile_rect(info)
+                    M = flip @ Affine.from4(prints[piece]) @ Affine(1, 0, 0, -1, x0, y1)
+                    got += (f'<image width="{w:.3f}" height="{h:.3f}" preserveAspectRatio='
+                            f'"none" transform="{M.svg()}" '
+                            f'href="data:image/png;base64,{tile_data(otile)}"/>')
                 if got:
                     L["art"].append(f'<g clip-path="url(#{clip_id})">{got}</g>')
             # outside tabs: the art of the part each glues onto, where it lands
@@ -501,6 +513,13 @@ def export(scene, filepath, include_art=True, include_sketch=True, include_guide
                             f'href="data:image/png;base64,{tile_data(htile)}"/>')
                 got += "".join(placed(pl, piece, flip, pre)
                                for pl in _images.for_piece(scene, hpiece, "FRONT"))
+                otile = over_tiles.get(1001 + hinfo["slot"]) if hinfo else None
+                if otile:
+                    x0, y1, w, h = tile_rect(hinfo)
+                    M = flip @ Affine.from4(prints[piece]) @ pre @ Affine(1, 0, 0, -1, x0, y1)
+                    got += (f'<image width="{w:.3f}" height="{h:.3f}" preserveAspectRatio='
+                            f'"none" transform="{M.svg()}" '
+                            f'href="data:image/png;base64,{tile_data(otile)}"/>')
                 if got:
                     L["art"].append(f'<g clip-path="url(#{cid})">{got}</g>')
             # sketch
