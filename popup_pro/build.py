@@ -392,7 +392,7 @@ def _driver(rig, pb, hinge, const, t0=0.0, top=180.0):
             hd.expression = full
             _var(d, key.lower(), "ARMATURE", arm, f'["{prop}"]')
     elif hinge.kind == "PULL":
-        _var(d, "p", "OBJECT", rig, f'["{pull_prop(hinge.sph["uid"])}"]')
+        _pull_var(rig, d, hinge.sph["uid"], t0, top)
     else:
         _var(d, "t", "OBJECT", rig, '["pop_open"]')
     if hinge.kind == "TABLE":
@@ -460,13 +460,31 @@ def pull_prop(uid):
     return f"pop_pull_{uid}"
 
 
-def _slide_drivers(rig, pb, hinge, K, s):
+def _pull_var(rig, d, uid, t0, top):
+    """Driver variable p: flap uid's pull as it acts at the current opening
+    (the Pull slider, faded out short of fully open; see Model.pull_gate),
+    from a helper property on the armature data driven by both."""
+    from .core.model import Model as M_
+    arm = rig.data
+    prop = f"pop_pullg_{uid}"
+    if prop not in arm:
+        arm[prop] = 0.0
+        hd = _fresh(arm.driver_add(f'["{prop}"]'))
+        _var(hd, "t", "OBJECT", rig, '["pop_open"]')
+        _var(hd, "q", "OBJECT", rig, f'["{pull_prop(uid)}"]')
+        a = top - M_.PULL_FROM
+        hd.expression = (f"max(0,min(1,q))*max(0,min(1,({open_expr(t0, top)}-{a:.6g})"
+                         f"/{M_.PULL_SPAN:.6g}))")
+    _var(d, "p", "ARMATURE", arm, f'["{prop}"]')
+
+
+def _slide_drivers(rig, pb, hinge, K, s, t0=0.0, top=180.0):
     """A part that slides along its bone's Y (the pull strip): the pose is
     K @ Translate(0, d, 0), so each location channel is K.t + K.R[:,1] * d."""
     Kt, Kr = K.to_translation(), K.to_3x3()
     for i in range(3):
         d = _fresh(pb.driver_add("location", i))
-        _var(d, "p", "OBJECT", rig, f'["{pull_prop(hinge.sph["uid"])}"]')
+        _pull_var(rig, d, hinge.sph["uid"], t0, top)
         full = f"{Kt[i]:.9g}{Kr[i][1] * s:+.9g}*({hinge.expr})"
         if len(full) > 255:
             raise RuntimeError(f"driver for {pb.name} is too long ({len(full)} characters)")
@@ -558,7 +576,7 @@ def build_rig(scene, rig, model, layout, s, t0=0.0):
         if getattr(p, "free", False):
             _free_drivers(rig, pb, model, name, rest, pp, panel_frame(p), s, t0, top)
         elif p.hinge is not None and p.hinge.kind == "SLIDE":
-            _slide_drivers(rig, pb, p.hinge, K, s)
+            _slide_drivers(rig, pb, p.hinge, K, s, t0, top)
         elif p.hinge is not None:
             _driver(rig, pb, p.hinge, e.y, t0, top)
         if getattr(p, "lift", 0.0) and p.hinge is not None:

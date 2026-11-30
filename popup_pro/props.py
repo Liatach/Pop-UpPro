@@ -1581,6 +1581,13 @@ class PopupMech(bpy.types.PropertyGroup):
     pull_out: FloatProperty(name="Pull Tab", description="How far the strip sticks out "
                             "past the card edge (mm)", default=30.0, min=5.0, soft_max=100.0,
                             update=_changed)
+    flaps: IntProperty(name="Flaps", description="Flaps in a row on the one pull strip, "
+                       "each further along it towards the pull, all lifting together (each "
+                       "with its own slit, its own strip glued on to the pull strip under "
+                       "the page)", default=1, min=1, max=4, update=_changed)
+    flap_step: FloatProperty(name="Step", description="From one flap's hinge to the next "
+                             "one's, along the pull strip (mm; 0: just clear of each other)",
+                             default=0.0, min=0.0, soft_max=200.0, update=_changed)
     # tube
     front: FloatProperty(name="Front Width", description="Width of each of the two front "
                          "walls (mm). Equal to the strip distance makes a flat front (box)",
@@ -2164,7 +2171,7 @@ class PopupMech(bpy.types.PropertyGroup):
             d.update(type="FLAP", side=self.side, x=self.x, hinge=self.hinge,
                      width=self.width, length=self.length, angle=self.angle,
                      strip=self.strip, glue_at=self.glue_at, gap=self.gap,
-                     pull_out=self.pull_out)
+                     pull_out=self.pull_out, flaps=self.flaps, flap_step=self.flap_step)
         elif self.kind == "MOUTH":
             d.update(type="MOUTH", jaw=self.jaw, upper=self.upper, lower=self.lower)
         elif self.kind == "VFOLD":

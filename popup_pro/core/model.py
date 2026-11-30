@@ -562,6 +562,8 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
         for name in self.order:
             p = self.panels[name]
             lab = p.label.split(":")[0].replace(" (inset)", "")
+            if p.kind == "tab" and p.outside:
+                continue  # (glued under the card, on to a pull strip)
             if p.kind == "tab":
                 host = self.panels[p.parent]
                 M = host.asm(self.t_ref).inverted() @ p.asm(self.t_ref)

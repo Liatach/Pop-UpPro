@@ -3,6 +3,19 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.98.0**: **Flaps work with the spread open**: a flap's pull counts in
+  full only from 10 degrees short of fully open and fades out over the 20
+  before, so a pulled flap folds back down before the card can close on it
+  (in the model and the rig alike). The **movement test now works the
+  flaps**: while it holds open they are pulled out and back in (a hold as
+  long as the opening is made for them if none is set). The pull strip under
+  the page now sits below the paper's thickness (it showed through the page
+  with Solid Paper on). New flaps: **Flaps** on a pull-tab flap puts up to
+  four in a row on the one pull strip, each with its own slit and short strip
+  glued on to the pull strip under the page, all lifting together (**Two
+  Flaps on One Pull Strip** in the add menu), with **Step** between them; and
+  the **Deck Chair Flap**, its strip as wide as the flap and glued halfway
+  along it, so the strip stands up as a second plane under the flap.
 * **0.97.0**: **Ink Layers** can go **over the images** placed on pieces:
   each layer has a picture button; on, its strokes go on an image of their
   own (Pop-up Ink Over) that the paper shows over the placed images, and the

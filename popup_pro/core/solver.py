@@ -133,7 +133,7 @@ class Solver:
         if sph["var"] == "t":
             pts = [(t, None) for t in self.samples]
         else:
-            pts = [(90.0, q) for q in (0.0, 0.15, 0.35, 0.5, 0.65, 0.85, 1.0)]
+            pts = [(self.tmax, q) for q in (0.0, 0.15, 0.35, 0.5, 0.65, 0.85, 1.0)]
         rows = []
         for t, q in pts:
             if q is not None:
@@ -252,6 +252,18 @@ class Solver:
 
     # ------------------------------------------------------------- display
     LIFT_FROM, LIFT_SPAN = 60.0, 50.0  # degrees before full open; see build.lift
+    # a flap works only with the spread open: its pull counts in full from
+    # PULL_FROM - PULL_SPAN degrees short of fully open, fading out below, so
+    # a pulled flap folds back down before the card can close on it
+    PULL_FROM, PULL_SPAN = 30.0, 20.0
+
+    def pull_gate(self, t):
+        return max(0.0, min(1.0, (t - (self.tmax - self.PULL_FROM)) / self.PULL_SPAN))
+
+    def pull_q(self, uid, t=None):
+        """Flap uid's pull (0..1) as it acts at open angle t."""
+        q = max(0.0, min(1.0, self.pull.get(uid, 0.0)))
+        return q if t is None else q * self.pull_gate(t)
 
     def lift_fraction(self, t):
         return max(0.0, min(1.0, (t - (self.tmax - self.LIFT_FROM)) / self.LIFT_SPAN))

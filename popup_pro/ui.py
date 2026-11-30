@@ -170,7 +170,9 @@ class POPUP_MT_add(bpy.types.Menu):
             ("Valley Floor (roof upside down)", "ROOF", "VALLEY")))
         two.separator()
         self._adds(two, "On a page or a face:", (
-            ("Pull-tab Flap", "FLAP"), ("Paste-on (card glued on a face)", "PICTURE"),
+            ("Pull-tab Flap", "FLAP"), ("Two Flaps on One Pull Strip", "FLAP", "ROW"),
+            ("Deck Chair Flap (two planes)", "FLAP", "DECK"),
+            ("Paste-on (card glued on a face)", "PICTURE"),
             ("Slotted Piece (juts through a face)", "SLOT")))
 
     def draw_stage(self, lay, st):
@@ -1390,12 +1392,17 @@ def _draw_flap(self, context, col, m):
     col.prop(m, "strip")
     col.prop(m, "gap")
     col.prop(m, "pull_out")
+    col.separator()
+    col.prop(m, "flaps")
+    if m.flaps > 1:
+        col.prop(m, "flap_step")
     rig = st.rig
     name = f"pop_pull_{m.uid}"
     if rig is not None and name in rig:
         box = col.box()
         box.prop(rig, f'["{name}"]', text="Pull", slider=True)
         box.operator("popup.animate_pull", icon="PLAY").uid = m.uid
+        box.label(text="Works with the spread open", icon="INFO")
     self.draw_warnings(context, m)
 
 

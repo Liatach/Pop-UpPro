@@ -92,6 +92,13 @@ def vfold_on_cube():
     return (0, 85, 15), 230, (0.5, -0.6, 0.6)
 
 
+def flaps():
+    for y, var in ((150.0, ""), (85.0, "ROW"), (15.0, "DECK")):
+        m = add("FLAP", variant=var) if var else add("FLAP")
+        m.hinge, m.y, m.x = "RIGHT", y, 85.0
+    return (65, 105, 10), 340, (0.15, -0.75, 0.75), ((180.0, 0.0), (180.0, 0.5), (180.0, 1.0))
+
+
 def cube_tower():
     c = add("CUBE")
     c.y, c.size, c.height = 105.0, 30.0, 45.0
@@ -353,7 +360,7 @@ def on_riser():
     return (0, 105, 25), 260, (0.25, -0.9, 0.45), (175.0, 120.0, 70.0)
 
 
-SCENES = dict(vfold_on_cube=vfold_on_cube, angled_three=angled_three, strut_cutaway=strut_cutaway, rect_lid=rect_lid, strut_lid=strut_lid, turning_disc=turning_disc, disc_close=disc_close, disc_hidden=disc_hidden, lid_host=lid_host, pair=pair, head=head, head_close=head_close, head_side=head_side, head_goblin=head_goblin, head_frown=head_frown, head_mouths=head_mouths, face_close=face_close, turning_wheels=turning_wheels, jack_flat=jack_flat, bite_steps=bite_steps, beak_bite=beak_bite, swing_arm=swing_arm, swing_bare=swing_bare, swing_shut=swing_shut, house=house, on_riser=on_riser, flapping_arms=flapping_arms, slotted=slotted, vfold_hole=vfold_hole, vfold_arches=vfold_arches, slot_open=slot_open, slotted_ears=slotted_ears, vfold_bite=vfold_bite, animal_face=animal_face, box_ends=box_ends, slotted_sheet=slotted_sheet, collar_tiers=collar_tiers, loop_cone=loop_cone, cone_lid=cone_lid,
+SCENES = dict(flaps=flaps, vfold_on_cube=vfold_on_cube, angled_three=angled_three, strut_cutaway=strut_cutaway, rect_lid=rect_lid, strut_lid=strut_lid, turning_disc=turning_disc, disc_close=disc_close, disc_hidden=disc_hidden, lid_host=lid_host, pair=pair, head=head, head_close=head_close, head_side=head_side, head_goblin=head_goblin, head_frown=head_frown, head_mouths=head_mouths, face_close=face_close, turning_wheels=turning_wheels, jack_flat=jack_flat, bite_steps=bite_steps, beak_bite=beak_bite, swing_arm=swing_arm, swing_bare=swing_bare, swing_shut=swing_shut, house=house, on_riser=on_riser, flapping_arms=flapping_arms, slotted=slotted, vfold_hole=vfold_hole, vfold_arches=vfold_arches, slot_open=slot_open, slotted_ears=slotted_ears, vfold_bite=vfold_bite, animal_face=animal_face, box_ends=box_ends, slotted_sheet=slotted_sheet, collar_tiers=collar_tiers, loop_cone=loop_cone, cone_lid=cone_lid,
               angled_box=angled_box, cube_tower=cube_tower)
 
 
@@ -420,6 +427,10 @@ def render(name):
     tmp = tempfile.mkdtemp()
     tiles = []
     for i, t in enumerate(OPENINGS):
+        if isinstance(t, tuple):  # (open, pull on every flap)
+            t, q = t
+            for k in [k for k in st.rig.keys() if k.startswith("pop_pull_")]:
+                st.rig[k] = q
         st.rig["pop_open"] = t
         st.rig.update_tag()
         sc.frame_set(sc.frame_current)

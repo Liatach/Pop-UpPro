@@ -198,6 +198,8 @@ class POPUP_OT_add(bpy.types.Operator):
         uid = m.uid
         if self.kind == "FRAME" and not self.host and st.stage_master is None:
             _as_card_frame(st, m)
+        if self.kind == "FLAP" and self.variant in ("ROW", "DECK"):
+            _flap_variant(st, m, self.variant)
         if self.kind == "VFOLD" and self.variant == "ASYM":
             _as_asymmetric(st, m)
         if self.kind == "BOX" and self.variant == "STRAP":
@@ -367,6 +369,23 @@ def _as_angled(st, m):
     st["live"] = False
     m.fan_angle = 20.0
     m.label = unique_label(st.mechs, "Angled box fold", m)
+    st["live"] = was
+
+
+def _flap_variant(st, m, which):
+    """ROW: two flaps lifted by the one pull strip. DECK: a deck chair flap,
+    its strip as wide as the flap and glued halfway along it, so the strip
+    stands up as a second plane leaning against the first."""
+    was = st.live
+    st["live"] = False
+    if which == "ROW":
+        m.flaps, m.length, m.width = 2, 25.0, 30.0
+        m.x = 20.0
+        m.label = unique_label(st.mechs, "Flaps on a strip", m)
+    else:
+        m.width, m.length = 40.0, 40.0
+        m.strip, m.glue_at, m.angle, m.gap = 36.0, 22.0, 70.0, 6.0
+        m.label = unique_label(st.mechs, "Deck chair flap", m)
     st["live"] = was
 
 
@@ -881,7 +900,8 @@ def anim_timing(sc, cycle=True):
 
 class POPUP_OT_animate(bpy.types.Operator):
     """Keyframe a movement test from the start frame: open to the Open To
-    angle, hold, and close, taking the times set below (replaces the last test)"""
+    angle, hold, and close, taking the times set below (replaces the last test).
+    Flaps are pulled out and back in while it holds open"""
     bl_idname = "popup.animate"
     bl_label = "Keyframe Movement Test"
     bl_options = {"REGISTER", "UNDO"}
@@ -907,16 +927,29 @@ class POPUP_OT_animate(bpy.types.Operator):
         n_open, n_hold, n_close = anim_timing(sc)
         f0 = sc.frame_start
         _clear_keys(rig, prop)
+        # flaps are worked with the spread open: pulled out and back in
+        # while it holds open (a hold made for them if there is none)
+        pulls = [] if st.is_carousel or st.stage_master is not None else \
+            sorted(k for k in rig.keys() if k.startswith("pop_pull_"))
+        if pulls:
+            n_hold = max(n_hold, n_open)
         keys = [(f0, 0.0), (f0 + n_open, top)]
+        f = f0 + n_open
+        if n_hold and (self.mode == "CYCLE" or pulls):
+            f += n_hold
+            keys.append((f, top))
         if self.mode == "CYCLE":
-            f = f0 + n_open
-            if n_hold:
-                f += n_hold
-                keys.append((f, top))
             keys.append((f + n_close, 0.0))
-        for f, v in keys:
+        for f_, v in keys:
             rig[prop[2:-2]] = v
-            rig.keyframe_insert(prop, frame=f)
+            rig.keyframe_insert(prop, frame=f_)
+        fh = f0 + n_open
+        for name in pulls:
+            _clear_keys(rig, f'["{name}"]')
+            for k, v in ((0.0, 0.0), (0.15, 0.0), (0.45, 1.0), (0.55, 1.0), (0.85, 0.0)):
+                rig[name] = v
+                rig.keyframe_insert(f'["{name}"]', frame=fh + round(k * n_hold))
+            rig[name] = 0.0
         sc.frame_end = keys[-1][0]
         sc.frame_set(f0)
         self.report({"INFO"}, f"Movement test: frames {f0} to {keys[-1][0]}, open to {top:g}°")
@@ -925,7 +958,7 @@ class POPUP_OT_animate(bpy.types.Operator):
 
 class POPUP_OT_animate_pull(bpy.types.Operator):
     """Keyframe a pull test for this flap: pull fully out and back in, from the
-    current frame"""
+    current frame (a flap works with the spread open)"""
     bl_idname = "popup.animate_pull"
     bl_label = "Keyframe Pull Test"
     bl_options = {"REGISTER", "UNDO"}

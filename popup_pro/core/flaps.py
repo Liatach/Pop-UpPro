@@ -69,15 +69,20 @@ class Flaps:
         out = float(m.get("pull_out", 30.0))
         Lu = tt + out
         A = math.radians(amax)
+        # more flaps in a row on the same strip, each Step further along it
+        # towards the pull, all lifting together
+        n = max(1, min(4, int(m.get("flaps", 1))))
+        step = float(m.get("flap_step", 0.0)) or (Lf + tb + gap + 6.0)
+        while n > 1 and (n - 1) * step > tt - 6.0:
+            n -= 1
+            self.warn(f"{lab}: only {n} flap(s) fit along the strip before the card edge")
 
         pf, ps = f"Flap{uid}", f"Pull{uid}"
-        self.add_piece(Piece(pf, lab, 1 + uid, (0.5 * Lf, 0.0)))
-        self.add_piece(Piece(ps, f"{lab} strip", 500 + uid, (0.5 * Lu, 0.0)))
         self.pull.setdefault(uid, 0.0)
         pa = self.panels[page].asm
 
-        def theta():
-            return A * max(0.0, min(1.0, self.pull.get(uid, 0.0)))
+        def theta(t=None):
+            return A * self.pull_q(uid, t)
 
         def fdir(th):
             return math.cos(th) * U + math.sin(th) * Z
@@ -85,31 +90,11 @@ class Flaps:
         flap_poly = [(0, -Wf / 2), (Lf, -Wf / 2), (Lf, Wf / 2), (0, Wf / 2)]
         ch = min(0.3 * tb, 0.2 * Wf)
         tab_poly = [(-tb, -Wf / 2 + ch), (0, -Wf / 2), (0, Wf / 2), (-tb, Wf / 2 - ch)]
-        Tt = frame(H3 + TAB_LIFT * Z, U, Hd)
-        tab = self.add(Panel(f"{pf}.Tab", pf, "tab", [tab_poly], lambda t: pa(t) @ Tt, page,
-                             None, f"{lab}: hinge tab"))
-
-        def asm_flap(t):
-            return pa(t) @ frame(H3 + TAB_LIFT * Z, fdir(theta()), Hd)
-
         hf = hinge_frame_2d((0, 0), (0, 1))
-        flap = self.add(Panel(f"{pf}.Flap", pf, "panel", [flap_poly], asm_flap, tab.name,
-                              Hinge(hf, hf, "PULL", dict(var="p", uid=uid,
-                                                         fn=lambda q: A * q,
-                                                         expr=f"radians({amax:.6g}*p)")),
-                              f"{lab}: flap"))
-
         # the strip: glue end under the flap | link to the slit | under the page
         eps = 2 * TAB_LIFT
-        glue_poly = [(-gl, -ws / 2), (0, -ws / 2), (0, ws / 2), (-gl, ws / 2)]
-
         zl = TAB_LIFT
-
-        def Gs(th):
-            """Glue point under the flap (just below its surface), in page coords."""
-            f = fdir(th)
-            nf = f.cross(Hd)
-            return H3 + zl * Z + g * f - eps * nf
+        glue_poly = [(-gl, -ws / 2), (0, -ws / 2), (0, ws / 2), (-gl, ws / 2)]
 
         def vparts(th):
             # S - G in (U, Z) components
@@ -120,51 +105,106 @@ class Flaps:
         link_poly = [(0, -ws / 2), (Lk, -ws / 2), (Lk, ws / 2), (0, ws / 2)]
         under_poly = [(Lk, -ws / 2), (Lk + Lu, -ws / 2), (Lk + Lu, ws / 2), (Lk, ws / 2)]
 
-        def asm_glue(t):
-            th = theta()
-            return pa(t) @ frame(Gs(th), -fdir(th), Hd)
-
-        def asm_link(t):
-            th = theta()
-            return pa(t) @ frame(Gs(th), (S3 - Gs(th)).normalized(), Hd)
-
         def d_of(q):
             return Lk - math.hypot(*vparts(A * q))
 
-        Mu0 = frame(S3 - eps * Z, pdir, Hd) @ Matrix.Translation((-Lk, 0, 0))
-
-        def asm_under(t):
-            q = max(0.0, min(1.0, self.pull.get(uid, 0.0)))
-            return pa(t) @ Matrix.Translation(d_of(q) * pdir) @ Mu0
-
-        glue = self.add(Panel(f"{ps}.Glue", ps, "tab", [glue_poly], asm_glue, flap.name, None,
-                              f"{lab}: strip glue end"))
         T = f"radians({amax:.6g}*p)"
         fn_link = (lambda q: math.atan2(vparts(A * q)[1], vparts(A * q)[0]) - A * q)
         ex_link = (f"atan2({-zl:.6g}-{g:.6g}*sin({T})+{eps:.6g}*cos({T}),"
                    f"{-sl:.6g}-{g:.6g}*cos({T})-{eps:.6g}*sin({T}))-{T}")
         hl = hinge_frame_2d((0, 0), (0, 1))
-        link = self.add(Panel(f"{ps}.Link", ps, "panel", [link_poly], asm_link, glue.name,
-                              Hinge(hl, hl, "PULL", dict(var="p", uid=uid, fn=fn_link, expr=ex_link)),
-                              f"{lab}: strip"))
-        Fc = frame(Vector((Lk, 0, 0)), (0, -1, 0), (1, 0, 0))
-        Hp = Mu0 @ Fc
         # |S - G|^2 = K0 + Kc cos(th) + Ks sin(th)
         K0 = sl * sl + g * g + eps * eps + zl * zl
         Kc = 2 * sl * g - 2 * zl * eps
         Ks = 2 * sl * eps + 2 * zl * g
         ex_d = f"{Lk:.9g}-sqrt({K0:.9g}{Kc:+.9g}*cos({T}){Ks:+.9g}*sin({T}))"
-        under = self.add(Panel(f"{ps}.Under", ps, "panel", [under_poly], asm_under, page,
-                               Hinge(Hp, Fc, "SLIDE", dict(var="p", uid=uid, fn=d_of, expr=ex_d)),
-                               f"{lab}: pull tab"))
-        under.outside = True
-        self.soft.add(frozenset((link.name, under.name)))
-        # slit in the page where the strip comes through
-        slot = [S3 + a * U + b * Hd for a, b in ((-0.6, -ws / 2 - 1), (0.6, -ws / 2 - 1),
-                                                 (0.6, ws / 2 + 1), (-0.6, ws / 2 + 1))]
-        self.carve("Card", [tuple(v[:2]) for v in slot], {page}, lab)
+        Fc = frame(Vector((Lk, 0, 0)), (0, -1, 0), (1, 0, 0))
+        # under the page: below its thickness (the strip's own thickness is
+        # drawn towards the page), and below the extra flaps' strips glued on
+        th = float(self.card.get("thickness", 0.0) or 0.0)
+        du = eps + 2 * th + ((th + TAB_LIFT) if n > 1 else 0.0)
+        Mu0 = frame(S3 - du * Z, pdir, Hd) @ Matrix.Translation((-Lk, 0, 0))
+
+        def asm_under(t):
+            q = self.pull_q(uid, t)
+            return pa(t) @ Matrix.Translation(d_of(q) * pdir) @ Mu0
+
+        under = None
+        for k in range(n):
+            sfx = "" if k == 0 else f"_{k + 1}"
+            lk = lab if k == 0 else f"{lab} ({k + 1})"
+            pfk, psk = pf + sfx, ps + sfx
+            off = k * step * pdir
+            Hk, Sk = H3 + off, S3 + off
+            self.add_piece(Piece(pfk, lk, 1 + uid if k == 0 else 800 + 6 * uid + 2 * (k - 1),
+                                 (0.5 * Lf, 0.0)))
+            self.add_piece(Piece(psk, f"{lk} strip", 500 + uid if k == 0 else
+                                 801 + 6 * uid + 2 * (k - 1),
+                                 (0.5 * Lu if k == 0 else 0.5 * Lk, 0.0)))
+            Tt = frame(Hk + TAB_LIFT * Z, U, Hd)
+            tab = self.add(Panel(f"{pfk}.Tab", pfk, "tab", [tab_poly],
+                                 lambda t, Tt=Tt: pa(t) @ Tt, page, None, f"{lk}: hinge tab"))
+
+            def asm_flap(t, Hk=Hk):
+                return pa(t) @ frame(Hk + TAB_LIFT * Z, fdir(theta(t)), Hd)
+
+            flap = self.add(Panel(f"{pfk}.Flap", pfk, "panel", [flap_poly], asm_flap, tab.name,
+                                  Hinge(hf, hf, "PULL", dict(var="p", uid=uid,
+                                                             fn=lambda q: A * q,
+                                                             expr=f"radians({amax:.6g}*p)")),
+                                  f"{lk}: flap"))
+
+            def Gs(th, Hk=Hk):
+                """Glue point under the flap (just below its surface), in page coords."""
+                f = fdir(th)
+                nf = f.cross(Hd)
+                return Hk + zl * Z + g * f - eps * nf
+
+            def asm_glue(t, Gs=Gs):
+                th = theta(t)
+                return pa(t) @ frame(Gs(th), -fdir(th), Hd)
+
+            def asm_link(t, Gs=Gs, Sk=Sk):
+                th = theta(t)
+                return pa(t) @ frame(Gs(th), (Sk - Gs(th)).normalized(), Hd)
+
+            glue = self.add(Panel(f"{psk}.Glue", psk, "tab", [glue_poly], asm_glue, flap.name,
+                                  None, f"{lk}: strip glue end"))
+            link = self.add(Panel(f"{psk}.Link", psk, "panel", [link_poly], asm_link, glue.name,
+                                  Hinge(hl, hl, "PULL", dict(var="p", uid=uid, fn=fn_link,
+                                                             expr=ex_link)),
+                                  f"{lk}: strip"))
+            if k == 0:
+                Hp = Mu0 @ Fc
+                under = self.add(Panel(f"{ps}.Under", ps, "panel", [under_poly], asm_under,
+                                       page, Hinge(Hp, Fc, "SLIDE", dict(var="p", uid=uid,
+                                                                         fn=d_of, expr=ex_d)),
+                                       f"{lab}: pull tab"))
+                under.outside = True
+                self.soft.add(frozenset((link.name, under.name)))
+            else:
+                # its end glued on to the main strip, under it, where it
+                # comes through its own slit
+                jl = min(10.0, 0.6 * step)
+                join_poly = [(Lk, -ws / 2), (Lk + jl, -ws / 2), (Lk + jl, ws / 2), (Lk, ws / 2)]
+                Mk = Matrix.Translation(off + (th + TAB_LIFT) * Z) @ Mu0  # (page and strip)
+
+                def asm_join(t, Mk=Mk):
+                    return pa(t) @ Matrix.Translation(d_of(self.pull_q(uid, t)) * pdir) @ Mk
+
+                join = self.add(Panel(f"{psk}.Join", psk, "tab", [join_poly], asm_join, page,
+                                      Hinge(Mk @ Fc, Fc, "SLIDE", dict(var="p", uid=uid,
+                                                                       fn=d_of, expr=ex_d)),
+                                      f"{lk}: strip glued to the pull strip"))
+                join.outside = True  # (under the page, on the strip)
+                self.soft.add(frozenset((link.name, join.name)))
+                self.soft.add(frozenset((join.name, under.name)))
+            # slit in the page where the strip comes through
+            slot = [Sk + a * U + b * Hd for a, b in ((-0.6, -ws / 2 - 1), (0.6, -ws / 2 - 1),
+                                                     (0.6, ws / 2 + 1), (-0.6, ws / 2 + 1))]
+            self.carve("Card", [tuple(v[:2]) for v in slot], {page}, lk)
         dmax = d_of(1.0)
         if dmax > out - 3:
             self.warn(f"{lab}: pulling {dmax:.0f} mm needs a longer Pull Tab "
                       f"(it would vanish into the card)")
-        self.flaps[uid] = dict(label=lab, travel=dmax)
+        self.flaps[uid] = dict(label=lab, travel=dmax, count=n)
