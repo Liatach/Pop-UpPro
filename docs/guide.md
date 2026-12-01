@@ -127,7 +127,7 @@ never reusing a number still in use.
 | **Tube** | Hexagon, box or recessed tube on two parallel sticking strips ([Tutorial 72](https://www.youtube.com/watch?v=6FKi95a14N4)); on the spine, a box fold or strap, a stand-up, a V-fold's glue folds or inside a V-fold | Position, Strip Distance, Side Length, Height, Front and Back Width, each Pointed Out or In, base tabs, Roof (None, Pointed, or Flat with Peak/Dip and Overhang) |
 | **Tether** | Wall from a tube's corner or crease to another tube or to a foot on a strip | From (tube and point), To (another tube's point, or a foot on the left or right strip), Height, Bend, Slack |
 | **Pyramid** | Pyramid, hexagonal pyramid or tent on two parallel sticking strips ([Tutorial 21](https://www.youtube.com/watch?v=jZDHbUhV6Ms)) | Position, Strip Distance, Base Length, Height, Ridge, Front and Back Width, each Pointed Out or In, base tabs |
-| **Flap** | A lift-the-flap worked by a pull tab, with its own **Pull** slider | Page, From Spine, Up the Page, Hinge edge, Width, Length, Hinge Tab, Lift angle, Glue Point (5 mm from the hinge by default), Strip Width, Slit Gap, Pull Tab |
+| **Flap** | A lift-the-flap worked by a pull tab, with its own **Pull** slider; works with the spread open | Page, From Spine, Up the Page, Hinge edge, Width, Length, Hinge Tab, Lift angle, Glue Point (5 mm from the hinge by default), Strip Width, Slit Gap, Pull Tab, Flaps, Step |
 
 ### Cube (180°)
 
@@ -953,6 +953,42 @@ degrees](images/swing_bare.jpg)
 
 ![The flat-shut hinge with the mask cut back, at 175, 140 and 105
 degrees](images/swing_shut.jpg)
+
+### Pull-tab flaps
+
+A **Flap** is hinged to its page by a tab; a strip glued under it runs back
+through a slit behind the hinge and under the page to the card's edge.
+Pulling the strip lifts the flap over towards the pull, up to its **Lift**
+angle. A flap only works with the spread open: its pull counts in full from
+10 degrees short of fully open and fades out over the 20 before, so a
+pulled flap folds back down before the card can close on it. The movement
+test pulls every flap out and back in while the card holds open, and
+**Keyframe Pull Test** keys one flap from where the card next holds open.
+The button shows red, with an orange swatch, when there's no pull test yet
+or it's out of date (**Update Pull Test**).
+
+* **Flaps** (up to 4) puts more flaps in a row along the same pull strip,
+  **Step** apart (0: just clear of each other). Each has its own slit, and
+  its own short strip glued on to the pull strip under the page, so they
+  all lift together. **Two Flaps on One Pull Strip** in the + menu sets up
+  two.
+* **Deck Chair Flap** in the + menu: the strip is nearly as wide as the flap
+  and glued halfway along it, so it stands up under the flap as a second
+  plane.
+* **In the gully**: pick a flap in **Stands On** for a V-fold, box fold,
+  stand-up, cube, tube or pyramid. It stands in the gully between the flap
+  and the page under it, the flap's hinge its spine (**Position** is
+  measured along the hinge), and opens as the flap is pulled. It comes
+  sized to the flap, to one side of the pull strip. A flap with something in
+  its gully rests a few degrees up on it, and everything folds flat as the
+  card closes. Things in the gully are glued in: cut-from-the-paper styles
+  can't cut into the flap yet.
+
+![Flaps, spread open, pull at 0, half and full: one flap, two on one strip,
+and a deck chair flap](images/flaps.jpg)
+
+![A V-fold and a stand-up in a flap's gully, pull at 0, half and
+full](images/flap_gully.jpg)
 
 ### Flapping arms
 

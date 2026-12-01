@@ -101,10 +101,13 @@ Paint flat or folded, import and position images or simply textures, then export
   battlements, or with a ledge round the top). Collars: balconies
   with railings or battlements all the way round a tower, or tapered tops,
   stacked in tiers stepping out and in, that still fold flat.
-* Parallelogram stand-ups (with a bridge, or a tail rolled up behind),
-  paste-ons (pieces of card glued on any face), pull-tab flaps (one, a row
-  of them on one pull strip, or a deck chair flap), worked with the spread
-  open, with pop-ups standing in the gully under a flap.
+* Parallelogram stand-ups (with a bridge, or a tail rolled up behind), and
+  paste-ons (pieces of card glued on any face).
+* Pull-tab flaps: one, a row lifted together by one pull strip, or a deck
+  chair flap (its broad strip standing as a second plane). They work with
+  the spread open, and the movement test pulls them while it holds open.
+  V-folds, box folds, stand-ups, cubes, tubes and pyramids can stand in the
+  gully under a flap, rising as it is pulled.
 * 45° folds: a raised platform (on or off the centre); a rising sheet,
   propped square by 45° folds or by slotted cross pieces, its corners and
   45° folds carrying other mechanisms; the double 45° fold, its top piece
@@ -121,8 +124,8 @@ Paint flat or folded, import and position images or simply textures, then export
   of their own length and turn; a loop with a muzzle.
 * An animal face: a mirrored low-poly mesh on the fold, facet for facet a
   hand-made koala's or goblin's, glued by its ears, that stands up and crushes flat;
-  its forehead, nose, muzzle and chin, mouth, cheeks and ears all set by
-  landmarks.
+  its forehead, nose, muzzle and chin, mouth (its corners up for a smile
+  or down for a frown), cheeks and ears all set by landmarks.
 * Two pieces glued back to back on parallel strips, bending up into the
   joined top.
 * Carousels of 2 to 9 stages with frames, floors, ceilings and roofs, or one
@@ -135,8 +138,9 @@ Paint flat or folded, import and position images or simply textures, then export
   valleys and gullies, off-centre on straps and glue folds.
 * Extra creases and cuts from presets or drawn by hand: reverse points,
   steps, jaws, battlements, spires; flip, turn and move a whole shape.
-* Windows, arches, holes and hinged door flaps on any face, turned to any
-  angle, painted or sketched, lined up through every layer behind.
+* Openings on any face: windows (plain or in 2×2 panes), arches, ovals,
+  triangles, corners cut off round, drawn holes and hinged doors; turned to
+  any angle, painted or sketched, lined up through every layer behind.
 * Duplicate a mechanism with everything on it.
 * Align: line mechanisms up along the fold they share or across the whole
   card, or space them evenly; flaps on opposite pages mirror each other.
@@ -160,7 +164,8 @@ Paint flat or folded, import and position images or simply textures, then export
   or glowing parts with their art kept, and metallic images (foil
   lettering on matt paper); the print layout in or out of renders.
 * Layered SVG sheets, reverse sides, an assembly page, and cut-only and
-  crease-only files for Cricut and other cutting machines.
+  crease-only files for Cricut and other cutting machines, which can also
+  outline where each tab glues.
 * Card sizes from A6 to A3, US Letter sizes, 5×7 in and picture-book trims.
 
 ## Sources
@@ -210,6 +215,8 @@ Sunflower is a good way to make them.
   tower roofs need a square tower; gabled roofs and sunken battlements are
   for castle towers, not cubes; a cone has no roof; an angled box fold takes
   no slant, peaks or railing. Checks says when one is left off.
+* Pop-ups in a flap's gully are glued in: ones cut from the paper itself
+  can't cut into a flap or the page under it yet.
 * Draw Anywhere strokes are shown as paint once they are on the paper (a
   stroke that runs from one piece of paper onto another is split between
   them), and edited as strokes on the flat layout (**Edit Ink**), not on
@@ -262,6 +269,16 @@ Sunflower is a good way to make them.
   page in front.
 * **Zig-zags and quadrilaterals, continued**: slanted fold lines, boxes
   cut into the faces, and a quadrilateral lifted on a V-fold.
+* **Flaps, continued**: guide straps, channels and stops at both ends for
+  long pull tabs, so they can't be over-drawn or torn; flaps lifting in
+  turn from one pull (a delayed double action); flaps that slide into view
+  and then flip over; pop-ups cut from the paper in a flap's gully.
+* **Pivots**: pivot hinges (a disc with short radial cuts, its tabs glued
+  either side of a pivot hole, often hidden under a paste-on), shown turning
+  with the spread open.
+* **Corner spreads**: up to four small spreads round the corners of the main
+  one, sometimes little books of several spreads held shut by corner tuck
+  clasps, often folded back from the same sheet as the main page.
 * Next mechanisms: the 90° box with lid, floating layers on pedestals.
 
 ## Version history
