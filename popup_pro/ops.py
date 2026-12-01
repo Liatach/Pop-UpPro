@@ -379,6 +379,9 @@ def _flap_variant(st, m, which):
     was = st.live
     st["live"] = False
     if which == "ROW":
+        # (hinged at the bottom: hinged at the top, the second flap lies
+        # over the first)
+        m.hinge = "BOTTOM"
         m.flaps, m.length, m.width = 2, 25.0, 30.0
         m.x = 20.0
         m.label = unique_label(st.mechs, "Flaps on a strip", m)
@@ -866,6 +869,49 @@ class POPUP_OT_set_open(bpy.types.Operator):
         return {"FINISHED"}
 
 
+def _fcurve(idb, data_path):
+    """An animated property's fcurve, or None."""
+    ad = idb.animation_data
+    if ad is None or ad.action is None:
+        return None
+    fcs = getattr(ad.action, "fcurves", None)
+    if fcs is None:
+        try:
+            from bpy_extras import anim_utils
+            cb = anim_utils.action_get_channelbag_for_slot(ad.action, ad.action_slot)
+        except (ImportError, AttributeError):
+            cb = None
+        fcs = cb.fcurves if cb is not None else None
+    if fcs is None:
+        return None
+    return next((f for f in fcs if f.data_path == data_path), None)
+
+
+def _pull_free(sc, f):
+    """Is the card open far enough at frame f for a flap's pull to act in
+    full?"""
+    from .core.model import Model
+    st = sc.popup
+    rig = st.rig
+    fc = _fcurve(rig, '["pop_open"]')
+    t = fc.evaluate(f) if fc is not None else float(rig.get("pop_open", 0.0))
+    return t >= min(st.open_max, 180.0) - Model.PULL_FROM + Model.PULL_SPAN - 1e-3
+
+
+def pull_status(sc, uid):
+    """A flap's pull test: NONE (not keyed), STALE (keyed where the card is
+    not open, or past the end), or OK."""
+    rig = sc.popup.rig
+    fc = _fcurve(rig, f'["pop_pull_{uid}"]') if rig is not None else None
+    if fc is None or not fc.keyframe_points:
+        return "NONE"
+    for kp in fc.keyframe_points:
+        f = kp.co[0]
+        if f > sc.frame_end or (kp.co[1] > 1e-3 and not _pull_free(sc, f)):
+            return "STALE"
+    return "OK"
+
+
 def _clear_keys(idb, data_path):
     """Remove an animated property's keys (layered actions in Blender 4.4+,
     plain fcurves before)."""
@@ -958,7 +1004,8 @@ class POPUP_OT_animate(bpy.types.Operator):
 
 class POPUP_OT_animate_pull(bpy.types.Operator):
     """Keyframe a pull test for this flap: pull fully out and back in, from the
-    current frame (a flap works with the spread open)"""
+    current frame, or from where the card next holds open (a flap works only
+    with the spread open)"""
     bl_idname = "popup.animate_pull"
     bl_label = "Keyframe Pull Test"
     bl_options = {"REGISTER", "UNDO"}
@@ -978,6 +1025,13 @@ class POPUP_OT_animate_pull(bpy.types.Operator):
             return {"CANCELLED"}
         n_open, n_hold, n_close = anim_timing(sc)
         f0 = sc.frame_current
+        if not _pull_free(sc, f0):
+            # (from where the card next holds open, if it does)
+            f0 = next((f for f in range(f0, sc.frame_end + 1) if _pull_free(sc, f)), None)
+            if f0 is None:
+                self.report({"WARNING"}, "The card isn't open far enough here for the flap "
+                            "to move: make a movement test, or open it fully")
+                f0 = sc.frame_current
         _clear_keys(rig, f'["{name}"]')
         keys = [(f0, 0.0), (f0 + n_open, 1.0)]
         if n_hold:

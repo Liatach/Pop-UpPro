@@ -263,6 +263,12 @@ def host_items(self, context):
                                   f"a page, or on one of its 45° folds",
                                   "OUTLINER_OB_FORCE_FIELD", m.uid))
                 continue
+            if m.kind == "FLAP":
+                if self.kind in ("STANDUP", "BOX", "VFOLD", "CUBE", "TUBE", "PYRAMID"):
+                    items.append((str(m.uid), m.label, f"In the gully between {m.label} "
+                                  f"and its page, rising as the flap is pulled",
+                                  "MOD_PHYSICS", m.uid))
+                continue
             if m.kind == "SWING":
                 if self.kind in ("STANDUP", "BOX", "VFOLD", "CUBE", "TUBE", "PYRAMID",
                                  "PLATFORM", "SWING"):
@@ -333,6 +339,32 @@ def fit_to_host(m, st):
     half the host's panels, centred along it, so there's paper left round it
     to read as a step or an inset."""
     host = next((h for h in st.mechs if h.uid == m.host_uid), None)
+    if host is not None and host.kind == "FLAP":
+        # in the gully: its spine the flap's hinge (Width long), its pages
+        # the flap and the page under it (Length deep)
+        was = st.live
+        st["live"] = False
+        try:
+            # (to one side of the pull strip, which is glued under the
+            # middle of the flap)
+            Wf, Lf = host.width, host.length
+            y0 = 0.5 * Wf + 0.5 * min(host.strip, Wf - 2.0) + 3.0
+            room = max(6.0, Wf - y0 - 3.0)
+            k = min(0.45 * Lf, room)
+            m.y = round(y0, 1)
+            if m.kind == "VFOLD":
+                m.glue = m.height = round(k, 1)
+            elif m.kind in ("BOX", "STANDUP"):
+                m.width = round(k, 1)
+                m.height = m.depth = round(min(0.6 * Lf, 0.8 * k), 1)
+                if m.kind == "STANDUP":
+                    m.img_w, m.img_h = round(1.3 * k, 1), round(1.2 * m.height, 1)
+            elif m.kind in ("CUBE", "TUBE", "PYRAMID"):
+                m.size = m.height = round(min(0.6 * Lf, k), 1)
+            m.tab = min(m.tab, round(0.3 * k, 1))
+        finally:
+            st["live"] = was
+        return
     if host is not None and host.kind == "RISER" and m.kind != "CROSS":
         # in a corner of the sheet and a page (or on a 45° fold's crease):
         # small, near the sheet's foot, clear of the 45° folds at its ends

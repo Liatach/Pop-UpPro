@@ -139,7 +139,7 @@ class Solver:
             if q is not None:
                 self.pull[uid] = q
             true = self.true_slide(name, t) if h.kind == "SLIDE" else self.true_psi(name, t)
-            rows.append((true, sph["fn"](t if q is None else q)))
+            rows.append((true, sph["fn"](t if q is None else self.pull_q(uid, t))))
         if uid is not None:
             self.pull[uid] = 0.0
         wrap = (lambda d: d) if h.kind == "SLIDE" else \
@@ -162,8 +162,8 @@ class Solver:
         for name in self.order:
             p = self.panels[name]
             h = p.hinge
-            if h is None:
-                continue
+            if h is None or getattr(h, "gully", None):
+                continue  # (in a flap's gully: solved on its own little card)
             if h.kind in ("EXPR", "PULL", "SLIDE"):
                 self._expr_hinge(name, h)
                 continue
@@ -261,8 +261,11 @@ class Solver:
         return max(0.0, min(1.0, (t - (self.tmax - self.PULL_FROM)) / self.PULL_SPAN))
 
     def pull_q(self, uid, t=None):
-        """Flap uid's pull (0..1) as it acts at open angle t."""
-        q = max(0.0, min(1.0, self.pull.get(uid, 0.0)))
+        """Flap uid's pull (0..1) as it acts at open angle t: as a share of its
+        full lift, which with pop-ups in its gully starts from the rest it
+        has on them (pull_rest), all of it fading out as the card closes."""
+        r = self.__dict__.get("pull_rest", {}).get(uid, 0.0)
+        q = r + (1.0 - r) * max(0.0, min(1.0, self.pull.get(uid, 0.0)))
         return q if t is None else q * self.pull_gate(t)
 
     def lift_fraction(self, t):

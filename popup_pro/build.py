@@ -256,7 +256,14 @@ def build_mesh(mesh, model, layout, s, holes=None):
             ok_pair[k] = got
         if not got:
             return False
-        return all((model.point(a, q, t) - model.point(b, q, t)).length < 2e-4 for t in ts)
+        # (flaps part way up: what stands in their gullies opened)
+        was = dict(model.pull)
+        model.pull.update({u: 0.7 for u in model.pull})
+        try:
+            return all((model.point(a, q, t) - model.point(b, q, t)).length < 2e-4
+                       for t in ts)
+        finally:
+            model.pull.update(was)
 
     from .core.align import uid_of
     for pi, name in enumerate(model.order):
@@ -379,14 +386,15 @@ def _driver(rig, pb, hinge, const, t0=0.0, top=180.0):
     the armature data, each driven by the open angle, to stay within
     Blender's 256-character expression limit."""
     d = _fresh(pb.driver_add("rotation_euler", 1))
+    oe = open_expr(t0, top) if getattr(hinge, "gully", None) is None else "t"
     if hinge.kind == "SPHERICAL":
         arm = rig.data
         for key in "ABD":
             prop = f"pop_{pb.name}_{key}"
             arm[prop] = 0.0
             hd = _fresh(arm.driver_add(f'["{prop}"]'))
-            _var(hd, "t", "OBJECT", rig, '["pop_open"]')
-            full = TERM.format(*hinge.parts[key]).replace("T", open_expr(t0, top))
+            _t_var(rig, hd, hinge, t0, top)
+            full = TERM.format(*hinge.parts[key]).replace("T", oe)
             if len(full) > 255:
                 raise RuntimeError(f"driver for {pb.name} is too long")
             hd.expression = full
@@ -394,11 +402,11 @@ def _driver(rig, pb, hinge, const, t0=0.0, top=180.0):
     elif hinge.kind == "PULL":
         _pull_var(rig, d, hinge.sph["uid"], t0, top)
     else:
-        _var(d, "t", "OBJECT", rig, '["pop_open"]')
+        _t_var(rig, d, hinge, t0, top)
     if hinge.kind == "TABLE":
         # The driver gives the real open angle; its curve maps that to the
         # hinge angle solved when the card was built.
-        d.expression = open_expr(t0, top)
+        d.expression = oe
         fc = pb.id_data.animation_data.drivers.find(f'pose.bones["{pb.name}"].rotation_euler', index=1)
         kps = fc.keyframe_points
         # New drivers come with placeholder keys (0,0) and (1,1): reuse them
@@ -416,9 +424,9 @@ def _driver(rig, pb, hinge, const, t0=0.0, top=180.0):
         return d
     expr = hinge.expr
     if hinge.kind == "LINEAR":
-        expr = expr.replace("radians(t)", f"radians({open_expr(t0, top)})")
+        expr = expr.replace("radians(t)", f"radians({oe})")
     elif hinge.kind == "EXPR":
-        expr = expr.replace("radians(T)", f"radians({open_expr(t0, top)})")
+        expr = expr.replace("radians(T)", f"radians({oe})")
     full = f"{const:.9g}+({expr})"
     if len(full) > 255:  # Blender truncates silently
         raise RuntimeError(f"driver for {pb.name} is too long ({len(full)} characters)")
@@ -460,10 +468,10 @@ def pull_prop(uid):
     return f"pop_pull_{uid}"
 
 
-def _pull_var(rig, d, uid, t0, top):
-    """Driver variable p: flap uid's pull as it acts at the current opening
-    (the Pull slider, faded out short of fully open; see Model.pull_gate),
-    from a helper property on the armature data driven by both."""
+def _pullg_prop(rig, uid, t0, top):
+    """Flap uid's pull as it acts at the current opening (the Pull slider,
+    faded out short of fully open; see Model.pull_gate): a helper property
+    on the armature data driven by both. Its name."""
     from .core.model import Model as M_
     arm = rig.data
     prop = f"pop_pullg_{uid}"
@@ -473,9 +481,42 @@ def _pull_var(rig, d, uid, t0, top):
         _var(hd, "t", "OBJECT", rig, '["pop_open"]')
         _var(hd, "q", "OBJECT", rig, f'["{pull_prop(uid)}"]')
         a = top - M_.PULL_FROM
-        hd.expression = (f"max(0,min(1,q))*max(0,min(1,({open_expr(t0, top)}-{a:.6g})"
-                         f"/{M_.PULL_SPAN:.6g}))")
-    _var(d, "p", "ARMATURE", arm, f'["{prop}"]')
+        r = _PULL_REST.get(uid, 0.0)
+        hd.expression = (f"({r:.9g}+{1 - r:.9g}*max(0,min(1,q)))*max(0,min(1,("
+                         f"{open_expr(t0, top)}-{a:.6g})/{M_.PULL_SPAN:.6g}))")
+    return prop
+
+
+def _pull_var(rig, d, uid, t0, top):
+    """Driver variable p: flap uid's pull as it acts at the current opening."""
+    _var(d, "p", "ARMATURE", rig.data, f'["{_pullg_prop(rig, uid, t0, top)}"]')
+
+
+def _t_var(rig, d, hinge, t0, top):
+    """Driver variable t, and the expression for the angle the hinge was
+    solved against: the card's opening, or (standing in a flap's gully) the
+    flap's lift, in degrees."""
+    g = getattr(hinge, "gully", None)
+    if g is None:
+        _var(d, "t", "OBJECT", rig, '["pop_open"]')
+        return open_expr(t0, top)
+    uid, amax = g
+    arm = rig.data
+    prop = f"pop_gully_{uid}"
+    if prop not in arm:
+        # (straight from the Open and Pull sliders: a driver reading another
+        # helper's driver may run before it and lag a step)
+        from .core.model import Model as M_
+        arm[prop] = 0.0
+        hd = _fresh(arm.driver_add(f'["{prop}"]'))
+        _var(hd, "t", "OBJECT", rig, '["pop_open"]')
+        _var(hd, "q", "OBJECT", rig, f'["{pull_prop(uid)}"]')
+        a = top - M_.PULL_FROM
+        r = _PULL_REST.get(uid, 0.0)
+        hd.expression = (f"{amax:.9g}*({r:.9g}+{1 - r:.9g}*max(0,min(1,q)))*max(0,min(1,("
+                         f"{open_expr(t0, top)}-{a:.6g})/{M_.PULL_SPAN:.6g}))")
+    _var(d, "t", "ARMATURE", arm, f'["{prop}"]')
+    return "t"
 
 
 def _slide_drivers(rig, pb, hinge, K, s, t0=0.0, top=180.0):
@@ -511,8 +552,13 @@ def _lift_drivers(rig, pb, K, lift, tmax, t0, d=None, top=180.0):
                         f"{tmax - LIFT_FROM:.6g})/{LIFT_SPAN:.6g}))")
 
 
+_PULL_REST = {}  # flap uid -> share of its lift it rests at (set per build)
+
+
 def build_rig(scene, rig, model, layout, s, t0=0.0):
     top = model.tmax  # (the Open slider runs 0..top, onto t0..top)
+    _PULL_REST.clear()
+    _PULL_REST.update(getattr(model, "pull_rest", {}))
     view_layer = bpy.context.view_layer
     prev_active = view_layer.objects.active
     prev_mode = bpy.context.mode

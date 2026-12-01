@@ -3,7 +3,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from .base import Hinge, Panel, Piece, TAB_LIFT
+from .base import Hinge, Panel, Piece, TAB_LIFT, poly_area as _area
 from .geom import Z, frame, hinge_frame_2d
 
 
@@ -69,6 +69,15 @@ class Flaps:
         out = float(m.get("pull_out", 30.0))
         Lu = tt + out
         A = math.radians(amax)
+        # with pop-ups in its gully the flap never lies quite flat: it rests
+        # REST_GULLY degrees up on them
+        a0 = self.REST_GULLY if any(x.get("host") == uid and x["type"] != "FLAP"
+                                    for x in self.mechs) else 0.0
+        # (as part of the pull: see Model.pull_q)
+        self.pull_rest[uid] = a0 / amax if amax > 1e-6 else 0.0
+
+        def th_of(q):
+            return A * q
         # more flaps in a row on the same strip, each Step further along it
         # towards the pull, all lifting together
         n = max(1, min(4, int(m.get("flaps", 1))))
@@ -82,7 +91,7 @@ class Flaps:
         pa = self.panels[page].asm
 
         def theta(t=None):
-            return A * self.pull_q(uid, t)
+            return th_of(self.pull_q(uid, t))
 
         def fdir(th):
             return math.cos(th) * U + math.sin(th) * Z
@@ -106,10 +115,10 @@ class Flaps:
         under_poly = [(Lk, -ws / 2), (Lk + Lu, -ws / 2), (Lk + Lu, ws / 2), (Lk, ws / 2)]
 
         def d_of(q):
-            return Lk - math.hypot(*vparts(A * q))
+            return Lk - math.hypot(*vparts(th_of(q)))
 
         T = f"radians({amax:.6g}*p)"
-        fn_link = (lambda q: math.atan2(vparts(A * q)[1], vparts(A * q)[0]) - A * q)
+        fn_link = (lambda q: math.atan2(vparts(th_of(q))[1], vparts(th_of(q))[0]) - th_of(q))
         ex_link = (f"atan2({-zl:.6g}-{g:.6g}*sin({T})+{eps:.6g}*cos({T}),"
                    f"{-sl:.6g}-{g:.6g}*cos({T})-{eps:.6g}*sin({T}))-{T}")
         hl = hinge_frame_2d((0, 0), (0, 1))
@@ -150,8 +159,7 @@ class Flaps:
 
             flap = self.add(Panel(f"{pfk}.Flap", pfk, "panel", [flap_poly], asm_flap, tab.name,
                                   Hinge(hf, hf, "PULL", dict(var="p", uid=uid,
-                                                             fn=lambda q: A * q,
-                                                             expr=f"radians({amax:.6g}*p)")),
+                                                             fn=th_of, expr=T)),
                                   f"{lk}: flap"))
 
             def Gs(th, Hk=Hk):
@@ -208,3 +216,106 @@ class Flaps:
             self.warn(f"{lab}: pulling {dmax:.0f} mm needs a longer Pull Tab "
                       f"(it would vanish into the card)")
         self.flaps[uid] = dict(label=lab, travel=dmax, count=n)
+        # the gully between the (first) flap and the page: pop-ups stand in it
+        self._gully[uid] = dict(page=page, H3=H3.copy(), U=U.copy(), Hd=Hd.copy(),
+                                amax=amax, a0=a0, Lf=Lf, Wf=Wf, flap=f"{pf}.Flap", label=lab)
+
+    # ------------------------------------------------------- in a flap's gully
+    REST_GULLY = 4.0  # degrees a flap rests up on what stands in its gully
+    GULLY_KINDS = ("VFOLD", "BOX", "STANDUP", "CUBE", "TUBE", "PYRAMID", "PICTURE")
+
+    def _flap_gully(self, uid, kids):
+        """Pop-ups standing in the gully between a flap and its page, the
+        flap's hinge their spine: built as on a little card of their own
+        (the page under the flap its left page, the flap its right, opening
+        as far as the flap lifts), then set on the page, with their folds
+        following the flap's angle instead of the card's."""
+        G_ = self._gully.get(uid)
+        if G_ is None:
+            for k in kids:
+                self.warn(f"{k['label']}: the flap it stands on is missing; skipped")
+            return
+        Lf, Wf, amax, lab = G_["Lf"], G_["Wf"], G_["amax"], G_["label"]
+        U, Hd, H3 = G_["U"], G_["Hd"], G_["H3"]
+        sub_mechs = []
+        for k in kids:
+            k = dict(k)
+            if k["type"] not in self.GULLY_KINDS:
+                self.warn(f"{k['label']}: in a flap's gully go V-folds, box folds, stand-ups, "
+                          f"cubes, tubes, pyramids and paste-ons; skipped")
+                continue
+            if k.get("host") == uid:
+                k["host"] = 0
+                k.pop("fold", None)
+            k.pop("_skip", None)
+            sub_mechs.append(k)
+        if not sub_mechs:
+            return
+        card = dict(W=Lf, H=Wf, hold="LEFT", tmax=amax,
+                    sheet=self.card.get("sheet", (2 * Lf, Wf)),
+                    piece_sheet=self.card.get("piece_sheet"),
+                    thickness=self.card.get("thickness", 0.0), lines=[], doors=[])
+        try:
+            sub = type(self)(card, sub_mechs)
+        except Exception as ex:  # (whatever goes wrong in there: say so, keep the card)
+            self.warn(f"{lab}: what stands in its gully can't be built ({ex})")
+            return
+        for w in sub.warnings:
+            self.warn(w.replace("Left page", f"the page under {lab}")
+                      .replace("Right page", lab))
+        # little card -> page pattern: its spine the flap's hinge (y = 0 at the
+        # hinge's far end), its left page the page under the flap
+        org = H3 + 0.5 * Wf * Hd + TAB_LIFT * Z  # (the flap turns on its lifted hinge)
+        Gm = frame(org, -U, -Hd)
+        page, flap = G_["page"], G_["flap"]
+        pa = self.panels[page].asm
+        fl = self.panels[flap].asm
+        Tm = self.tmax
+        # its right page -> the flap's own pattern (any lift: they turn together)
+        self.pull[uid], was = 0.5, self.pull.get(uid, 0.0)
+        th = amax * self.pull_q(uid, Tm)
+        M_RF = fl(Tm).inverted() @ pa(Tm) @ Gm @ sub.panels["Page.R"].asm(th)
+        self.pull[uid] = was
+        tmin = sub.TABLE_T[0]
+
+        def to_sub(t):
+            return max(tmin, amax * self.pull_q(uid, t))
+
+        import copy
+        for name in sub.order:
+            sp = sub.panels[name]
+            if sp.kind == "page":
+                continue
+            if getattr(sp, "free", False):
+                self.warn(f"{sp.label.split(':')[0]}: parts glued to nothing can't stand in "
+                          f"a flap's gully yet; skipped")
+                continue
+            p = copy.copy(sp)
+            p.asm = (lambda t, f=sp.asm: pa(t) @ Gm @ f(to_sub(t)))
+            p.lift = 0.0
+            if sp.hinge is not None:
+                h = copy.copy(sp.hinge)
+                if sp.parent == "Page.L":
+                    h.Hp = Gm @ h.Hp
+                elif sp.parent == "Page.R":
+                    h.Hp = M_RF @ h.Hp
+                h.gully = (uid, amax)
+                p.hinge = h
+            p.parent = {"Page.L": page, "Page.R": flap}.get(sp.parent, sp.parent)
+            self.panels[name] = p
+            self.order.append(name)
+        for k, pc in sub.pieces.items():
+            if k != "Card" and pc.panels:
+                self.pieces[k] = pc
+        for attr in ("soft", "facets", "smooth_panels", "cut_panels", "stack_ok", "top_cut"):
+            getattr(self, attr).update(getattr(sub, attr, ()))
+        for attr in ("blend", "fold_kind"):
+            getattr(self, attr).update(getattr(sub, attr, {}))
+        # cut into its little card's pages: those cuts would go through the flap
+        for nm in ("Page.L", "Page.R"):
+            a = sum(abs(_area(q)) for q in sub.panels[nm].polys)
+            if abs(a - Lf * Wf) > 1.0:
+                self.warn(f"{lab}: pop-ups cut from the paper itself don't cut into a flap "
+                          f"or its page (yet); glue them in")
+                break
+        self.flaps[uid]["gully"] = [k["uid"] for k in sub_mechs]

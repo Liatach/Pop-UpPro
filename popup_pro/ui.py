@@ -1401,7 +1401,13 @@ def _draw_flap(self, context, col, m):
     if rig is not None and name in rig:
         box = col.box()
         box.prop(rig, f'["{name}"]', text="Pull", slider=True)
-        box.operator("popup.animate_pull", icon="PLAY").uid = m.uid
+        from .ops import pull_status
+        state = pull_status(context.scene, m.uid)
+        r = box.row()
+        r.alert = state != "OK"  # (Blender's only button tint, with the orange swatch)
+        r.operator("popup.animate_pull", icon="STRIP_COLOR_02" if state != "OK" else "PLAY",
+                   text="Keyframe Pull Test" if state == "NONE" else
+                   "Update Pull Test" if state == "STALE" else "Keyframe Pull Test").uid = m.uid
         box.label(text="Works with the spread open", icon="INFO")
     self.draw_warnings(context, m)
 

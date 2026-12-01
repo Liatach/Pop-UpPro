@@ -83,6 +83,8 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
         self.collar_free = {}  # tower uid -> (collar floor, its free corner)
         self._rail_len = {}  # collar railing -> its length along its floor
         self.flaps = {}  # flap uid -> info for the UI and checks
+        self._gully = {}  # flap uid -> where its gully is (pop-ups stand in it)
+        self.pull_rest = {}  # flap uid -> share of its lift it rests at, unpulled
         self.tubes = {}  # tube uid -> plan geometry for tethers
         self.tethers = {}
         self.frames = {}  # stage frame uid -> info
@@ -245,6 +247,11 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                           f"{'a rising sheet' if m['type'] == 'CROSS' else 'a V-fold or a box fold'}"
                           f"; pick one in Stands On; skipped")
                 ok = False
+            if h and by_uid.get(h, {}).get("type") == "FLAP":
+                # in a flap's gully: built with the flap (see Flaps._flap_gully)
+                if not visit(by_uid[h]):
+                    ok = False
+                h = 0
             if h:
                 parent = by_uid.get(h)
                 lid = parent is not None and parent["type"] == "TUBE" and \
@@ -305,7 +312,24 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
         # floors and ceilings first: frames are cut to clear them
         for m in sorted(self.mechs, key=lambda m: 0 if m["type"] in ("FLOOR", "CEILING") else 1):
             visit(m)
+        def flap_root(m):
+            seen = set()
+            while m is not None and m["uid"] not in seen:
+                seen.add(m["uid"])
+                h_ = m.get("host", 0)
+                hm = by_uid.get(h_) if h_ else None
+                if hm is not None and hm["type"] == "FLAP":
+                    return h_
+                m = hm
+            return 0
+
+        gully = {}  # flap uid -> what stands in its gully, hosts first
         for m in order:
+            if m["type"] != "FLAP":
+                rf = flap_root(m)
+                if rf:
+                    gully.setdefault(rf, []).append(m)
+                    continue
             h = m.get("host", 0) if m["type"] not in NO_HOST else 0
             fold = m.get("fold", "A")
             if m["type"] == "PICTURE":
@@ -440,6 +464,8 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                         hg.kink_ok = True  # (a 45° fold opens fast near the end)
                     if hg is not None:
                         hg.host_bound = True  # rides a fold that may not open evenly
+        for uid, kids in gully.items():
+            self._flap_gully(uid, kids)
         self._card_lines()
 
     def _door_lines(self, piece, names, primary):

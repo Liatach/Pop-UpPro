@@ -3,6 +3,19 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.0**: **Pop-ups in a flap's gully**: a V-fold, box fold,
+  stand-up, cube, tube or pyramid can now stand on a pull-tab flap (pick the
+  flap in Stands On): it sits in the gully between the flap and the page
+  under it, the flap's hinge its spine, and opens as the flap is pulled (with
+  the spread open). It comes sized to the flap, to one side of the pull strip
+  glued under the flap's middle; things can stand on it in turn. A flap with
+  something in its gully rests a few degrees up on it rather than flat, and
+  everything folds down flat as the card closes. (Pop-ups cut from the paper
+  itself can't cut into a flap yet.) **Keyframe Pull Test** shows red, with an
+  orange swatch, when there's no pull test yet, and reads **Update Pull Test**
+  when it's out of date (keyed where the card isn't open, or past the end);
+  it now starts from where the card next holds open. **Two Flaps on One
+  Pull Strip** comes hinged at the bottom, so neither flap hides the other.
 * **0.98.0**: **Flaps work with the spread open**: a flap's pull counts in
   full only from 10 degrees short of fully open and fades out over the 20
   before, so a pulled flap folds back down before the card can close on it

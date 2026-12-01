@@ -104,7 +104,7 @@ Paint flat or folded, import and position images or simply textures, then export
 * Parallelogram stand-ups (with a bridge, or a tail rolled up behind),
   paste-ons (pieces of card glued on any face), pull-tab flaps (one, a row
   of them on one pull strip, or a deck chair flap), worked with the spread
-  open.
+  open, with pop-ups standing in the gully under a flap.
 * 45° folds: a raised platform (on or off the centre); a rising sheet,
   propped square by 45° folds or by slotted cross pieces, its corners and
   45° folds carrying other mechanisms; the double 45° fold, its top piece
@@ -266,14 +266,14 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99**: pop-ups standing in a flap's gully, rising as it is pulled;
+  the pull test shows when it needs doing.
 * **0.98**: flaps work with the spread open and in the movement test; flaps
   in a row on one pull strip; the deck chair flap.
 * **0.97**: ink layers can go over placed images; V-folds added to other
   pieces stand clear of the card; three-crease angled box folds keep a bend
   in the middle; independent wheels on box fold corners; tower collar
   battlements run on round the corners.
-* **0.96**: triangle, window-pane and round-corner openings; line exports
-  can outline where the tabs glue.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 
