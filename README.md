@@ -80,9 +80,11 @@ Paint flat or folded, import and position images or simply textures, then export
 ## Features
 
 **Mechanisms**
-* V-folds: panels, beaks, pleated fans, M-folds and zig-zags; symmetric or
-  asymmetric, glued away from the spine (arched), or on top of each other.
-  Mouths and jaws.
+* V-folds: panels, beaks, pleated fans, M-folds and zig-zags (with bites in
+  their creases); symmetric or asymmetric, glued away from the spine
+  (arched), or on top of each other. Mouths and jaws.
+* V-fold platforms: two V-folds lifting a platform that stays parallel to
+  the pages, stacked one on another, each pointing the other way.
 * Multiple quadrilaterals on angled glue lines.
 * Box folds, square or angled (the glue lines turned and
   mirrored either side of the fold, with one crease or three, the panels
@@ -111,8 +113,8 @@ Paint flat or folded, import and position images or simply textures, then export
 * 45° folds: a raised platform (on or off the centre); a rising sheet,
   propped square by 45° folds or by slotted cross pieces, its corners and
   45° folds carrying other mechanisms; the double 45° fold, its top piece
-  twisting round; a jack in the box on a V-fold or on a flat body of its
-  own, arms raised; triangles that leap out of a box's corners, and discs
+  twisting round; a jack in the box on a V-fold or glued straight to the
+  pages by tabs, arms raised; triangles that leap out of a box's corners, and discs
   and wheels they turn.
 * Flapping arms swinging out through slots in a V-fold or a box fold.
 * Slotted pieces: a piece glued on a page jutting out through a slot in any
@@ -279,18 +281,18 @@ Sunflower is a good way to make them.
 * **Corner spreads**: up to four small spreads round the corners of the main
   one, sometimes little books of several spreads held shut by corner tuck
   clasps, often folded back from the same sheet as the main page.
+* **V-fold platforms, continued**: overextended stacks that spring back and
+  forth past fully open; bites in the M-fold's creases.
 * Next mechanisms: the 90° box with lid, floating layers on pedestals.
 
 ## Version history
 
+* **0.99.1**: the V-fold platform, stacking; bites in zig-zags; the jack in
+  the box on tabs.
 * **0.99**: pop-ups standing in a flap's gully, rising as it is pulled;
   the pull test shows when it needs doing.
 * **0.98**: flaps work with the spread open and in the movement test; flaps
   in a row on one pull strip; the deck chair flap.
-* **0.97**: ink layers can go over placed images; V-folds added to other
-  pieces stand clear of the card; three-crease angled box folds keep a bend
-  in the middle; independent wheels on box fold corners; tower collar
-  battlements run on round the corners.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

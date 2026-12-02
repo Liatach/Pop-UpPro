@@ -139,6 +139,10 @@ KINDS = [
      "facet for facet a hand-made koala's: it stands up as the card opens and crushes flat "
      "as it closes",
      "MONKEY", 26),
+    ("VPLAT", "V-fold Platform", "Two matching V-folds, one behind the other, carrying "
+     "a platform on their halves' top edges: the platform stays parallel to the pages, a "
+     "raised copy of the card, and another platform can stand on its centre crease",
+     "MOD_ARRAY", 28),
 ]
 
 POINTS = [
@@ -311,6 +315,11 @@ def host_items(self, context):
             elif m.kind == "PLATFORM":
                 items.append((str(m.uid), m.label, f"Stand on top of {m.label}, on the "
                               f"valley above the fold", "MOD_SOLIDIFY", m.uid))
+            elif m.kind == "VPLAT":
+                if self.kind in ("VPLAT", "VFOLD", "BOX", "CUBE", "TUBE", "STANDUP",
+                                 "PYRAMID"):
+                    items.append((str(m.uid), m.label, f"Stand on top of {m.label}, on its "
+                                  f"platform's centre crease", "MOD_ARRAY", m.uid))
             elif m.kind in ("FLOOR", "CEILING") and cut_in:
                 continue  # it meets its walls along glue tabs: separate pieces of paper
             elif m.kind in ("FLOOR", "CEILING"):
@@ -679,6 +688,55 @@ def fit_to_host(m, st):
                 m.y, m.height = 0.0, host.height
             elif m.kind in ("FLOOR", "CEILING"):
                 m.depth = host.glue
+        finally:
+            st["live"] = was
+        return
+    if host is not None and host.kind == "VPLAT":
+        # on the platform: a smaller one of the same, set back from its front
+        was = st.live
+        st["live"] = False
+        try:
+            k = 0.8
+            room = host.width * math.sin(math.radians(host.phi_l))
+            if m.kind == "VPLAT":
+                # the same, each layer pointing the other way, its glue lines
+                # (and tabs) kept on the platform under it
+                m.phi_l, m.alpha_l = host.phi_l, host.alpha_l
+                m.vplat_down = not host.vplat_down
+                m.height = round(k * host.height, 1)
+                m.tab = min(m.tab, round(0.2 * host.depth, 1))
+                ph = math.radians(host.phi_l)
+                kt = abs(math.cos(ph)) / max(math.sin(ph), 1e-6)
+                # (its tabs fold in towards the way its V-folds point: room for
+                # them past the back V-fold, up or down the fold)
+                m_lo, m_hi = (m.tab + 1.0, 2.0) if m.vplat_down else (2.0, m.tab + 1.0)
+                xh = host.width * math.sin(ph)
+                for share in (0.8, 0.7, 0.6, 0.5, 0.4):
+                    Dc = share * host.depth
+                    room = host.depth - Dc - m_lo - m_hi
+                    X = min(k * xh, room / (2 * kt) if kt > 1e-6 else xh)
+                    if X >= 0.5 * xh:
+                        break
+                X = max(X, 5.0)
+                m.depth = round(Dc, 1)
+                m.width = round(X / math.sin(ph), 1)
+                m.tab = min(m.tab, round(0.3 * Dc, 1))
+                # (half way along the room left between the glue lines' ends)
+                lo = host.y + m_lo + (2 * X * kt if not host.vplat_down and m.vplat_down
+                                      else 0.0)
+                hi = host.y + host.depth - Dc - m_hi - (2 * X * kt if host.vplat_down and
+                                                        not m.vplat_down else 0.0)
+                m.y = round(0.5 * (lo + max(lo, hi)), 1)
+            else:
+                m.y = round(host.y + 0.25 * host.depth, 1)
+                if m.kind == "VFOLD":
+                    m.glue = m.height = round(0.6 * room, 1)
+                elif m.kind in ("BOX", "STANDUP"):
+                    m.width = round(0.5 * host.depth, 1)
+                    m.height = m.depth = round(0.5 * room, 1)
+                elif m.kind in ("CUBE", "TUBE", "PYRAMID"):
+                    m.size = m.height = round(0.5 * min(room, host.depth), 1)
+                m.tab = min(m.tab, round(0.2 * room, 1))
         finally:
             st["live"] = was
         return
@@ -1246,6 +1304,20 @@ class PopupMech(bpy.types.PropertyGroup):
                               "of the centre crease. Wider bends the end further, and stops "
                               "the halves opening so far", default=15.0, min=1.0, max=40.0,
                               update=_changed)
+    vplat_down: BoolProperty(name="Points Down the Fold", description="A V-fold "
+                             "platform's V-folds point down the fold instead of up it. "
+                             "Stacked, each platform pointing the other way to the one under "
+                             "it, the stack springs back and forth if opened too far",
+                             default=False, update=_changed)
+    jack_tabs: BoolProperty(name="Glued by Tabs", description="A jack in the box with no "
+                            "V-fold under it: its chest's 45° folds glued straight on to the "
+                            "pages by tabs, instead of a body lying flat across the fold",
+                            default=False, update=_changed)
+    bite_at: EnumProperty(name="Bite In", items=[
+        ("CENTRE", "Centre Crease", "One bite, at the top of the centre crease"),
+        ("PAIR", "Creases Either Side", "Two bites, mirrored: at the top of the creases "
+         "either side of the centre crease (two faces or more each side)")],
+        default="CENTRE", update=_changed)
     # (0.86.0's even steps: Bite Length shared out; files are moved on to
     # bite_more by sync_folds)
     bite_steps: IntProperty(name="Bite Steps", default=1, min=1, max=6, update=_changed)
@@ -2110,6 +2182,10 @@ class PopupMech(bpy.types.PropertyGroup):
                      pleat=self.pleat,
                      lines=[dict(kind=ln.kind, mirror=ln.mirror, pts=ln.points())
                             for ln in self.lines])
+        elif self.kind == "VPLAT":
+            d.update(type="VPLAT", width=self.width, height=self.height, depth=self.depth,
+                     phi_l=self.phi_l, alpha_l=self.alpha_l, tab_side=self.tab_side,
+                     vplat_down=self.vplat_down)
         elif self.kind == "PLATFORM":
             d.update(type="PLATFORM", width=self.width, height=self.height,
                      depth=self.depth, depth_r=self.depth_r, brace=self.brace,
@@ -2146,7 +2222,8 @@ class PopupMech(bpy.types.PropertyGroup):
             d.update(type="PICTURE", face=self.face, x=self.pic_x, y=self.pic_y, img_w=self.img_w,
                      img_h=self.img_h, turn=self.pic_turn, pic_side=self.pic_side)
         elif self.kind == "JACK":  # always on its V-fold's crease
-            d.update(type="JACK", height=self.height, depth=self.depth, vside="V")
+            d.update(type="JACK", height=self.height, depth=self.depth, vside="V",
+                     jack_tabs=self.jack_tabs)
         elif self.kind == "DOUBLE45":
             d.update(type="DOUBLE45", width=self.width, height=self.height,
                      depth=self.depth)
@@ -2157,6 +2234,9 @@ class PopupMech(bpy.types.PropertyGroup):
                      f"{self.q_back1:g}, {self.q_back2:g}",
                      depth=self.q_side, front=self.q_front, back=self.q_side_h,
                      img_h=self.q_front_h, cut_bottoms=self.cut_bottoms)
+            if self.kind == "ZIGZAG":
+                d.update(bite=self.bite, bite_len=self.bite_len, bite_angle=self.bite_angle,
+                         bite_at=self.bite_at)
         elif self.kind == "STANDUP":
             d.update(type="STANDUP", stand=self.stand, width=self.width, height=self.height,
                      depth=self.depth, img_w=self.img_w, img_h=self.img_h)
@@ -2232,6 +2312,7 @@ class PopupMech(bpy.types.PropertyGroup):
                      bite=self.bite, bite_len=self.bite_len, bite_angle=self.bite_angle,
                      bite_steps=self.bite_steps, bite_step_angle=self.bite_step_angle,
                      bite_more=[(s.length, s.angle) for s in self.bite_more],
+                     bite_at=self.bite_at,
                      on_top=bool(top), top_below=self.top_below,
                      x=self.glue_from, width=self.glue, jut=self.jut,
                      cut_bottoms=self.cut_bottoms,

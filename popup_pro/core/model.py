@@ -47,7 +47,7 @@ from .standups import StandUps
 from .tethers import Tethers
 from .towers import Towers
 from .tubes import Tubes
-from .vfolds import VFolds
+from .vfolds import VFolds, VPlatforms
 from .zigzags import ZigZags
 # everything that used to live in this module is still importable from it
 from .base import (arcade, _card, CARD_PRESETS, CORNERS, halfplanes, Hinge, Host, IN, NO_HOST,  # noqa: F401
@@ -56,7 +56,8 @@ from .base import (arcade, _card, CARD_PRESETS, CORNERS, halfplanes, Hinge, Host
                    unit2)
 
 
-class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandUps, VFolds, ZigZags, Cubes, Tubes, Towers, Collars,
+class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandUps, VFolds,
+            VPlatforms, ZigZags, Cubes, Tubes, Towers, Collars,
             Roofs, Stages, Tethers, Flaps, Solver):
     def __init__(self, card, mechs):
         self.card = dict(card)
@@ -281,7 +282,8 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                               f"V-folds; skipped")
                     ok = False
                 elif parent is None or (parent["type"] not in ("BOX", "STANDUP", "VFOLD",
-                                                               "CUBE", "PLATFORM", "ZIGZAG",
+                                                               "CUBE", "PLATFORM", "VPLAT",
+                                                               "ZIGZAG",
                                                                "QUADS", "RISER", "SWING")
                                         and not lid and not stage and not joint
                                         and not (parent["type"] == "TUBE" and
@@ -426,6 +428,8 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                 self._zigzag(m, host)
             elif m["type"] == "QUADS":
                 self._quads(m, host)
+            elif m["type"] == "VPLAT":
+                self._vplat(m, host)
             elif m["type"] == "JACK":
                 self._jack(m, host, bool(h) and by_uid[h]["type"] == "VFOLD")
             elif m["type"] == "CUBE":

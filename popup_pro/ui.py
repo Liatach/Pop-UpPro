@@ -10,7 +10,7 @@ KIND_ICON = {"VFOLD": "MOD_TRIANGULATE", "BOX": "MESH_CUBE", "BOXCUT": "SNAP_FAC
              "STANDUP": "OUTLINER_OB_IMAGE", "ROOF": "HOME", "PLATFORM": "MOD_SOLIDIFY",
              "RISER": "OUTLINER_OB_FORCE_FIELD", "BOXEND": "MESH_CUBE", "CROSS": "SNAP_PERPENDICULAR", "ARMS": "MOD_ARMATURE", "SWING": "DRIVER_ROTATIONAL_DIFFERENCE", "DOUBLE45": "ORIENTATION_GIMBAL",
              "ZIGZAG": "MOD_SCREW", "QUADS": "MOD_LATTICE",
-             "JACK": "OUTLINER_OB_ARMATURE", "PICTURE": "IMAGE_DATA", "SLOT": "SNAP_EDGE"}
+             "JACK": "OUTLINER_OB_ARMATURE", "VPLAT": "MOD_ARRAY", "PICTURE": "IMAGE_DATA", "SLOT": "SNAP_EDGE"}
 
 
 def draw_export(layout, st):
@@ -92,7 +92,7 @@ class POPUP_MT_add(bpy.types.Menu):
             return
         h = st.mechs[st.active]  # the selected mechanism: what can go on it
         takes = (h.kind in ("FLOOR", "CEILING", "ZIGZAG", "QUADS", "STAGE", "CUBE", "TUBE",
-                            "PLATFORM", "RISER", "SWING")
+                            "PLATFORM", "VPLAT", "RISER", "SWING")
                  or h.kind == "VFOLD" and h.shape != "FAN"
                  or h.kind in ("BOX", "BOXCUT", "STANDUP") and not is_angled(h, st.mechs))
         if not takes:
@@ -109,7 +109,7 @@ class POPUP_MT_add(bpy.types.Menu):
             self.draw_outside_walls(lay, st, h)
         if h.kind in ("BOX", "BOXCUT", "STANDUP") and not is_angled(h, st.mechs):
             self.draw_on_box(lay, h)
-        if h.kind == "PLATFORM":
+        if h.kind in ("PLATFORM", "VPLAT"):
             self.draw_on_platform(lay, h)
         if h.kind == "SWING":
             lay.label(text="In its mask's corner:")
@@ -139,6 +139,7 @@ class POPUP_MT_add(bpy.types.Menu):
         one.label(text="On the Card's Fold", icon="MOD_TRIANGULATE")
         self._adds(one, "V-folds:", (
             ("V-fold", "VFOLD"), ("V-fold (asymmetric)", "VFOLD", "ASYM"),
+            ("V-fold Platform (stacks)", "VPLAT"),
             ("Mouth (cut in)", "MOUTH"), ("Jack in the Box (on a V-fold)", "JACK"),
             ("Multiple Quadrilaterals (angled strips)", "QUADS")))
         one.separator()
@@ -149,7 +150,7 @@ class POPUP_MT_add(bpy.types.Menu):
             ("Turning Wheels (on a box fold)", "BOX", "WHEELS"),
             ("Box Layer (cut in)", "BOXCUT"), ("Stand-up (parallelogram)", "STANDUP"),
             ("Arm Behind a Mask (swings round)", "SWING"),
-            ("Jack in the Box (flat body, 78)", "JACK", "FLAT")))
+            ("Jack in the Box (on tabs)", "JACK", "FLAT")))
         one.separator()
         self._adds(one, "45° folds:", (
             ("Platform (45° folds)", "PLATFORM"), ("Rising Sheet (45° folds)", "RISER"),
@@ -328,8 +329,11 @@ class POPUP_MT_add(bpy.types.Menu):
         """With a platform selected: what stands in the valley of its top."""
         lay.separator()
         lay.label(text=f"On top of {h.label}:")
-        for kind, name in (("BOX", "Box Fold"), ("VFOLD", "V-fold"), ("CUBE", "Cube"),
-                           ("TUBE", "Tube"), ("STANDUP", "Stand-up")):
+        kinds = (("BOX", "Box Fold"), ("VFOLD", "V-fold"), ("CUBE", "Cube"),
+                 ("TUBE", "Tube"), ("STANDUP", "Stand-up"))
+        if h.kind == "VPLAT":
+            kinds = (("VPLAT", "V-fold Platform (stacked)"),) + kinds
+        for kind, name in kinds:
             op = lay.operator("popup.add", text=name, icon=KIND_ICON[kind])
             op.kind, op.host, op.fold = kind, h.uid, "A"
 
@@ -623,6 +627,7 @@ _OWN_PANELS = {"TUBE": "draw_tube", "PICTURE": "draw_picture", "SLOT": "draw_slo
 # kinds placed on a fold (Stands On and Position first), then their own settings;
 # anything else is a box fold
 _PLACED_PANELS = {"CUBE": "draw_cube", "MOUTH": "draw_mouth", "PLATFORM": "draw_platform",
+                  "VPLAT": "draw_vplat",
                   "RISER": "draw_riser", "BOXEND": "draw_boxend", "SWING": "draw_swing", "JACK": "draw_jack", "ZIGZAG": "draw_linkage",
                   "QUADS": "draw_linkage", "DOUBLE45": "draw_double45", "STANDUP": "draw_standup"}
 
@@ -932,6 +937,18 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         if m.brace != "NONE":
             col.prop(m, "brace_size")
 
+    def draw_vplat(self, col, m, hm, joint):
+        """A V-fold platform's own settings."""
+        col.prop(m, "phi_l", text="Glue Angle")
+        col.prop(m, "alpha_l", text="Piece Angle")
+        col.prop(m, "height", text="Wall Height (V crease)")
+        col.prop(m, "width", text="Platform Width (glue line)")
+        col.prop(m, "depth", text="Platform Depth (along fold)")
+        col.prop(m, "vplat_down")
+        if abs(m.phi_l - m.alpha_l) < 0.5:
+            col.label(text="Equal angles: lies flat open, and pops either way",
+                      icon="INFO")
+
     def draw_arms(self, context, st, col, m):
         """Flapping arms: which fold, where the slots are, the back piece."""
         col.prop(m, "host", text="Through")
@@ -1007,9 +1024,11 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         """A jack in the box's own settings."""
         col.prop(m, "height", text="Fold Spacing (G)")
         col.prop(m, "depth", text="Arm Reach")
-        if hm is None:  # (78: a body of its own, flat on the pages)
-            col.prop(m, "width", text="Body Below the Arms")
-            col.prop(m, "tab", text="Glue Strip Width")
+        if hm is None:  # (78: a body of its own, flat on the pages, or tabs)
+            col.prop(m, "jack_tabs")
+            if not m.jack_tabs:
+                col.prop(m, "width", text="Body Below the Arms")
+            col.prop(m, "tab", text="Tab Width" if m.jack_tabs else "Glue Strip Width")
         col.label(text="Draw the figure; erase its art to shape it", icon="INFO")
 
     def draw_linkage(self, col, m, hm, joint):
@@ -1022,6 +1041,11 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
             col.prop(m, "faces", text="Faces (end in, mm)")
             col.prop(m, "jut")
             col.prop(m, "height")
+            col.prop(m, "bite")
+            if m.bite:
+                col.prop(m, "bite_at")
+                col.prop(m, "bite_len")
+                col.prop(m, "bite_angle")
         else:
             col.prop(m, "q_back1")
             col.prop(m, "q_back2")
@@ -1070,6 +1094,11 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
                 col.prop(m, "face_w")
             col.prop(m, "jut")
             col.prop(m, "cut_bottoms")
+            col.prop(m, "bite")
+            if m.bite:
+                col.prop(m, "bite_at")
+                col.prop(m, "bite_len")
+                col.prop(m, "bite_angle")
             _tabs(self.layout, m, side=False)
             self.draw_warnings(context, m)
             return

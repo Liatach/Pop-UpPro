@@ -85,6 +85,8 @@ DEFAULTS = {
     "PLATFORM": dict(y=70.0, width=60.0, height=35.0, depth=30.0, tab=10.0,
                      brace_size=15.0),
     "RISER": dict(y=60.0, width=70.0, height=80.0, tab=12.0, brace_size=20.0),
+    "VPLAT": dict(y=40.0, width=40.0, height=35.0, depth=75.0, phi_l=60.0, alpha_l=75.0,
+                  tab=8.0),
     "ARMS": dict(arm_slot=12.0, arm_back=18.0, arm_width=12.0, arm_len=30.0, arm_y=20.0),
     "SWING": dict(y=60.0, swing_gap=20.0, swing_at=0.0, width=0.0, height=0.0,
                   arm_len=40.0, arm_hand=0.0, tab=8.0),
@@ -106,7 +108,7 @@ NAMES = {"VFOLD": "V-fold", "BOX": "Box fold", "BOXCUT": "Box layer", "MOUTH": "
          "STAGE": "Stage set", "STANDUP": "Stand-up", "ROOF": "Roof",
          "PLATFORM": "Platform", "RISER": "Rising sheet", "BOXEND": "Box with ends", "CROSS": "Cross piece", "ARMS": "Arms", "SWING": "Swinging arm", "DOUBLE45": "Double 45",
          "JACK": "Jack in the box", "PICTURE": "Paste-on", "SLOT": "Slotted piece", "ZIGZAG": "Zig-zag",
-         "QUADS": "Quadrilaterals"}
+         "QUADS": "Quadrilaterals", "VPLAT": "V-fold platform"}
 
 
 def unique_label(items, base, skip=None):
@@ -558,6 +560,7 @@ def _place_jack(st, uid, was_active, flat=False):
         st["live"] = False
         m.height = m.depth = 25.0
         m.width = 45.0
+        m.jack_tabs = True  # (glued by tabs, no flat body, v0.99.1)
         m.y = round(0.5 * st.card_dict()["H"], 1)
         st["live"] = was
         return

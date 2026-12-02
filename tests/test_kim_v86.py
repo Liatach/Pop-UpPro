@@ -319,6 +319,7 @@ for G, L, y in ((25.0, 45.0, 105.0), (15.0, 30.0, 60.0), (35.0, 60.0, 120.0)):
     assert bpy.ops.popup.add(kind="JACK", variant="FLAT") == {"FINISHED"}
     j = st.mechs[-1]
     assert not j.host_uid
+    j.jack_tabs = False  # (its flat body; new ones are glued by tabs, v0.99.1)
     j.height = j.depth = G
     j.width, j.y = L, y
     assert {"width", "tab"} <= set(props_shown(draw(ui.POPUP_PT_mechs)))

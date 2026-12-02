@@ -331,6 +331,8 @@ class ZigZags:
         walls = build(self, m, host, P, pieces, lab, float(m.get("tab", 10.0)))
         # its centre crease takes other mechanisms, as a V-fold's does
         kL, kR = len(left) - 1, len(left)
+        if m.get("bite"):
+            self._zig_bites(m, walls, kL, kR, len(chain) - 1, h)
         nL, nR = f"Link{m['uid']}.Z{kL}", f"Link{m['uid']}.Z{kR}"
         if nL in self.panels and nR in self.panels:
             wl = walls[f"Z{kL}"]
@@ -340,6 +342,63 @@ class ZigZags:
             hh.size = (faces[-1], h)
             hh.key = (m["uid"], "V")
             self.hosts[(m["uid"], "V")] = hh
+
+    def _zig_bites(self, m, walls, kL, kR, n, h):
+        """Bites in a zig-zag's creases: a wedge cut out of the top of the
+        centre crease, or of the creases either side of it (one each side,
+        mirrored), its edges stuck together. Each side's end is a facet
+        creased off its wall, from the bite's point to the wall's far top
+        corner, so the crease's top leans in."""
+        from .geom import clip_halfplane
+        lab = m["label"]
+        uid = m["uid"]
+        piece = f"Link{uid}.Z"
+        b = float(m.get("bite_len", 20.0) or 20.0)
+        d1 = max(1.0, min(40.0, float(m.get("bite_angle", 15.0))))
+        if m.get("bite_at", "CENTRE") == "PAIR":
+            pairs = [(kL - 1, kL), (kR, kR + 1)]
+            if min(p[0] for p in pairs) < 1 or max(p[1] for p in pairs) > n - 2:
+                self.warn(f"{lab}: a bite either side of the centre needs at least two "
+                          f"faces each side; none cut")
+                return
+        else:
+            pairs = [(kL, kR)]
+        if not 3.0 <= b <= h - 3.0:
+            b = max(3.0, min(b, h - 3.0))
+            self.warn(f"{lab}: bite made {b:.0f} mm long to fit the walls")
+        for j, (kl, kr) in enumerate(pairs):
+            nl, nr = f"{piece}{kl}", f"{piece}{kr}"
+            if nl not in self.panels or nr not in self.panels:
+                continue
+            wl, wr = walls[f"Z{kl}"], walls[f"Z{kr}"]
+            xc = wr["x0"]
+            O = (xc, h - b)
+            facets, ends, rests = {}, {}, {}
+            for sx, w, name in ((-1.0, wl, nl), (1.0, wr, nr)):
+                far = w["x0"] if sx < 0 else w["x0"] + w["L"]
+                E = (far, h)
+                poly = [(w["x0"], 0.0), (w["x0"] + w["L"], 0.0), (w["x0"] + w["L"], h),
+                        (w["x0"], h)]
+                d = (E[0] - O[0], E[1] - O[1])
+                nrm = (-d[1], d[0])
+                if nrm[0] * (xc - O[0]) + nrm[1] * (h - O[1]) < 0:
+                    nrm = (-nrm[0], -nrm[1])
+                c = nrm[0] * O[0] + nrm[1] * O[1]
+                f_ = clip_halfplane(poly, nrm, c)
+                dk = (sx * math.sin(math.radians(d1)), math.cos(math.radians(d1)))
+                ns = (dk[1] * sx, -dk[0] * sx)
+                f_ = clip_halfplane(f_, ns, ns[0] * O[0] + ns[1] * O[1])
+                rest = clip_halfplane(poly, (-nrm[0], -nrm[1]), -c)
+                if len(f_) < 3 or len(rest) < 3:
+                    self.warn(f"{lab}: no room for a bite; none cut")
+                    return
+                facets[sx], ends[sx], rests[name] = f_, (self.panels[name], E), rest
+            for name, rest in rests.items():
+                self.panels[name].polys = [rest]
+            tag = "Bite" if len(pairs) == 1 else f"Bite{'LR'[j]}"
+            self._muzzle(m, piece, self.panels[nl], self.panels[nr], O, (0.0, 1.0),
+                         ends[-1.0], ends[1.0], polys=facets, dart_deg=d1,
+                         names=(tag, "bite"), join=min(6.0, 0.25 * b))
 
     def _quads(self, m, host):
         """Birmingham 57, multiple quadrilaterals: a back zig-zag glued by its

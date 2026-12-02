@@ -612,6 +612,30 @@ class Folds45:
                 return
             F = float(m["y"])
             body = host
+        elif m.get("jack_tabs"):
+            # 78 without its body: the chest's 45 degree folds glued straight
+            # on to the pages by tabs, a V-fold glued at 45 degrees
+            F = float(m["y"])
+            tb = max(3.0, float(m.get("tab", 10.0) or 10.0))
+            bp = f"Jack{uid}B"
+            self.add_piece(Piece(bp, lab, 1 + uid, (0.0, F)))
+            s2_ = math.sqrt(0.5)
+            for side, sg in (("L", -1.0), ("R", 1.0)):
+                pn, T = (host.p1, host.T1) if side == "L" else (host.p2, host.T2)
+                pa = self.panels[pn].asm
+                Tl = T @ Matrix.Translation((0.0, 0.0, TAB_LIFT))
+                a_, b_ = Vector((0.0, F - G)), Vector((sg * G, F))
+                n_ = Vector((sg * s2_, -s2_))
+                ins = min(0.4 * tb, 0.2 * G)
+                ax = (b_ - a_).normalized()
+                poly = [a_[:], b_[:], (b_ + tb * n_ - ins * ax)[:], (a_ + tb * n_ + ins * ax)[:]]
+                poly = clip_halfplane(poly, (sg, 0.0), 0.5)
+                self.add(Panel(f"{bp}.Tab{side}", bp, "tab", [ccw(poly)],
+                               (lambda t, pa=pa, Tl=Tl: pa(t) @ Tl), pn, None,
+                               f"{lab}: tab {side}"))
+            if F - G - tb < -1e-6:
+                self.warn(f"{lab}: its tabs run off the bottom of the card")
+            body = host
         else:
             # 78: a body of its own, Fold Spacing (G) wide each side of its
             # crease, lying on the pages across the fold: glued by strips
@@ -653,8 +677,15 @@ class Folds45:
         E = F + G
         if host.is_spine and E + hh > self.H + 1e-6:
             self.warn(f"{lab}: the head runs past the top of the card")
-        piece = self.panels[body.p1].piece
-        v = body.v1
+        tabbed = not cut_in and bool(m.get("jack_tabs"))
+        if tabbed:  # (its own piece, drawn in the fold's virtual pattern)
+            piece = f"Jack{uid}B"
+
+            def v(x, y):
+                return (x, y)
+        else:
+            piece = self.panels[body.p1].piece
+            v = body.v1
 
         def on_paper(pn, q):
             return any(all(n[0] * q[0] + n[1] * q[1] >= d - 1e-6 for n, d in halfplanes(poly))
@@ -684,7 +715,7 @@ class Folds45:
         k1, k2 = f"Jack{uid}.C", f"Jack{uid}.H"
         self.joints[k1] = dict(host=body, y=F - G, uL=(-s2, s2), uR=(s2, s2), aL=q45, aR=q45,
                                rise=True)
-        d = body.d1
+        d = v if tabbed else body.d1
         n0 = len(self.order)
         for side, sg in (("L", -1.0), ("R", 1.0)):
             chest = [[v(0, F - G), v(sg * G, F), v(sg * G, E), v(0, F)],
@@ -703,6 +734,8 @@ class Folds45:
                                      f"arm").name
         self.match_lift(names["L"], names["R"])
         T, T2 = body.T1.copy(), body.T2.copy()
+        if tabbed:
+            T, T2 = Matrix.Identity(4), Matrix.Identity(4)
         T[2][3] = T2[2][3] = 0.0  # (the chest's own folds lie in its plane)
         h2 = Host(self, names["L"], 0.0, 0.0, names["R"], 0.0, 0.0, f"{lab}: chest", T,
                   T2).finish()

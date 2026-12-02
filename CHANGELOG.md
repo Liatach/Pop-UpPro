@@ -3,6 +3,20 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.1**: **V-fold Platform** (in the + menu with the V-folds): two
+  matching V-folds, one behind the other along the fold, carrying a platform
+  on their halves' top edges (each half's top edge parallel to its glue
+  line), so the platform's two halves stay parallel to the pages, a raised
+  copy of the card. Its centre crease takes more mechanisms; another V-fold
+  platform added on it comes the same, smaller, pointing the other way down
+  the fold (**Points Down the Fold**) and fitted inside the one below, for
+  stacks. **Bites in zig-zags**: a zig-zag V-fold or zig-zag fold can take a
+  bite at the top of its centre crease, or (two faces or more each side) at
+  the creases either side of it, mirrored; each side's end a facet creased
+  from the bite's point to the wall's far top corner. **Jack in the Box (on
+  tabs)**: with no V-fold under it, its chest's 45 degree folds are glued
+  straight on to the pages by tabs (**Glued by Tabs**), instead of a body
+  lying flat across the fold; existing ones keep their flat body.
 * **0.99.0**: **Pop-ups in a flap's gully**: a V-fold, box fold,
   stand-up, cube, tube or pyramid can now stand on a pull-tab flap (pick the
   flap in Stands On): it sits in the gully between the flap and the page

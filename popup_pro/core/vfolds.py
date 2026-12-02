@@ -864,3 +864,115 @@ class VFolds:
             self._half(f"{key}R", piece, cr, P, d(*gR), d(*cp), "R", key, f"{lab}: {name} right")
             self.match_lift(f"{key}L", f"{key}R")
             self.cut_panels |= {f"{key}L", f"{key}R"}
+
+
+class VPlatforms:
+    """The V-fold platform: two matching V-folds, one behind the other along
+    the fold, their halves' top edges glued under a platform. Each half's
+    top edge runs parallel to its glue line, so the platform's two halves
+    stay parallel to the pages: a raised copy of the card, whose own centre
+    crease takes more mechanisms (another platform, stacked). Mixed into
+    Model (model.py)."""
+
+    def _vplat(self, m, host):
+        uid, lab = m["uid"], m["label"]
+        yf = float(m["y"])
+        D = float(m.get("depth", 30.0))
+        w = float(m.get("width", 40.0))
+        Lc = float(m.get("height", 30.0))
+        phi = float(m.get("phi_l", 55.0))
+        alpha = float(m.get("alpha_l", 70.0))
+        tb = float(m.get("tab", 8.0))
+        if D < 2 * tb + 2.0:
+            self.warn(f"{lab}: the platform is too shallow for the V-folds' top tabs "
+                      f"(make it deeper than {2 * tb + 2:.0f} mm)")
+            return
+        down = bool(m.get("vplat_down"))
+        if down:  # (its V-folds point back down the fold: their glue lines turned over)
+            phi = 180.0 - phi
+        common = dict(type="VFOLD", shape="QUAD", glue=w, height=Lc, phi_l=phi, phi_r=phi,
+                      alpha_l=alpha, alpha_r=alpha, symmetric=True, tab=tb,
+                      tab_side=m.get("tab_side", "IN"))
+        fronts = (("front", uid, yf, 1 + uid), ("back", uid + 50000, yf + D, 650 + uid))
+        for word, u, y, slot in fronts:
+            vm = dict(common, uid=u, label=f"{lab} ({word} V-fold)", y=y, slot=slot)
+            self._vfold(vm, host)
+            if f"VFold{u}.HalfL" not in self.panels:
+                self.warn(f"{lab}: its {word} V-fold can't be built; skipped")
+                return
+        pf = f"VPlat{uid}"
+        self.add_piece(Piece(pf, f"{lab} platform", 600 + uid, (0.0, yf + 0.5 * D)))
+        ph = math.radians(phi)
+        uL, uR = Vector((-math.sin(ph), math.cos(ph))), Vector((math.sin(ph), math.cos(ph)))
+        hl = f"VFold{uid}.HalfL"
+        Pl = Vector((0.0, yf, 0.0))
+
+        def shift(t):
+            C = self.panels[hl].asm(t) @ Vector((0.0, Lc, 0.0))
+            return Matrix.Translation(C - host.L(t) @ Pl)
+
+        polys = {}
+        for side, u in (("L", uL), ("R", uR)):
+            a, b = Vector((0.0, yf)), Vector((0.0, yf + D))
+            pts = [a, a + w * u, b + w * u, b]
+            polys[side] = ccw([p[:] for p in pts])
+        al = math.radians(alpha)
+        # the halves' top edge on the V-fold's own pattern (crease up +Y)
+        uLp = Vector((-math.sin(al), math.cos(al)))
+        uRp = Vector((math.sin(al), math.cos(al)))
+        Q = Vector((0.0, Lc))
+        names = {}
+        for side, u, up, V in (("L", uL, uLp, host.L), ("R", uR, uRp, host.R)):
+            half = f"VFold{uid}.Half{side}"
+            Hp = hinge_frame_2d(Q[:], up[:])
+            Fc = hinge_frame_2d((0.0, yf), u[:])
+
+            def asm(t, V=V):
+                return shift(t) @ V(t)
+            p = self.add(Panel(f"{pf}.{side}", pf, "panel", [polys[side]], asm, half,
+                               Hinge(Hp, Fc, "TABLE"),
+                               f"{lab}: platform {'left' if side == 'L' else 'right'}"))
+            names[side] = p.name
+        self.soft.add(frozenset((names["L"], names["R"])))
+        self.soft.add(frozenset((names["R"], f"VFold{uid}.HalfR")))
+        self.fold_kind[frozenset((names["L"], names["R"]))] = "valley"
+        # each V-fold half's top edge: a tab glued under the platform
+        for word, u_, y in (("front", uid, yf), ("back", uid + 50000, yf + D)):
+            for side, u, up in (("L", uL, uLp), ("R", uR, uRp)):
+                sg = -1.0 if side == "L" else 1.0
+                n_out = Vector((-up.y, up.x)) * (-sg)  # (off the half, past its top)
+                if n_out.y < 0:
+                    n_out = -n_out
+                ins = min(0.3 * tb, 0.2 * w)
+                A_, B_ = Q, Q + w * up
+                poly = ccw([A_[:], B_[:], (B_ + tb * n_out - ins * up)[:],
+                            (A_ + tb * n_out + ins * up)[:]])
+                inward = Vector((0.0, 1.0 if word == "front" else -1.0))
+                Vq = Vector((0.0, y, -TAB_LIFT))
+                M = frame(Vq, Vector((u.x, u.y, 0.0)), Vector((inward.x, inward.y, 0.0))) @ \
+                    frame(Vector((Q.x, Q.y, 0.0)), Vector((up.x, up.y, 0.0)),
+                          Vector((n_out.x, n_out.y, 0.0))).inverted()
+                # kept on its half of the platform: clear of its centre crease
+                # and outer edge
+                pv = [(M @ Vector((q[0], q[1], 0.0))).to_2d() for q in poly]
+                xw = w * math.sin(ph)
+                pv = clip_halfplane([q[:] for q in pv], (sg, 0.0), 0.5)
+                pv = clip_halfplane(pv, (-sg, 0.0), -(xw - 0.5))
+                Mi = M.inverted()
+                poly = ccw([(Mi @ Vector((q[0], q[1], -TAB_LIFT))).to_2d()[:] for q in pv])
+                if len(poly) < 3:
+                    continue
+                pn = names[side]
+                pa = self.panels[pn].asm
+                self.add(Panel(f"VFold{u_}.Top{side}", f"VFold{u_}", "tab", [poly],
+                               (lambda t, pa=pa, M=M: pa(t) @ M), pn, None,
+                               f"{lab}: {word} V-fold's tab {side} under the platform"))
+                if word == "back":
+                    self.soft.add(frozenset((pn, f"VFold{u_}.Half{side}")))
+        # its centre crease: a raised spine for more mechanisms
+        hh = Host(self, names["L"], 0.0, 0.0, names["R"], 0.0, 0.0,
+                  f"{lab}: platform").finish()
+        hh.trig = False
+        hh.key = (uid, "A")
+        hh.size = (w * math.sin(ph), D)
+        self.hosts[(uid, "A")] = hh

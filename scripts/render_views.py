@@ -108,6 +108,28 @@ def flap_gully():
     return (70, 65, 15), 240, (0.1, -0.8, 0.6), ((180.0, 0.0), (180.0, 0.5), (180.0, 1.0))
 
 
+def zig_bites():
+    a = add("VFOLD")
+    a.shape, a.y = "ZIGZAG", 110.0
+    a.bite, a.bite_len = True, 15.0
+    b = add("VFOLD")
+    b.shape, b.y, b.faces_n = "ZIGZAG", 20.0, 2
+    b.bite, b.bite_at, b.bite_len, b.bite_angle = True, "PAIR", 15.0, 10.0
+    return (0, 75, 35), 230, (0.35, -0.75, 0.55), (165.0, 130.0, 100.0)
+
+
+def jack_tabs():
+    add("JACK", variant="FLAT")
+    return (0, 115, 25), 200, (0.3, -0.7, 0.65), (170.0, 130.0, 90.0)
+
+
+def vplat_stack():
+    a = add("VPLAT")
+    b = add("VPLAT", host=a.uid)
+    add("VPLAT", host=b.uid)
+    return (0, 70, 45), 300, (0.45, -0.7, 0.55), (175.0, 120.0, 80.0)
+
+
 def cube_tower():
     c = add("CUBE")
     c.y, c.size, c.height = 105.0, 30.0, 45.0
@@ -369,7 +391,7 @@ def on_riser():
     return (0, 105, 25), 260, (0.25, -0.9, 0.45), (175.0, 120.0, 70.0)
 
 
-SCENES = dict(flap_gully=flap_gully, flaps=flaps, vfold_on_cube=vfold_on_cube, angled_three=angled_three, strut_cutaway=strut_cutaway, rect_lid=rect_lid, strut_lid=strut_lid, turning_disc=turning_disc, disc_close=disc_close, disc_hidden=disc_hidden, lid_host=lid_host, pair=pair, head=head, head_close=head_close, head_side=head_side, head_goblin=head_goblin, head_frown=head_frown, head_mouths=head_mouths, face_close=face_close, turning_wheels=turning_wheels, jack_flat=jack_flat, bite_steps=bite_steps, beak_bite=beak_bite, swing_arm=swing_arm, swing_bare=swing_bare, swing_shut=swing_shut, house=house, on_riser=on_riser, flapping_arms=flapping_arms, slotted=slotted, vfold_hole=vfold_hole, vfold_arches=vfold_arches, slot_open=slot_open, slotted_ears=slotted_ears, vfold_bite=vfold_bite, animal_face=animal_face, box_ends=box_ends, slotted_sheet=slotted_sheet, collar_tiers=collar_tiers, loop_cone=loop_cone, cone_lid=cone_lid,
+SCENES = dict(vplat_stack=vplat_stack, jack_tabs=jack_tabs, zig_bites=zig_bites, flap_gully=flap_gully, flaps=flaps, vfold_on_cube=vfold_on_cube, angled_three=angled_three, strut_cutaway=strut_cutaway, rect_lid=rect_lid, strut_lid=strut_lid, turning_disc=turning_disc, disc_close=disc_close, disc_hidden=disc_hidden, lid_host=lid_host, pair=pair, head=head, head_close=head_close, head_side=head_side, head_goblin=head_goblin, head_frown=head_frown, head_mouths=head_mouths, face_close=face_close, turning_wheels=turning_wheels, jack_flat=jack_flat, bite_steps=bite_steps, beak_bite=beak_bite, swing_arm=swing_arm, swing_bare=swing_bare, swing_shut=swing_shut, house=house, on_riser=on_riser, flapping_arms=flapping_arms, slotted=slotted, vfold_hole=vfold_hole, vfold_arches=vfold_arches, slot_open=slot_open, slotted_ears=slotted_ears, vfold_bite=vfold_bite, animal_face=animal_face, box_ends=box_ends, slotted_sheet=slotted_sheet, collar_tiers=collar_tiers, loop_cone=loop_cone, cone_lid=cone_lid,
               angled_box=angled_box, cube_tower=cube_tower)
 
 
