@@ -1823,11 +1823,13 @@ mesh, no rig). So:
   wall of a cube) but not its glue tabs; turn it off for a single part. A
   single part's own material wins over its mechanism's.
 * **Outside tabs carry the art** (as in Papercraft Pro): a glue tab whose
-  printed side faces out where it's glued (a V-fold with **Tab Side**
-  Outside) shows and prints the art of the part it glues onto, where it
-  lands, so it disappears into the picture. Painting on the tab paints the
-  card under it; Bake Art for Print and the SVG export put that art on the
-  tab's own outline.
+  printed side faces out where it's glued (a V-fold, box fold, strap or cube
+  with **Tab Side** Outside) shows and prints the art of the part it glues
+  onto, where it lands, so it disappears into the picture. Painting on the
+  tab paints the card under it; Bake Art for Print and the SVG export put
+  that art on the tab's own outline. An inside tab (folded in under its
+  piece) lies back side up: with **Reverse Sides** on, the reverse sheet
+  prints the part's art on that back, where it lands.
 * **Editing shapes**: edit the Layout object in Edit Mode (cut an arch into
   a box front, round the top of a V-fold) and the folded card follows. A
   hand-edited card stops live rebuilding; **Rebuild** resets the shapes.

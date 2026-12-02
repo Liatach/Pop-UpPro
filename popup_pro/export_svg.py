@@ -363,8 +363,9 @@ def export(scene, filepath, include_art=True, include_sketch=True, include_guide
         if ov is not None:
             os.makedirs(os.path.join(tmp, "over"), exist_ok=True)
             over_tiles = _tile_pngs(ov, os.path.join(tmp, "over"))
-    from .build import tab_art
+    from .build import tab_art, tab_back_art
     carry = tab_art(model) if include_art else {}
+    carry_back = tab_back_art(model) if include_art and include_reverse else {}
     tile_b64 = {}
 
     def tile_data(path):
@@ -597,6 +598,28 @@ def export(scene, filepath, include_art=True, include_sketch=True, include_guide
             for pc in pieces:
                 got = "".join(placed(pl, pc, mirror)
                               for pl in _images.for_piece(scene, pc, "BACK"))
+                # inside tabs: their backs show, so the reverse prints the art
+                # of the part each is glued on, where it lands
+                for pi, pts, _ in faces_by_piece.get(pc, []):
+                    tname = panel_info[pi]["name"]
+                    if tname not in carry_back:
+                        continue
+                    hpiece, Rb = carry_back[tname]
+                    hinfo = meta["pieces"].get(hpiece)
+                    htile = tiles.get(1001 + hinfo["slot"]) if hinfo else None
+                    if not htile:
+                        continue
+                    pre = Affine.from4(Rb.inverted())
+                    x0, y1, w, h = tile_rect(hinfo)
+                    M = mirror @ Affine.from4(prints[pc]) @ pre @ Affine(1, 0, 0, -1, x0, y1)
+                    cid = f"clip_tabback_{si}_{pi}"
+                    clip = " L".join(_fmt((SW - P(q)[0], P(q)[1])) for q in inflate(pts, bleed))
+                    got += (f'<defs><clipPath id="{cid}" clipPathUnits="userSpaceOnUse">'
+                            f'<path d="M{clip} Z"/></clipPath></defs>'
+                            f'<g clip-path="url(#{cid})"><image width="{w:.3f}" '
+                            f'height="{h:.3f}" preserveAspectRatio="none" '
+                            f'transform="{M.svg()}" '
+                            f'href="data:image/png;base64,{tile_data(htile)}"/></g>')
                 if got and faces_by_piece.get(pc):
                     back_art[pc] = got
         if include_reverse and (rev or back_art):

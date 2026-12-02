@@ -812,6 +812,33 @@ def _mode_changed():
 
 
 _owner = object()
+_ink_gen = [0]
+
+
+def _ink_opacity(*_args):
+    """An ink layer's opacity changed (dragging its slider): redraw the
+    paper once it settles, without waiting for Update Paper."""
+    _ink_gen[0] += 1
+    gen = _ink_gen[0]
+    try:
+        name = bpy.context.scene.name
+    except AttributeError:
+        return
+
+    def run():
+        if gen != _ink_gen[0]:
+            return None  # (still moving: a later change redraws)
+        scene = bpy.data.scenes.get(name)
+        if scene is None:
+            return None
+        try:
+            from . import ink
+            if ink.ink_object(scene, create=False) is not None and not ink.editing(scene):
+                ink.update_paper(scene)
+        except Exception as ex:  # (keep drawing usable; say why)
+            scene.popup.status = f"Redrawing the ink failed: {ex}"
+        return None
+    bpy.app.timers.register(run, first_interval=0.35)
 
 
 @bpy.app.handlers.persistent
@@ -819,6 +846,13 @@ def subscribe(*_args):
     bpy.msgbus.clear_by_owner(_owner)
     bpy.msgbus.subscribe_rna(key=(bpy.types.Object, "mode"), owner=_owner, args=(),
                              notify=_mode_changed)
+    gpl = getattr(bpy.types, "GreasePencilLayer", None)
+    if gpl is not None:  # (the paper redrawn when an ink layer's opacity changes)
+        try:
+            bpy.msgbus.subscribe_rna(key=(gpl, "opacity"), owner=_owner, args=(),
+                                     notify=_ink_opacity)
+        except (TypeError, ValueError):
+            pass
     # a file just opened: no painting preview left in its paper, nor
     # painting's flat layout on a card no longer painted
     from . import colours

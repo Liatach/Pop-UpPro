@@ -158,8 +158,9 @@ Paint flat or folded, import and position images or simply textures, then export
 * **Ink Layers**: what you draw is kept as strokes on layers to hide, fade,
   reorder and edit, and the paper is redrawn from them. Each layer goes under
   the images placed on pieces or, with its picture button, over them.
-* Outside glue tabs print the art of the part they glue onto, so they
-  disappear into the picture.
+* Outside glue tabs (V-folds, box folds and straps, cubes) print the art of
+  the part they glue onto, so they disappear into the picture; inside tabs,
+  whose backs show, get it printed on the reverse sheet.
 * A built in animated movement test with one Open slider, on a rig that needs no Python
   auto-run.
 * Render looks: Clean, Showcase, Dawn, Studio or your own; metallic, glossy
@@ -232,9 +233,8 @@ Sunflower is a good way to make them.
 ## Roadmap
 
 * **Ink layers, continued**: strokes put on the paper as each one is
-  finished (so they are never seen standing off it), editing them on the
-  folded card as well as the flat layout, and the paper redrawn by itself
-  when a layer's opacity changes.
+  finished (so they are never seen standing off it), and editing them on
+  the folded card as well as the flat layout.
 * **Tubes and castles, continued**: battlements and a drawbridge in a
   tube's walls, and towers on other folds; a square-fronted (kite) tower
   on the corners that close up as the card shuts. Overhanging roofs on
@@ -253,11 +253,10 @@ Sunflower is a good way to make them.
 * **Slotted sheets, continued**: a second sheet slotted through the first,
   its slot locked to the page so the top piece tethers the other to it,
   the slot at least three paper thicknesses wide to leave room to move.
-* **Tabs that carry the art**, continued: outside tabs (V-folds with Tab
-  Side Outside) already print the art of the part they glue onto. Next:
-  a Tab Side choice for box folds, straps and cubes, and inside tabs' backs
-  printed on the reverse sheet.
-* **Concertinas, continued**: a fan standing free of the centre crease,
+* **Tabs that carry the art**, continued: a Tab Side choice for tubes'
+  and pyramids' strips and for angled box folds.
+* **Concertinas, continued**: the corrugated M-fold (a deep centre V with
+  pleated sides); a fan standing free of the centre crease,
   concertina corners (like an accordion's), rainbows and arcs.
 * **45° folds, continued**: the jack in the box's arms reaching straight
   out past its body, which needs bending paper; a turning disc's extra piece
@@ -287,12 +286,12 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.2**: Tab Side for box folds and straps; inside tabs' backs printed
+  on the reverse sheet; ink redrawn when a layer's opacity changes.
 * **0.99.1**: the V-fold platform, stacking; bites in zig-zags; the jack in
   the box on tabs.
 * **0.99**: pop-ups standing in a flap's gully, rising as it is pulled;
   the pull test shows when it needs doing.
-* **0.98**: flaps work with the spread open and in the movement test; flaps
-  in a row on one pull strip; the deck chair flap.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

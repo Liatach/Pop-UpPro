@@ -78,6 +78,25 @@ def tab_art(model):
     return out
 
 
+def tab_back_art(model):
+    """Inside tabs: glue tabs lying on the part they glue to with their
+    back facing out (folded in under a piece, printed side down). Their
+    back shows, so the reverse sheet prints the art of that part on it,
+    where they land. {tab: (host piece, tab pattern -> host pattern)}"""
+    out = {}
+    t = model.t_ref
+    z = Vector((0.0, 0.0, 1.0))
+    for name in model.order:
+        p = model.panels[name]
+        if p.kind != "tab" or not p.parent:
+            continue
+        host = model.panels[p.parent]
+        R = host.asm(t).inverted() @ p.asm(t)
+        if (R.to_3x3() @ z).z < -0.9 and R.to_translation().z > -1e-6:
+            out[name] = (host.piece, R)
+    return out
+
+
 def panel_frame(panel):
     """Bone frame in the panel's own pattern: the hinge, or (for glued tabs)
     an axis-aligned frame at the first corner."""

@@ -2343,6 +2343,7 @@ class PopupMech(bpy.types.PropertyGroup):
                      slant=self.slant, fan_angle=self.fan_angle if self.kind == "BOX" else 0.0,
                      fan_creases=self.fan_creases, fan_crease=self.fan_crease,
                      peaks=self.peaks if self.kind == "BOX" else 1,
+                     tab_side=self.tab_side,
                      pleat=self.pleat, tri45=self.tri45, tri_size=self.tri_size,
                      tri_angle=self.tri_angle, tri_disc=self.tri_disc, disc_r=self.disc_r,
                      tri_disc_b=self.tri_disc_b,

@@ -3,6 +3,14 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.2**: **Tab Side** for box folds and straps (glued strips, any
+  slant or peaks): Outside folds the tabs out, away from the box, printed
+  side up, so they carry the art of the page they glue on (in the paper, the
+  bake and the export) like outside V-fold and cube tabs. **Inside tabs'
+  backs**: a tab folded in under a piece lies on its page back side up; the
+  reverse sheet now prints the page's art on that back, where it lands.
+  **Ink layers**: changing a layer's opacity redraws the paper by itself
+  once the slider settles.
 * **0.99.1**: **V-fold Platform** (in the + menu with the V-folds): two
   matching V-folds, one behind the other along the fold, carrying a platform
   on their halves' top edges (each half's top edge parallel to its glue

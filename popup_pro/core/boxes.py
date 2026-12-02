@@ -110,18 +110,26 @@ class BoxFolds:
                      for j in range(2 * npk)]
             poly_tabA = [(-t_, ch), (0, 0), (0, w), (-t_, w - ch)]
             poly_tabB = [(L_, 0), (L_ + t_, ch), (L_ + t_, w - ch), (L_, w)]
+            # Tab Side Outside: the tabs fold out, away from the box, printed
+            # side up (so they carry the art of the page they glue on)
+            out_ = m.get("tab_side", "IN") == "OUT" and \
+                getattr(host, "tower_top", None) is None
             if k:
                 # each part moves k x up the fold, x where it lies on the
                 # card when flat: the strip at x = u - a, the tabs folded
                 # back under it at x = -a - u (A) and x = a + 2b - u (B)
+                # (folded out, they carry on past the strip: x = u - a)
                 def sh(poly, x):
                     return [(u, v + k * x(u)) for u, v in poly]
                 polys = [sh(pl, lambda u: u - a) for pl in polys]
-                poly_tabA = sh(poly_tabA, lambda u: -a - u)
-                poly_tabB = sh(poly_tabB, lambda u: a + 2 * b - u)
+                poly_tabA = sh(poly_tabA, (lambda u: u - a) if out_ else (lambda u: -a - u))
+                poly_tabB = sh(poly_tabB, (lambda u: u - a) if out_ else
+                               (lambda u: a + 2 * b - u))
 
             def asm_tabA(t):
                 S, l, r, Y, nl, nr = host.dirs(t)
+                if out_:
+                    return frame(S + a * l + y0 * Y + lift1 * TAB_LIFT * nl, -l, Y)
                 return frame(S + a * l + y0 * Y + lift1 * TAB_LIFT * nl, l, Y)
 
             def shape(t):
@@ -147,6 +155,8 @@ class BoxFolds:
 
             def asm_tabB(t):
                 S, l, r, Y, nl, nr = host.dirs(t)
+                if out_:
+                    return frame(S - a * r + y0 * Y + lift2 * TAB_LIFT * nr, r, Y)
                 return frame(S + (a + 2 * b) * r + y0 * Y + lift2 * TAB_LIFT * nr, -r, Y)
 
             self.add(Panel(f"{base}.TabA", piece, "tab", [poly_tabA], asm_tabA,
