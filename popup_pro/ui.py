@@ -1237,6 +1237,9 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
                 col.prop(m, "fan_crease")
         if m.kind in ("BOX", "BOXCUT") and not tower and not angled:
             col.prop(m, "slant")
+        if m.kind == "BOX" and not tower and not angled and not joint and m.peaks <= 1 \
+                and abs(m.slant) < 1e-6:
+            col.prop(m, "box_roll")
         if m.kind == "BOX" and not tower and not angled:
             col.prop(m, "peaks")
             if m.peaks <= 1:

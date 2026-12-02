@@ -159,8 +159,34 @@ class BoxFolds:
                     return frame(S - a * r + y0 * Y + lift2 * TAB_LIFT * nr, r, Y)
                 return frame(S + (a + 2 * b) * r + y0 * Y + lift2 * TAB_LIFT * nr, -r, Y)
 
-            self.add(Panel(f"{base}.TabA", piece, "tab", [poly_tabA], asm_tabA,
-                           host.p1, None, f"{lab}: tab A"))
+            # Rolled: the strip runs on past B along the page under it (the
+            # floor, b), back up the other page (the wall, a) and closes on a
+            # tab under the top: a box loop made up first, then glued in whole
+            roll = bool(m.get("box_roll"))
+            if roll and (npk > 1 or k or getattr(host, "tower_top", None) is not None):
+                self.warn(f"{lab}: only a plain box fold (one peak, no slant) rolls up; "
+                          f"glued by tabs")
+                roll = False
+            if roll:
+                gap = 0.4  # (each glued face stops short of the corners)
+                tc = min(t_, b - 1.0)
+                chc = min(0.3 * tc, 0.25 * w)
+
+                def asm_wall(t):
+                    S, l, r, Y, nl, nr = host.dirs(t)
+                    return frame(S - (a + 2 * b) * l + y0 * Y + lift1 * TAB_LIFT * nl, l, Y)
+
+                self.add(Panel(f"{base}.Floor", piece, "tab",
+                               [[(L_ + gap, 0), (L_ + b - gap, 0), (L_ + b - gap, w),
+                                 (L_ + gap, w)]], asm_tabB, host.p2, None,
+                               f"{lab}: floor, glued on the page"))
+                self.add(Panel(f"{base}.Wall", piece, "tab",
+                               [[(L_ + b + gap, 0), (L_ + b + a - gap, 0),
+                                 (L_ + b + a - gap, w), (L_ + b + gap, w)]], asm_wall,
+                               host.p1, None, f"{lab}: wall, glued on the page"))
+            else:
+                self.add(Panel(f"{base}.TabA", piece, "tab", [poly_tabA], asm_tabA,
+                               host.p1, None, f"{lab}: tab A"))
             prev = None
             for j in range(2 * npk):
                 if npk == 1 and getattr(host, "tower_top", None) is not None:
@@ -188,8 +214,17 @@ class BoxFolds:
                     th = float(self.card.get("thickness", 0.0) or 0.0)
                     up_ = TAB_LIFT + 2.0 * th + 0.05 if th > 0 else 2.0 * TAB_LIFT
                     prev.lift = up_ * lift1
-            self.add(Panel(f"{base}.TabB", piece, "tab", [poly_tabB], asm_tabB,
-                           host.p2, None, f"{lab}: tab B"))
+            if roll:
+                u0_ = 2 * L_
+                ac_ = self.panels[f"{base}.{names[0]}"]
+                Mc = Matrix.Translation((-u0_, 0.0, -TAB_LIFT))
+                self.add(Panel(f"{base}.Close", piece, "tab",
+                               [[(u0_, 0), (u0_ + tc, chc), (u0_ + tc, w - chc), (u0_, w)]],
+                               (lambda t, pa=ac_.asm, Mc=Mc: pa(t) @ Mc), ac_.name, None,
+                               f"{lab}: closing tab, under the top"))
+            else:
+                self.add(Panel(f"{base}.TabB", piece, "tab", [poly_tabB], asm_tabB,
+                               host.p2, None, f"{lab}: tab B"))
             TA = Matrix.Translation((0.0, -y0, 0.0))
             TC = Matrix.Translation((b, -y0, 0.0))
             TB = Matrix.Translation((a + b, -y0, 0.0))

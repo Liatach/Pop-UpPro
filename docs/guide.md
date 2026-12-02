@@ -813,6 +813,12 @@ page, give it a fold of its own that opens just like the spine:
   an angle: its creases stay parallel to the spine (they must), but one end
   sits further up the card than the other, so the gullies, and what stands
   in them, are offset diagonally. Box folds and box layers take a Slant too.
+* **Rolled (glued in whole)**: a plain box fold (one peak, no slant) made
+  as one loop of paper: past its glue lines the strip runs on along the page
+  under it (the floor) and back up the other page (the wall), closing on a
+  tab under its top. Make the loop up first, then glue its floor and wall
+  in place, like a stand-up's rolled tail. **Tab Side** Outside instead
+  folds a glued box's tabs out, away from it, carrying the page's art.
 * **A V-fold's glue folds**: with a V-fold selected, the Add menu offers
   cubes, tubes, V-folds, glued boxes and stand-ups **in front of** its left
   or right half (the valley between the half and the page), and cubes and

@@ -104,5 +104,29 @@ assert rev, files
 assert any("clip_tabback_" in open(f).read() for f in rev)
 print("inside tabs' backs printed on the reverse sheet")
 
+# ---- 0.99.3: a box fold rolled up whole (like a stand-up's rolled tail)
+st.mechs.clear()
+assert bpy.ops.popup.add(kind="BOX") == {"FINISHED"}
+b = st.mechs[-1]
+b.box_roll = True
+M = model()
+assert not M.warnings, M.warnings
+base = f"Box{b.uid}"
+for n in ("Floor", "Wall", "Close"):
+    assert f"{base}.{n}" in M.panels, n
+assert f"{base}.TabA" not in M.panels and f"{base}.TabB" not in M.panels
+a_, b_ = b.height, b.depth
+for t in (20.0, 90.0, 170.0):
+    P = M.panels
+    # the loop closes: wall up to A where the top starts, floor from B
+    assert (P[f"{base}.Wall"].asm(t) @ Vector((2 * a_ + 2 * b_, 0, 0))
+            - P[f"{base}.AC"].asm(t) @ Vector((0, 0, 0))).length < 0.5
+    assert (P[f"{base}.Floor"].asm(t) @ Vector((a_ + b_, 0, 0))
+            - P[f"{base}.CB"].asm(t) @ Vector((a_ + b_, 0, 0))).length < 0.5
+b.slant = 10.0
+M = model()
+assert f"{base}.TabA" in M.panels and any("rolls up" in w for w in M.warnings)
+print("box fold rolled up whole")
+
 addon.unregister()
 print("V992 TABS OK")

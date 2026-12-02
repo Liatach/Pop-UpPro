@@ -88,7 +88,8 @@ Paint flat or folded, import and position images or simply textures, then export
 * Multiple quadrilaterals on angled glue lines.
 * Box folds, square or angled (the glue lines turned and
   mirrored either side of the fold, with one crease or three, the panels
-  tilting into new planes); box layers; straps (slanted, with peaks).
+  tilting into new planes), glued by tabs or rolled up and glued in whole;
+  box layers; straps (slanted, with peaks).
 * 180° cubes with a lid (peaked or dipped, or dipped on a V-fold strut
   for a rectangle as long as you like), or a tower's pointed or flat roof, and collars; the
   pop-up house, its gabled roof pushed open by its walls.
@@ -286,12 +287,11 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.3**: box folds rolled up and glued in whole.
 * **0.99.2**: Tab Side for box folds and straps; inside tabs' backs printed
   on the reverse sheet; ink redrawn when a layer's opacity changes.
 * **0.99.1**: the V-fold platform, stacking; bites in zig-zags; the jack in
   the box on tabs.
-* **0.99**: pop-ups standing in a flap's gully, rising as it is pulled;
-  the pull test shows when it needs doing.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

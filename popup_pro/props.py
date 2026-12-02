@@ -1304,6 +1304,11 @@ class PopupMech(bpy.types.PropertyGroup):
                               "of the centre crease. Wider bends the end further, and stops "
                               "the halves opening so far", default=15.0, min=1.0, max=40.0,
                               update=_changed)
+    box_roll: BoolProperty(name="Rolled (glued in whole)", description="A box fold "
+                           "made as one loop: its strip runs on past its glue lines along "
+                           "the page under it and back up the other, closing on a tab under "
+                           "its top. Made up first, then glued in place whole, like a "
+                           "stand-up's rolled tail", default=False, update=_changed)
     vplat_down: BoolProperty(name="Points Down the Fold", description="A V-fold "
                              "platform's V-folds point down the fold instead of up it. "
                              "Stacked, each platform pointing the other way to the one under "
@@ -2343,7 +2348,7 @@ class PopupMech(bpy.types.PropertyGroup):
                      slant=self.slant, fan_angle=self.fan_angle if self.kind == "BOX" else 0.0,
                      fan_creases=self.fan_creases, fan_crease=self.fan_crease,
                      peaks=self.peaks if self.kind == "BOX" else 1,
-                     tab_side=self.tab_side,
+                     tab_side=self.tab_side, box_roll=self.box_roll,
                      pleat=self.pleat, tri45=self.tri45, tri_size=self.tri_size,
                      tri_angle=self.tri_angle, tri_disc=self.tri_disc, disc_r=self.disc_r,
                      tri_disc_b=self.tri_disc_b,

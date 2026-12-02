@@ -3,6 +3,11 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.3**: **Rolled box folds**: a plain box fold (one peak, no slant)
+  can be **Rolled (glued in whole)**: its strip runs on past its glue lines
+  as a floor along the page under it and a wall back up the other page,
+  closing on a tab under its top, a box loop made up first and then glued
+  in place whole, like a stand-up's rolled tail.
 * **0.99.2**: **Tab Side** for box folds and straps (glued strips, any
   slant or peaks): Outside folds the tabs out, away from the box, printed
   side up, so they carry the art of the page they glue on (in the paper, the
