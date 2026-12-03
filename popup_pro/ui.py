@@ -10,7 +10,8 @@ KIND_ICON = {"VFOLD": "MOD_TRIANGULATE", "BOX": "MESH_CUBE", "BOXCUT": "SNAP_FAC
              "STANDUP": "OUTLINER_OB_IMAGE", "ROOF": "HOME", "PLATFORM": "MOD_SOLIDIFY",
              "RISER": "OUTLINER_OB_FORCE_FIELD", "BOXEND": "MESH_CUBE", "CROSS": "SNAP_PERPENDICULAR", "ARMS": "MOD_ARMATURE", "SWING": "DRIVER_ROTATIONAL_DIFFERENCE", "DOUBLE45": "ORIENTATION_GIMBAL",
              "ZIGZAG": "MOD_SCREW", "QUADS": "MOD_LATTICE",
-             "JACK": "OUTLINER_OB_ARMATURE", "VPLAT": "MOD_ARRAY", "PICTURE": "IMAGE_DATA", "SLOT": "SNAP_EDGE"}
+             "JACK": "OUTLINER_OB_ARMATURE", "VPLAT": "MOD_ARRAY", "PICTURE": "IMAGE_DATA", "SLOT": "SNAP_EDGE",
+             "PIVOT": "DRIVER_ROTATIONAL_DIFFERENCE"}
 
 
 def draw_export(layout, st):
@@ -174,6 +175,7 @@ class POPUP_MT_add(bpy.types.Menu):
             ("Pull-tab Flap", "FLAP"), ("Two Flaps on One Pull Strip", "FLAP", "ROW"),
             ("Deck Chair Flap (two planes)", "FLAP", "DECK"),
             ("Paste-on (card glued on a face)", "PICTURE"),
+            ("Pivot (a disc turning on a hub)", "PIVOT"),
             ("Slotted Piece (juts through a face)", "SLOT")))
 
     def draw_stage(self, lay, st):
@@ -620,7 +622,7 @@ def _align(lay, st):
 
 
 # the Mechanisms panel: kinds with a layout all their own (methods of the panel)
-_OWN_PANELS = {"TUBE": "draw_tube", "PICTURE": "draw_picture", "SLOT": "draw_slot", "STAGE": "draw_stage",
+_OWN_PANELS = {"TUBE": "draw_tube", "PICTURE": "draw_picture", "PIVOT": "draw_pivot", "SLOT": "draw_slot", "STAGE": "draw_stage",
                "FRAME": "draw_frame", "FLOOR": "draw_floor", "CEILING": "draw_floor",
                "PYRAMID": "draw_pyramid", "HEAD": "draw_head", "ROOF": "draw_roof", "TETHER": "draw_tether",
                "CROSS": "draw_cross", "ARMS": "draw_arms"}
@@ -766,6 +768,25 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         col.prop(m, "img_h", text="Height")
         col.prop(m, "pic_turn")
         col.label(text="Draw on it, or erase its art to shape it", icon="INFO")
+        self.draw_warnings(context, m)
+
+    def draw_pivot(self, context, st, col, m):
+        """A disc turning on a face, held by a paper hub."""
+        col.prop(m, "pic_on", text="On")
+        col.prop(m, "pic_face")
+        col.prop(m, "pic_x", text="Centre X (across)")
+        col.prop(m, "pic_y", text="Centre Y (up)")
+        col.prop(m, "img_w", text="Disc Size")
+        col.prop(m, "pivot_style")
+        col.prop(m, "pivot_hub")
+        col.prop(m, "pivot_turn")
+        col.prop(m, "pivot_handle")
+        if m.pivot_handle > 0:
+            col.prop(m, "pic_turn", text="Handle Points")
+        col.prop(m, "pivot_window")
+        _pull_box(context, col, m, "Turn")
+        col.label(text="Glue things on its disc (they turn) or hub (they don't)",
+                  icon="INFO")
         self.draw_warnings(context, m)
 
     def draw_slot(self, context, st, col, m):
@@ -1413,7 +1434,6 @@ def _card_lines(lay, context, st):
 
 
 def _draw_flap(self, context, col, m):
-    st = context.scene.popup
     col.prop(m, "side")
     col.prop(m, "x")
     col.prop(m, "y", text="Up the Page")
@@ -1431,11 +1451,18 @@ def _draw_flap(self, context, col, m):
     col.prop(m, "flaps")
     if m.flaps > 1:
         col.prop(m, "flap_step")
+    _pull_box(context, col, m, "Pull")
+    self.draw_warnings(context, m)
+
+
+def _pull_box(context, col, m, word):
+    """A flap's Pull or a pivot's Turn slider, and its test button."""
+    st = context.scene.popup
     rig = st.rig
     name = f"pop_pull_{m.uid}"
     if rig is not None and name in rig:
         box = col.box()
-        box.prop(rig, f'["{name}"]', text="Pull", slider=True)
+        box.prop(rig, f'["{name}"]', text=word, slider=True)
         from .ops import pull_status
         state = pull_status(context.scene, m.uid)
         r = box.row()
@@ -1444,7 +1471,6 @@ def _draw_flap(self, context, col, m):
                    text="Keyframe Pull Test" if state == "NONE" else
                    "Update Pull Test" if state == "STALE" else "Keyframe Pull Test").uid = m.uid
         box.label(text="Works with the spread open", icon="INFO")
-    self.draw_warnings(context, m)
 
 
 def _draw_warnings(self, context, m):

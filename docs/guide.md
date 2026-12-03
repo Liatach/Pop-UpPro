@@ -996,6 +996,32 @@ and a deck chair flap](images/flaps.jpg)
 ![A V-fold and a stand-up in a flap's gully, pull at 0, half and
 full](images/flap_gully.jpg)
 
+### Pivots
+
+A **Pivot** is a disc of card turning on a face: pick what it's **On** (the
+card, or any mechanism) and which **Face**, and where its centre goes
+(**Centre X** across the face from its middle, **Centre Y** up from its
+bottom edge). A paper hub through a hole at the disc's centre holds it:
+
+* **Hub with Cap**: a small disc glued on the face, two arms cut and scored
+  in it folded up through the hole and out flat again on top of the disc,
+  and a cap disc glued over them.
+* **Paper Fastener**: four pac-men. Two, interlocked, are glued on the face
+  under the disc, their tabs up through the hole; two more interlock on top
+  and the tabs fold down and glue onto them. Stronger.
+
+**Hub Size** sets the hub (the hole is a little over half of it); **Turn**
+how far the disc turns at the end of its slider (negative: the other way);
+**Handle** a tab sticking out of its edge to turn it by, pointing **Handle
+Points** round from up; **Window** cuts a window part way out, so what's on
+the face under it shows through as it turns. Like a flap it works with the
+spread open: its **Turn** slider (and **Keyframe Pull Test**) turns it only
+near fully open, and the movement test turns it and back. Paste-ons glued
+on the disc turn with it; glued on the hub's top, they stay put.
+
+![Two pivots: a hub with a handle and a window, and a paper fastener with a
+paste-on, turning](images/pivots.jpg)
+
 ### Flapping arms
 
 Birmingham 65–66. **Flapping Arms** (the **+** menu with a V-fold or a box

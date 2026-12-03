@@ -735,15 +735,15 @@ def rebuild(scene, force=False):
     # a stage opens and shuts with the carousel, which never squashes it shut
     t0 = model.close_angle(st.paper_thickness) if st.keep_open and not stage else 0.0
     rig["pop_close"] = t0
-    for uid in model.flaps:
+    for uid in list(model.flaps) + list(model.pivots):
         name = pull_prop(uid)
         try:
             rig[name] = min(1.0, max(0.0, float(rig.get(name, 0.0))))  # keep it a float
         except (TypeError, ValueError):
             rig[name] = 0.0
         rig.id_properties_ui(name).update(min=0.0, max=1.0, soft_min=0.0, soft_max=1.0,
-                                          description="Pull the flap's tab (0 = flat, 1 = "
-                                          "fully lifted)")
+                                          description="Pull the flap's tab, or turn the "
+                                          "pivot (0 to 1: as far as it goes)")
     build_rig(scene, rig, model, layout, s, t0)
     ensure_solid(card, st)
     write_meta(rig, model, layout, s)

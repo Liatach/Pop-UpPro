@@ -139,6 +139,10 @@ KINDS = [
      "facet for facet a hand-made koala's: it stands up as the card opens and crushes flat "
      "as it closes",
      "MONKEY", 26),
+    ("PIVOT", "Pivot", "A disc of card turning on a face, held by a paper hub "
+     "through a hole at its centre: a hub with arms and a cap, or a four pac-man paper "
+     "fastener. It turns with its Turn slider, with the spread open", "DRIVER_ROTATIONAL_DIFFERENCE",
+     29),
     ("VPLAT", "V-fold Platform", "Two matching V-folds, one behind the other, carrying "
      "a platform on their halves' top edges: the platform stays parallel to the pages, a "
      "raised copy of the card, and another platform can stand on its centre crease",
@@ -248,7 +252,8 @@ def host_items(self, context):
         bad = _descendants(st.mechs, self.uid) | {self.uid}
         cut_in = self.kind in ("BOXCUT", "MOUTH")  # (cut across a fold of one piece of paper)
         for m in st.mechs:
-            if self.kind in ("FLAP", "TETHER", "ROOF", "PICTURE", "SLOT") or m.uid in bad:
+            if self.kind in ("FLAP", "TETHER", "ROOF", "PICTURE", "SLOT", "PIVOT") or \
+                    m.uid in bad:
                 continue
             if self.kind == "ARMS":  # (on a V-fold or a box fold)
                 if m.kind in ("VFOLD", "BOX"):
@@ -1204,7 +1209,7 @@ def pic_on_items(self, context):
     st = context.scene.popup if context and context.scene else None
     if st is not None:
         for m in st.mechs:
-            if m.uid != self.uid and m.kind not in ("PICTURE", "SLOT"):
+            if m.uid != self.uid and m.kind not in ("PICTURE", "SLOT", "PIVOT"):
                 items.append((str(m.uid), m.label, f"A face of {m.label}", "MESH_PLANE", m.uid))
     _pic_on_items = items
     return _pic_on_items
@@ -1304,6 +1309,25 @@ class PopupMech(bpy.types.PropertyGroup):
                               "of the centre crease. Wider bends the end further, and stops "
                               "the halves opening so far", default=15.0, min=1.0, max=40.0,
                               update=_changed)
+    pivot_style: EnumProperty(name="Hub", default="HUB", update=_changed, items=[
+        ("HUB", "Hub with Cap", "A small disc glued on the face, two arms cut in it folded "
+         "up through the hole and flat again on top, a cap disc glued over them"),
+        ("FASTENER", "Paper Fastener", "Four pac-men: two interlocked under the disc, glued "
+         "on the face, their tabs up through the hole; two interlocked on top, the tabs "
+         "folded down and glued on them. Stronger")])
+    pivot_turn: FloatProperty(name="Turn", description="How far the disc turns at the end "
+                              "of its slider (degrees; negative: the other way)",
+                              default=90.0, min=-360.0, max=360.0, update=_changed)
+    pivot_handle: FloatProperty(name="Handle", description="A tab sticking out of the disc's "
+                                "edge to turn it by (mm; 0: none). It points the disc's Turn "
+                                "angle round from up", default=0.0, min=0.0, soft_max=60.0,
+                                update=_changed)
+    pivot_window: BoolProperty(name="Window", description="A window cut part way out, up the "
+                               "disc: what's on the face under it shows through, changing "
+                               "as it turns", default=False, update=_changed)
+    pivot_hub: FloatProperty(name="Hub Size", description="The hub's radius (mm): its hole in "
+                             "the disc is a little over half that", default=9.0, min=4.0,
+                             soft_max=20.0, update=_changed)
     box_roll: BoolProperty(name="Rolled (glued in whole)", description="A box fold "
                            "made as one loop: its strip runs on past its glue lines along "
                            "the page under it and back up the other, closing on a tab under "
@@ -2223,6 +2247,11 @@ class PopupMech(bpy.types.PropertyGroup):
             d.update(type="SLOT", face=self.face, x=self.pic_x, y=self.pic_y,
                      img_w=self.img_w, slot_page=self.slot_page, slot_strip=self.slot_strip,
                      slot_jut=self.slot_jut)
+        elif self.kind == "PIVOT":
+            d.update(type="PIVOT", face=self.face, x=self.pic_x, y=self.pic_y,
+                     img_w=self.img_w, turn=self.pic_turn, pivot_style=self.pivot_style,
+                     pivot_turn=self.pivot_turn, pivot_handle=self.pivot_handle,
+                     pivot_window=self.pivot_window, pivot_hub=self.pivot_hub)
         elif self.kind == "PICTURE":
             d.update(type="PICTURE", face=self.face, x=self.pic_x, y=self.pic_y, img_w=self.img_w,
                      img_h=self.img_h, turn=self.pic_turn, pic_side=self.pic_side)

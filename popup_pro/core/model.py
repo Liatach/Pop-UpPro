@@ -35,6 +35,7 @@ from .collars import Collars
 from .cubes import Cubes
 from .faces import Faces
 from .flaps import Flaps
+from .pivots import Pivots
 from .folds45 import Folds45
 from .heads import Heads
 from .slots import Slots
@@ -58,7 +59,7 @@ from .base import (arcade, _card, CARD_PRESETS, CORNERS, halfplanes, Hinge, Host
 
 class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandUps, VFolds,
             VPlatforms, ZigZags, Cubes, Tubes, Towers, Collars,
-            Roofs, Stages, Tethers, Flaps, Solver):
+            Roofs, Stages, Tethers, Flaps, Pivots, Solver):
     def __init__(self, card, mechs):
         self.card = dict(card)
         self.W = float(card["W"])
@@ -84,6 +85,7 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
         self.collar_free = {}  # tower uid -> (collar floor, its free corner)
         self._rail_len = {}  # collar railing -> its length along its floor
         self.flaps = {}  # flap uid -> info for the UI and checks
+        self.pivots = {}  # pivot uid -> info for the UI
         self._gully = {}  # flap uid -> where its gully is (pop-ups stand in it)
         self.pull_rest = {}  # flap uid -> share of its lift it rests at, unpulled
         self.tubes = {}  # tube uid -> plan geometry for tethers
@@ -214,7 +216,7 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
             state[m["uid"]] = 1
             h = m.get("host", 0) if m["type"] not in NO_HOST else 0
             ok = True
-            if m["type"] in ("PICTURE", "SLOT") and m.get("host"):
+            if m["type"] in ("PICTURE", "SLOT", "PIVOT") and m.get("host"):
                 d_ = by_uid.get(m["host"])
                 if d_ is None:
                     self.warn(f"{m['label']}: what it's glued on is missing; skipped")
@@ -339,6 +341,9 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                 continue
             if m["type"] == "SLOT":
                 self._slotted(m)
+                continue
+            if m["type"] == "PIVOT":
+                self._pivot(m)
                 continue
             if m["type"] == "ARMS":
                 self._arms(m)

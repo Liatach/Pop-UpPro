@@ -111,6 +111,9 @@ Paint flat or folded, import and position images or simply textures, then export
   the spread open, and the movement test pulls them while it holds open.
   V-folds, box folds, stand-ups, cubes, tubes and pyramids can stand in the
   gully under a flap, rising as it is pulled.
+* Pivots: a disc turning on a face, held by a paper hub through a hole at
+  its centre (a hub with arms and a cap, or a four pac-man paper fastener),
+  with a handle and a window if wanted; paste-ons on the disc turn with it.
 * 45° folds: a raised platform (on or off the centre); a rising sheet,
   propped square by 45° folds or by slotted cross pieces, its corners and
   45° folds carrying other mechanisms; the double 45° fold, its top piece
@@ -275,9 +278,8 @@ Sunflower is a good way to make them.
   long pull tabs, so they can't be over-drawn or torn; flaps lifting in
   turn from one pull (a delayed double action); flaps that slide into view
   and then flip over; pop-ups cut from the paper in a flap's gully.
-* **Pivots**: pivot hinges (a disc with short radial cuts, its tabs glued
-  either side of a pivot hole, often hidden under a paste-on), shown turning
-  with the spread open.
+* **Pivots, continued**: the window cut in the page instead, with the
+  pictures on a disc turning behind it; turned by a pull strip.
 * **Corner spreads**: up to four small spreads round the corners of the main
   one, sometimes little books of several spreads held shut by corner tuck
   clasps, often folded back from the same sheet as the main page.
@@ -287,11 +289,10 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.4**: pivots: a disc turning on a paper hub or fastener.
 * **0.99.3**: box folds rolled up and glued in whole.
 * **0.99.2**: Tab Side for box folds and straps; inside tabs' backs printed
   on the reverse sheet; ink redrawn when a layer's opacity changes.
-* **0.99.1**: the V-fold platform, stacking; bites in zig-zags; the jack in
-  the box on tabs.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

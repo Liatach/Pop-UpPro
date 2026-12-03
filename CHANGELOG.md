@@ -3,6 +3,17 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.4**: **Pivots** (in the + menu, with the paste-ons): a disc of
+  card turning on any face (a page, a box's top, a V-fold half), held by a
+  paper hub through a hole at its centre: **Hub with Cap** (a small disc
+  glued on the face, two arms folded up through the hole and out flat on
+  top, a cap over them) or **Paper Fastener** (four pac-men, two under the
+  disc with tabs up through the hole, two on top, the tabs folded down on
+  them). Disc Size, Hub Size, how far it **Turns**, a **Handle** sticking out
+  to turn it by and a **Window** cut in it. Like a flap, it turns with its
+  **Turn** slider only with the spread open, and the movement test turns it
+  and back. Paste-ons glued on the disc turn with it; on the hub's top they
+  stay put.
 * **0.99.3**: **Rolled box folds**: a plain box fold (one peak, no slant)
   can be **Rolled (glued in whole)**: its strip runs on past its glue lines
   as a floor along the page under it and a wall back up the other page,
