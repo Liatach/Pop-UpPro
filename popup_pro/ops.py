@@ -1956,6 +1956,49 @@ class POPUP_OT_export_svg(bpy.types.Operator, ExportHelper):
         return {"FINISHED"}
 
 
+class POPUP_OT_export_pdf(bpy.types.Operator, ExportHelper):
+    """Export the sheets as one PDF, a page per sheet at its true size, ready
+    to print at 100% (same Export settings as the SVG sheets)"""
+    bl_idname = "popup.export_pdf"
+    bl_label = "Export PDF"
+    filename_ext = ".pdf"
+    filter_glob: StringProperty(default="*.pdf", options={"HIDDEN"})
+
+    @classmethod
+    def poll(cls, context):
+        st = context.scene.popup
+        return st.rig is not None or st.is_carousel or st.stage_master is not None
+
+    def draw(self, context):
+        from .ui import draw_export
+        draw_export(self.layout, context.scene.popup)
+
+    def execute(self, context):
+        from . import carousel, export_svg, holes, pdf
+        sc = context.scene
+        st = sc.popup
+        master = st.stage_master or sc
+        try:
+            if master.popup.is_carousel or st.stage_master is not None:
+                for stage in carousel.stages(master):
+                    if stage.popup.auto_holes and not stage.popup.edited:
+                        with carousel.in_scene(stage):
+                            holes.cut_painted(stage)
+                pdf.export_pdf(master, self.filepath,
+                               carousel.export,
+                               **export_svg.settings_from(master.popup))
+            else:
+                if st.auto_holes and not st.edited:
+                    holes.cut_painted(sc)
+                pdf.export_pdf(sc, self.filepath, export_svg.export,
+                               **export_svg.settings_from(st))
+        except Exception as ex:
+            self.report({"ERROR"}, f"Export failed: {ex}")
+            return {"CANCELLED"}
+        self.report({"INFO"}, f"Wrote {bpy.path.basename(self.filepath)}")
+        return {"FINISHED"}
+
+
 class POPUP_OT_view_layout(bpy.types.Operator):
     """Look straight down on the print sheets"""
     bl_idname = "popup.view_layout"
@@ -2718,7 +2761,7 @@ classes = (POPUP_OT_select_warned, POPUP_OT_visibility, POPUP_OT_tri_pictures, P
            POPUP_OT_make_carousel, POPUP_OT_goto_stage, POPUP_OT_carousel_sync,
            POPUP_OT_build, POPUP_OT_draw_anywhere, POPUP_OT_ink_paper, POPUP_OT_ink_new, POPUP_OT_ink_update, POPUP_OT_ink_layer, POPUP_OT_ink_edit, POPUP_OT_ink_done, POPUP_OT_cross_split, POPUP_OT_add, POPUP_OT_remove, POPUP_OT_duplicate, POPUP_OT_done_drawing, POPUP_OT_done_painting, POPUP_OT_paint_into, POPUP_OT_paint_erase, POPUP_OT_erase_paper, POPUP_OT_light_layers, POPUP_OT_set_open,
            POPUP_OT_animate, POPUP_OT_animate_pull, POPUP_OT_add_art, POPUP_OT_paint, POPUP_OT_sketch,
-           POPUP_OT_bake, POPUP_OT_export_svg, POPUP_OT_view_layout)
+           POPUP_OT_bake, POPUP_OT_export_svg, POPUP_OT_export_pdf, POPUP_OT_view_layout)
 
 
 def register():

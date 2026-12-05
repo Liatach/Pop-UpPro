@@ -26,7 +26,8 @@ them.**
    an image with **Image on a Piece**. Draw holes, use the built-in cut-out
    shapes, or cut away what's transparent in an image, or rub the paper
    see-through with **Erase the Paper**.
-6. **Export SVG Sheets**, plus crease and cut patterns for Cricut and other
+6. **Export PDF** (every sheet in one file, at true size: print at 100%) or
+   **Export SVG Sheets**, plus crease and cut patterns for Cricut and other
    cutting machines: print, cut, fold, glue.
 
 Every setting is explained in more detail in the [guide](docs/guide.md).
@@ -289,10 +290,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.5**: Export PDF: every sheet in one PDF at true size.
 * **0.99.4**: pivots: a disc turning on a paper hub or fastener.
 * **0.99.3**: box folds rolled up and glued in whole.
-* **0.99.2**: Tab Side for box folds and straps; inside tabs' backs printed
-  on the reverse sheet; ink redrawn when a layer's opacity changes.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

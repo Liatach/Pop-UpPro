@@ -79,7 +79,9 @@ start, see the [README](../README.md).
    or flat, across folds, and puts it on the paper ([Artwork that stays on
    the paper](#artwork-that-stays-on-the-paper)); **Image on a Piece** places
    pictures.
-8. **Export SVG Sheets** writes one SVG per sheet.
+8. **Export PDF** writes every sheet into one PDF, a page each at its true
+   size, ready to print at 100%; **Export SVG Sheets** writes one SVG per
+   sheet, for editing or a cutting machine.
 
 ### Closing and paper thickness
 
@@ -1867,6 +1869,13 @@ mesh, no rig). So:
   hand-edited card stops live rebuilding; **Rebuild** resets the shapes.
 
 ## Export
+
+**Export PDF** puts every sheet (reverse sheets and the assembly page
+included) into one PDF, each page exactly its sheet's size in millimetres,
+so it prints at **100% / Actual Size** with nothing to import or scale; with
+a carousel it holds every stage. **Export SVG Sheets** writes one SVG per
+sheet instead, for editing in Inkscape or Illustrator. Both use the settings
+below; with a *Lines* content setting the PDF holds those lines.
 
 The **Export** panel (also shown in the file dialog) sets:
 

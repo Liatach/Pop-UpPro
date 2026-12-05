@@ -542,6 +542,7 @@ class POPUP_PT_card(_Base, bpy.types.Panel):
         row = lay.row(align=True)
         row.operator("popup.carousel_sync", icon="FILE_REFRESH")
         row.operator("popup.export_carousel", text="Export", icon="EXPORT")
+        row.operator("popup.export_pdf", text="PDF", icon="FILE")
         row = lay.row(align=True)
         row.operator("popup.setup_scene", icon="SHADING_RENDERED")
         row.prop(st, "render_look", text="", icon="LIGHT_SUN")
@@ -1813,7 +1814,9 @@ class POPUP_PT_export(_Base, bpy.types.Panel):
 
     def draw(self, context):
         draw_export(self.layout, context.scene.popup)
-        self.layout.operator("popup.export_svg", icon="EXPORT")
+        row = self.layout.row(align=True)
+        row.operator("popup.export_pdf", icon="FILE")
+        row.operator("popup.export_svg", icon="EXPORT")
 
 
 classes = (POPUP_UL_lines, POPUP_UL_mechs, POPUP_UL_openings, POPUP_MT_add,

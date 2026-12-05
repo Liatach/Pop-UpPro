@@ -3,6 +3,12 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.5**: **Export PDF** (Export panel, and beside the carousel's
+  Export): every sheet in one PDF, a page each at its sheet's true size in
+  millimetres, so it prints at 100% / Actual Size with no importing or
+  scaling. Art, ink, lines, labels, tab art and reverse sheets come through
+  as on the SVG sheets, with the same Export settings; a carousel's PDF
+  holds every stage.
 * **0.99.4**: **Pivots** (in the + menu, with the paste-ons): a disc of
   card turning on any face (a page, a box's top, a V-fold half), held by a
   paper hub through a hole at its centre: **Hub with Cap** (a small disc
