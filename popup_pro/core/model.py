@@ -86,6 +86,7 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
         self._rail_len = {}  # collar railing -> its length along its floor
         self.flaps = {}  # flap uid -> info for the UI and checks
         self.pivots = {}  # pivot uid -> info for the UI
+        self.vpleat_parts = {}  # V-fold uid -> its pleats' parts: (pleat, band 0/above 1, y, L, R)
         self._gully = {}  # flap uid -> where its gully is (pop-ups stand in it)
         self.pull_rest = {}  # flap uid -> share of its lift it rests at, unpulled
         self.tubes = {}  # tube uid -> plan geometry for tethers
@@ -286,7 +287,8 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                 elif parent is None or (parent["type"] not in ("BOX", "STANDUP", "VFOLD",
                                                                "CUBE", "PLATFORM", "VPLAT",
                                                                "ZIGZAG",
-                                                               "QUADS", "RISER", "SWING")
+                                                               "QUADS", "RISER", "SWING",
+                                                               "CROSS")
                                         and not lid and not stage and not joint
                                         and not (parent["type"] == "TUBE" and
                                                  m.get("wall") in ("L", "R") + CORNERS)):
@@ -374,13 +376,23 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                 fold = f"V{sd}" if (m.get("on_crease") or m.get("vside") == "V") else sd
             if h and by_uid[h]["type"] == "SWING":
                 fold = "B"  # its mask's fold, tab B's
+            if h and by_uid[h]["type"] == "CROSS":
+                fold = "L" if m.get("side", "R") == "L" else "R"  # one of its 45° folds
             if h and by_uid[h]["type"] in ("FLOOR", "CEILING"):
                 fold = "L" if m.get("side", "L") == "L" else "R"  # its join with a wall
                 if m.get("vside") == "V":
                     fold = "V"  # on its centre crease, from the stage side
             if h and by_uid[h]["type"] in ("VFOLD", "ZIGZAG", "QUADS"):
                 fold = m.get("vside", "FL")  # in front of / behind a half
-            if h and fold == "V" and by_uid[h]["type"] == "BOX":
+            if h and fold == "V" and self.vpleat_parts.get(h):
+                # a pleated V-fold: the part of its crease it sits on
+                y_ = float(m.get("y", 0.0))
+                key_ = (h, "V")
+                for pj, k_, yk, _l, _r in self.vpleat_parts[h]:
+                    if y_ >= yk - 1e-6:
+                        key_ = (h, f"VPl{pj}" if k_ == 0 else f"VUp{pj}")
+                host = self.hosts.get(key_)
+            elif h and fold == "V" and by_uid[h]["type"] == "BOX":
                 # a strap's valley between two peaks, counted from the left
                 host = self.hosts.get((h, f"V{int(m.get('gully', 1) or 1)}"))
             else:
@@ -435,6 +447,8 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                 self._quads(m, host)
             elif m["type"] == "VPLAT":
                 self._vplat(m, host)
+            elif m["type"] == "XFOLD":
+                self._xfold(m, host)
             elif m["type"] == "JACK":
                 self._jack(m, host, bool(h) and by_uid[h]["type"] == "VFOLD")
             elif m["type"] == "CUBE":

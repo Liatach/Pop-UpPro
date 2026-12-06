@@ -123,6 +123,39 @@ def jack_tabs():
     return (0, 115, 25), 200, (0.3, -0.7, 0.65), (170.0, 130.0, 90.0)
 
 
+def xfold():
+    add("XFOLD")
+    return (0, 75, 20), 190, (0.35, -0.75, 0.55), (175.0, 130.0, 90.0)
+
+
+def vpleats():
+    v = add("VFOLD")
+    v.phi_l, v.alpha_l, v.glue, v.height = 60.0, 75.0, 30.0, 75.0
+    v.y = 30.0
+    v.vpleats, v.vpleat_from, v.vpleat_gap = 2, 35.0, 16.0
+    return (0, 75, 35), 230, (0.25, -0.85, 0.45), (175.0, 130.0, 90.0)
+
+
+def vpleats_fwd():
+    v = add("VFOLD")
+    v.phi_l, v.alpha_l, v.glue, v.height = 60.0, 75.0, 30.0, 75.0
+    v.y = 30.0
+    v.vpleats, v.vpleat_from, v.vpleat_gap = 1, 48.0, 14.0
+    v.vpleat_fwd[0] = True
+    return (0, 75, 35), 230, (0.6, -0.65, 0.45), (175.0, 130.0, 90.0)
+
+
+def cross_host():
+    r = add("RISER")
+    c = add("CROSS", host=r.uid, fold="A")
+    c.foot_size = 30.0
+    v = add("VFOLD", host=c.uid, fold="A")
+    v.glue = v.height = 12.0
+    b = add("BOX", host=c.uid, fold="A")
+    b.side = "L"
+    return (0, 95, 10), 110, (0.45, -0.75, 0.5), (175.0, 130.0, 90.0)
+
+
 def vplat_stack():
     a = add("VPLAT")
     b = add("VPLAT", host=a.uid)
@@ -423,7 +456,7 @@ def on_riser():
     return (0, 105, 25), 260, (0.25, -0.9, 0.45), (175.0, 120.0, 70.0)
 
 
-SCENES = dict(pivots=pivots, box_roll=box_roll, fan=fan, box_out_tabs=box_out_tabs, vplat_stack=vplat_stack, jack_tabs=jack_tabs, zig_bites=zig_bites, flap_gully=flap_gully, flaps=flaps, vfold_on_cube=vfold_on_cube, angled_three=angled_three, strut_cutaway=strut_cutaway, rect_lid=rect_lid, strut_lid=strut_lid, turning_disc=turning_disc, disc_close=disc_close, disc_hidden=disc_hidden, lid_host=lid_host, pair=pair, head=head, head_close=head_close, head_side=head_side, head_goblin=head_goblin, head_frown=head_frown, head_mouths=head_mouths, face_close=face_close, turning_wheels=turning_wheels, jack_flat=jack_flat, bite_steps=bite_steps, beak_bite=beak_bite, swing_arm=swing_arm, swing_bare=swing_bare, swing_shut=swing_shut, house=house, on_riser=on_riser, flapping_arms=flapping_arms, slotted=slotted, vfold_hole=vfold_hole, vfold_arches=vfold_arches, slot_open=slot_open, slotted_ears=slotted_ears, vfold_bite=vfold_bite, animal_face=animal_face, box_ends=box_ends, slotted_sheet=slotted_sheet, collar_tiers=collar_tiers, loop_cone=loop_cone, cone_lid=cone_lid,
+SCENES = dict(cross_host=cross_host, xfold=xfold, vpleats=vpleats, vpleats_fwd=vpleats_fwd, pivots=pivots, box_roll=box_roll, fan=fan, box_out_tabs=box_out_tabs, vplat_stack=vplat_stack, jack_tabs=jack_tabs, zig_bites=zig_bites, flap_gully=flap_gully, flaps=flaps, vfold_on_cube=vfold_on_cube, angled_three=angled_three, strut_cutaway=strut_cutaway, rect_lid=rect_lid, strut_lid=strut_lid, turning_disc=turning_disc, disc_close=disc_close, disc_hidden=disc_hidden, lid_host=lid_host, pair=pair, head=head, head_close=head_close, head_side=head_side, head_goblin=head_goblin, head_frown=head_frown, head_mouths=head_mouths, face_close=face_close, turning_wheels=turning_wheels, jack_flat=jack_flat, bite_steps=bite_steps, beak_bite=beak_bite, swing_arm=swing_arm, swing_bare=swing_bare, swing_shut=swing_shut, house=house, on_riser=on_riser, flapping_arms=flapping_arms, slotted=slotted, vfold_hole=vfold_hole, vfold_arches=vfold_arches, slot_open=slot_open, slotted_ears=slotted_ears, vfold_bite=vfold_bite, animal_face=animal_face, box_ends=box_ends, slotted_sheet=slotted_sheet, collar_tiers=collar_tiers, loop_cone=loop_cone, cone_lid=cone_lid,
               angled_box=angled_box, cube_tower=cube_tower)
 
 

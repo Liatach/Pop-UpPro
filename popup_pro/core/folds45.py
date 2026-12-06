@@ -439,6 +439,21 @@ class Folds45:
                            [[(0.0, sg * sw), (0.0, sg * g), (-tb, sg * (g - ch)),
                              (-tb, sg * (sw + ch))]], asm_t, page, None,
                            f"{lab}: 45° fold tab {'left' if side == 'L' else 'right'}"))
+            if not sp["own"]:
+                # its 45 degree fold, where it meets the page: a fold to stand
+                # things in (the foot, flat on the page, and the cross piece
+                # as a card's pages; positions up the crease from the fold)
+                s_ = math.sqrt(0.5)
+                u_, f_ = (s_, sg * s_), (-s_, sg * s_)  # up the crease; into the foot
+                T = Matrix(((-f_[0], u_[0], 0.0, 0.0), (-f_[1], u_[1], 0.0, 0.0),
+                            (0.0, 0.0, sg, 0.0), (0.0, 0.0, 0.0, 1.0)))
+                hf = Host(self, f"{piece}.Foot{side}", 0.0, 0.0, cross.name, 0.0, 0.0,
+                          f"{lab}: {'left' if side == 'L' else 'right'} 45° fold",
+                          T, T.copy()).finish()
+                hf.trig = False
+                hf.size = (g, g * math.sqrt(2.0))
+                hf.key = (sp["uid"], side)
+                self.hosts[hf.key] = hf
 
     def _tri45(self, m, hc, which, y0, w, a, b, k, base, lab):
         """Birmingham 74: a pair of small triangles cut into the corner of a
@@ -590,6 +605,72 @@ class Folds45:
         self.blend[bn.name] = (af.name, ag.name, ya, yl, Mw)
         self.fold_kind[frozenset((af.name, bn.name))] = "skip"
         self.fold_kind[frozenset((bn.name, ag.name))] = "skip"
+
+    # ------------------------------------------------- square on the fold
+    def _xfold(self, m, host):
+        """A square (or oblong) of card glued flat across the fold, creased
+        on both its diagonals and along the fold: the triangles left and
+        right of the centre are glued to the pages, and the top and bottom
+        triangles, each creased down its middle on the fold, stand up as two
+        V-folds facing each other, their points meeting at the centre, as
+        the card closes to 90 degrees (a box fold's corner 45 degree
+        triangles turned inside out: they pop forward instead of away). The
+        right triangle is slit across from the centre, as the book does, so
+        it folds flat."""
+        uid, lab = m["uid"], m["label"]
+        a = 0.5 * float(m.get("width", 60.0))
+        Lt, Lb = float(m.get("height", 30.0)), float(m.get("depth", 30.0))
+        y0 = float(m["y"])
+        which = m.get("xpairs", "BOTH") or "BOTH"
+        top = which in ("TOP", "BOTH") and Lt >= 2.0
+        bot = which in ("BOTTOM", "BOTH") and Lb >= 2.0
+        if a < 2.0 or not (top or bot):
+            self.warn(f"{lab}: too small to fold")
+            return
+        if host.is_spine and (y0 + (Lt if top else 0.0) > self.H + 1e-6 or
+                              y0 - (Lb if bot else 0.0) < -1e-6):
+            self.warn(f"{lab}: runs off the card")
+        if host.is_spine and a > self.W + 1e-6:
+            self.warn(f"{lab}: wider than the pages")
+        piece = f"XFold{uid}"
+        self.add_piece(Piece(piece, lab, 1 + uid, (0.0, 0.0)))
+        yt, yb = (Lt if top else 0.0), (-Lb if bot else 0.0)
+        O = (0.0, 0.0)
+        # the side triangles, glued flat on the pages (pattern = page, y0 up)
+        sw = 0.3  # (the slit's half width at the edge)
+        sides = {"L": [[O, (-a, yt), (-a, yb)]]}
+        if m.get("xslit", True) and top and bot:
+            sides["R"] = [[O, (a, yb), (a, -sw)], [O, (a, sw), (a, yt)]]
+        else:
+            sides["R"] = [[O, (a, yb), (a, yt)]]
+        for sd, pn, Tp, lift in (("L", host.p1, host.T1, host.lift[0]),
+                                 ("R", host.p2, host.T2, host.lift[1])):
+            pa = self.panels[pn].asm
+            T = Tp @ Matrix.Translation((0.0, y0, lift * TAB_LIFT))
+            self.add(Panel(f"{piece}.Glue{sd}", piece, "tab", sides[sd],
+                           (lambda t, pa=pa, T=T: pa(t) @ T), pn, None,
+                           f"{lab}: {'left' if sd == 'L' else 'right'} triangle (glued)"))
+        keys = []
+        for tag, on, L_, sy, txt in (("T", top, Lt, 1.0, "top"), ("B", bot, Lb, -1.0, "bottom")):
+            if not on:
+                continue
+            ph = math.atan2(a, L_)
+            sn, cs = math.sin(ph), math.cos(ph)
+            key = f"{piece}.{tag}"
+            self.joints[key] = dict(host=host, y=y0, uL=(-sn, sy * cs), uR=(sn, sy * cs),
+                                    aL=ph, aR=ph, rise=True)
+            keys.append(key)
+            end = (0.0, sy * L_)
+            halves = {"L": [O, (-a, sy * L_), end], "R": [O, end, (a, sy * L_)]}
+            for sd, sg in (("L", -1.0), ("R", 1.0)):
+                self._half(f"{piece}.{tag}{sd}", piece, [halves[sd]], O, (sg * sn, sy * cs),
+                           (0.0, sy), sd, key,
+                           f"{lab}: {txt} triangle {'left' if sd == 'L' else 'right'}")
+            self.match_lift(f"{piece}.{tag}L", f"{piece}.{tag}R")
+        for k in keys:
+            if any(not self.crease(k, s_)[3] for s_ in self.samples if s_ < self.tmax - 1.0):
+                self.warn(f"{lab}: its triangles tear on this fold")
+                break
 
     # ------------------------------------------------------- jack in the box
     def _jack(self, m, host, cut_in):

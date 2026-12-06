@@ -914,6 +914,31 @@ point.
 ![A beak with a bite in three steps, at 170, 125 and 100
 degrees](images/beak_bite.jpg)
 
+### 45° pleats up a V-fold
+
+**45° Pleats** (a plain V-fold's panel: panels or beak, no bite) folds jack
+in the box style pleats up its crease, the way an owl's chest or a rocket's
+fins are made from one tall V-fold. Each pleat is a pair of chevron creases
+across both halves, **Pleat Depth** apart: stiff paper can only bend a V at
+a chevron by turning it inside out, so the band between the two creases
+turns inside out (the jack's chest) and the V above it is the right way
+round again, parallel to the one below and stepped. **First Pleat** is how
+far up the crease from the V point the first one starts, **Pleat Spacing**
+from one to the next, **Pleat Angle** each chevron's angle to the crease
+(45: the jack's). **Forward** (one toggle per pleat) turns that pleat's
+chevrons to point up (Λ), stepping the part above out towards you; off they
+point down (V) and step it back into the V. A forward pleat above a back
+one crosses it on the halves unless they are far enough apart; Checks says
+how far. The first pleat has to clear the glue line.
+
+Every part's crease is a fold to stand things on: put a mechanism on the
+V-fold's crease and it sits on the part its **Position** falls in (the band
+or the part above a pleat). Paste-ons go on any part.
+
+![A V-fold with two pleats, at 175, 130 and 90 degrees](images/vpleats.jpg)
+
+![A forward pleat, at 175, 130 and 90 degrees](images/vpleats_fwd.jpg)
+
 ### Arm behind a mask
 
 Birmingham 75. **Arm Behind a Mask** swings a picture round in its own
@@ -1351,6 +1376,15 @@ piece, listed under the mechanism's name).
   layers, V-folds, mouths, cubes, tubes, pyramids, stand-ups, platforms and
   arms behind a mask stand there.
 
+  So is a slotted cross piece: with one selected, **On What's Selected**
+  adds a box fold, V-fold, stand-up or cube in the corner of one of its 45°
+  folds, where the cross piece meets the foot glued on the page (**Which
+  45° Fold**: left or right; **Position** up that crease from the fold).
+  The foot and the cross piece are triangles there, so keep things small.
+
+  ![A V-fold in a cross piece's 45° fold, at 175, 130 and 90
+  degrees](images/cross_host.jpg)
+
   ![A box fold and a V-fold in the corners of a rising sheet, and a box
   fold on its 45° fold, at 175, 120 and 70 degrees](images/on_riser.jpg)
 
@@ -1443,6 +1477,20 @@ the card is nearly shut.
   ![A turning disc, at 178, 130 and 90 degrees](images/turning_disc.jpg)
 
   ![Turning wheels, at 178, 130 and 90 degrees](images/turning_wheels.jpg)
+* **Square on the Fold** (**Add > 45° folds**): the 45° triangles turned
+  inside out, so they pop forward instead of away. A square of card glued
+  flat across the fold, creased on both diagonals and along the fold: the
+  triangles left and right of the centre glue to the pages, and the top and
+  bottom triangles, each creased down its middle on the fold, stand up as
+  two V-folds facing each other, their points meeting at the centre, as the
+  card closes. Flat when the card is open flat. **Width**, **Height Above
+  Centre** and **Height Below Centre** size it (a square, both heights half
+  the width, folds best); **Triangles**: top and bottom, or one of them.
+  **Slit the Right Triangle** cuts the glued right triangle across from the
+  centre, as the book does, so the square folds flat with the card. Glue
+  flowers, faces or petals on the standing triangles with paste-ons.
+
+  ![A square on the fold, at 175, 130 and 90 degrees](images/xfold.jpg)
 
 ### Paste-ons (cards glued on any face)
 

@@ -3,6 +3,17 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.6**: **Square on the Fold** (Add > 45° folds): a square glued flat
+  across the fold, creased on both diagonals, its top and bottom triangles
+  standing up as two V-folds facing each other as the card closes (a box
+  fold's 45° triangles turned inside out); one pair or both, the glued right
+  triangle slit as the book does. **45° Pleats** on a plain V-fold: jack in
+  the box style pleats up its crease (owls, rockets), each a pair of chevron
+  creases with the band between turned inside out, the V above stepped back
+  into the V or, with **Forward**, out towards you; First Pleat, Spacing,
+  Depth and Angle. Mechanisms put on a pleated V-fold's crease sit on the
+  part their Position falls in. Mechanisms can stand in a slotted cross
+  piece's 45° folds, where it meets its feet on the pages.
 * **0.99.5**: **Export PDF** (Export panel, and beside the carousel's
   Export): every sheet in one PDF, a page each at its sheet's true size in
   millimetres, so it prints at 100% / Actual Size with no importing or

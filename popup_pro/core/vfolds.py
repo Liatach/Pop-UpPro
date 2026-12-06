@@ -396,6 +396,13 @@ class VFolds:
                        float(m.get("pleat", 0.0) or 0.0))
 
         self._vfold_hosts(uid, base, host, yP, (gs["L"], gs["R"]), Lc, (uLf, uRf), (uLp, uRp))
+        if int(m.get("vpleats", 0) or 0) > 0:
+            if shape not in ("QUAD", "TRI", "BEAK_L", "BEAK_R") or bite is not None or \
+                    m.get("flip") or off["L"] > 0 or off["R"] > 0 or on_top:
+                self.warn(f"{lab}: 45° pleats go on a plain V-fold (panels or beak, no bite, "
+                          f"glued from the spine); none folded")
+            else:
+                self._vpleats(m, base, piece, lab, Lc, {"L": GL, "R": GR})
         if shape == "M":
             self._mfold_outer(m, host, base, piece, lab, yP, (uLf, uRf), (uLp, uRp), gs, Lc, t_)
 
@@ -404,6 +411,131 @@ class VFolds:
             self.warn(f"{lab}: tears if opened past {min(tears):.0f} degrees (pointing "
                       f"forward, make each piece angle at least its glue angle; or turn on "
                       f"Fold Flat)")
+
+    def _vpleats(self, m, base, piece, lab, Lc, G):
+        """Jack in the box style 45 degree pleats up a V-fold's crease. Each
+        pleat is a pair of parallel chevron creases across both halves, a
+        band (Pleat Depth) apart: stiff paper can only bend a V at a chevron
+        by turning the V inside out, so the band between the two is turned
+        inside out (the jack's chest) and above it the V is the right way
+        round again, parallel and stepped. Pointing down (V, Back) the part
+        above steps back into the V as the card closes; pointing up
+        (Forward) it steps out towards you. At each chevron the V-fold above is a V-fold of its
+        own glued along it on the one below, its crease the next one's fold."""
+        n = max(0, min(8, int(m.get("vpleats", 0) or 0)))
+        E = math.radians(max(20.0, min(70.0, float(m.get("vpleat_angle", 45.0) or 45.0))))
+        sE, cE = math.sin(E), math.cos(E)
+        y0 = float(m.get("vpleat_from", 20.0) or 20.0)
+        gap = max(2.0, float(m.get("vpleat_gap", 15.0) or 15.0))
+        band = max(1.0, float(m.get("vpleat_depth", 6.0) or 6.0))
+        fwd = list(m.get("vpleat_fwd") or [])
+        hl, hr = f"{base}.HalfL", f"{base}.HalfR"
+        if hl not in self.panels or hr not in self.panels:
+            return
+        if band > gap - 1.0:
+            band = max(1.0, gap - 1.0)
+            self.warn(f"{lab}: pleat depth made {band:.0f} mm to fit between the pleats")
+        orig = {"L": list(self.panels[hl].polys), "R": list(self.panels[hr].polys)}
+        reach = max(abs(q[0]) for sd in orig for poly in orig[sd] for q in poly)
+        ups, ys, tags = [], [], []  # (each chevron: its direction, point, name)
+        for j in range(n):
+            y = y0 + j * gap
+            u = -1.0 if (j < len(fwd) and fwd[j]) else 1.0  # (V: back; up: forward)
+            if not 1.0 < y < Lc - band - 1.0:
+                self.warn(f"{lab}: pleat {j + 1} is off the crease's end; left out")
+                break
+            if ups and ups[-1] > 0 > u and (y - ys[-1]) / 2.0 * sE / cE < reach - 1e-6:
+                # (a V then an upturned one: their creases cross on the halves)
+                need = 2.0 * reach * cE / sE + band
+                self.warn(f"{lab}: pleat {j + 1} (forward) crosses pleat {j} (back): space "
+                          f"them at least {need:.0f} mm apart; left out")
+                break
+            for k_, yk in enumerate((y, y + band)):
+                ups.append(u)
+                ys.append(yk)
+                tags.append((j + 1, k_))
+        if not ys:
+            return
+
+        def above(j, sg):  # (n, d): the part above chevron j on side sg is n.p >= d
+            g = (sg * sE, ups[j] * cE)
+            nv = (-g[1], g[0])
+            if nv[1] < 0:
+                nv = (-nv[0], -nv[1])
+            return nv, nv[1] * ys[j]
+
+        def part(sd, lo, hi):
+            sg = -1.0 if sd == "L" else 1.0
+            out = []
+            for poly in orig[sd]:
+                q = list(poly)
+                if lo is not None:
+                    nv, d = above(lo, sg)
+                    q = clip_halfplane(q, nv, d)
+                if hi is not None and len(q) >= 3:
+                    nv, d = above(hi, sg)
+                    q = clip_halfplane(q, (-nv[0], -nv[1]), -d)
+                if len(q) >= 3 and abs(poly_area(q)) > 0.5:
+                    out.append(q)
+            return out
+
+        # the first pleat must clear the glue line (its foot stays whole)
+        for sd, sg in (("L", -1.0), ("R", 1.0)):
+            nv, d = above(0, sg)
+            if nv[0] * G[sd][0] + nv[1] * G[sd][1] > d + 1e-6:
+                self.warn(f"{lab}: the first pleat crosses the glue line: start it further "
+                          f"up the crease; none folded")
+                return
+        for sd, h in (("L", hl), ("R", hr)):
+            self.panels[h].polys = [ccw(q) for q in part(sd, None, 0)]
+        prev = (hl, hr)
+        n0 = len(self.order)
+        keys = []
+        self.vpleat_parts[m["uid"]] = parts = []
+        for j, y in enumerate(ys):
+            pj, k_ = tags[j]
+            T = Matrix.Identity(4)
+            hj = Host(self, prev[0], 0.0, 0.0, prev[1], 0.0, 0.0,
+                      f"{lab}: crease below pleat {pj}" if k_ == 0 else
+                      f"{lab}: pleat {pj}'s band", T, T.copy()).finish()
+            hj.trig = False
+            nm = f"Pl{pj}" if k_ == 0 else f"Up{pj}"
+            key = f"{base}.{nm}"
+            a_ = E if ups[j] > 0 else math.pi - E
+            self.joints[key] = dict(host=hj, y=y, uL=(-sE, ups[j] * cE), uR=(sE, ups[j] * cE),
+                                    aL=a_, aR=a_, rise=True)
+            keys.append(key)
+            names = []
+            what = f"pleat {pj}'s band" if k_ == 0 else f"above pleat {pj}"
+            for sd, sg in (("L", -1.0), ("R", 1.0)):
+                polys = part(sd, j, j + 1 if j + 1 < len(ys) else None)
+                if not polys:
+                    self.warn(f"{lab}: pleat {pj} leaves no paper above it; stopped")
+                    break
+                names.append(self._half(
+                    f"{key}{sd}", piece, polys, (0.0, y), (sg * sE, ups[j] * cE),
+                    (0.0, 1.0), sd, key,
+                    f"{lab}: {'left' if sd == 'L' else 'right'} half, {what}").name)
+            if len(names) < 2:
+                break
+            self.match_lift(*names)
+            parts.append((pj, k_, y, names[0], names[1]))
+            # its crease a fold of its own for other mechanisms (picked by
+            # where they sit up the V-fold's crease): pattern = its coordinates
+            hp = Host(self, names[0], 0.0, 0.0, names[1], 0.0, 0.0,
+                      f"{lab}: crease {what}", T.copy(), T.copy()).finish()
+            hp.trig = False
+            hp.key = (m["uid"], f"V{nm}")
+            self.hosts[hp.key] = hp
+            prev = tuple(names)
+        for name in self.order[n0:]:
+            hg = self.panels[name].hinge
+            if hg is not None and hg.kind in ("LINEAR", "SPHERICAL", "EXPR"):
+                hg.kind = "TABLE"  # (on folds that don't open evenly with the card)
+        for k in keys:
+            if any(not self.crease(k, s)[3] for s in self.samples):
+                self.warn(f"{lab}: its 45° pleats tear on this V-fold")
+                break
 
     @staticmethod
     def _arch_cut(half, ah, c0, up, how):

@@ -2,7 +2,7 @@ import math
 import re
 
 import bpy
-from bpy.props import (BoolProperty, CollectionProperty, EnumProperty,
+from bpy.props import (BoolProperty, BoolVectorProperty, CollectionProperty, EnumProperty,
                        FloatProperty, FloatVectorProperty, IntProperty, PointerProperty,
                        StringProperty)
 
@@ -147,6 +147,10 @@ KINDS = [
      "a platform on their halves' top edges: the platform stays parallel to the pages, a "
      "raised copy of the card, and another platform can stand on its centre crease",
      "MOD_ARRAY", 28),
+    ("XFOLD", "Square on the Fold", "A square of card glued flat across the fold, creased "
+     "on both diagonals: its top and bottom triangles stand up as two V-folds facing "
+     "each other as the card closes (a box fold's 45° triangles turned inside out)",
+     "MOD_TRIANGULATE", 30),
 ]
 
 POINTS = [
@@ -252,7 +256,7 @@ def host_items(self, context):
         bad = _descendants(st.mechs, self.uid) | {self.uid}
         cut_in = self.kind in ("BOXCUT", "MOUTH")  # (cut across a fold of one piece of paper)
         for m in st.mechs:
-            if self.kind in ("FLAP", "TETHER", "ROOF", "PICTURE", "SLOT", "PIVOT") or \
+            if self.kind in ("FLAP", "TETHER", "ROOF", "PICTURE", "SLOT", "PIVOT", "XFOLD") or \
                     m.uid in bad:
                 continue
             if self.kind == "ARMS":  # (on a V-fold or a box fold)
@@ -264,6 +268,12 @@ def host_items(self, context):
                 if m.kind == "RISER":
                     items.append((str(m.uid), m.label, f"Across {m.label}",
                                   "OUTLINER_OB_FORCE_FIELD", m.uid))
+                continue
+            if m.kind == "CROSS":
+                if self.kind in ("STANDUP", "BOX", "VFOLD", "CUBE", "TUBE", "PYRAMID"):
+                    items.append((str(m.uid), m.label, f"In the corner of one of "
+                                  f"{m.label}'s 45° folds, where it meets the page",
+                                  "SNAP_PERPENDICULAR", m.uid))
                 continue
             if m.kind == "RISER":
                 if self.kind in ("STANDUP", "BOX", "BOXCUT", "VFOLD", "MOUTH", "CUBE",
@@ -375,6 +385,31 @@ def fit_to_host(m, st):
                     m.img_w, m.img_h = round(1.3 * k, 1), round(1.2 * m.height, 1)
             elif m.kind in ("CUBE", "TUBE", "PYRAMID"):
                 m.size = m.height = round(min(0.6 * Lf, k), 1)
+            m.tab = min(m.tab, round(0.3 * k, 1))
+        finally:
+            st["live"] = was
+        return
+    if host is not None and host.kind == "CROSS":
+        # small, in the corner of one of its 45° folds
+        was = st.live
+        st["live"] = False
+        try:
+            g = host.foot_size or 0.5 * (host.cross_width or 30.0)
+            k = 0.25 * g  # (the foot and the cross piece are triangles here)
+            m.y = round(0.45 * g, 1)
+            if m.kind == "BOX":
+                m.width = round(0.5 * g, 1)
+                m.height = m.depth = round(k, 1)
+            elif m.kind == "VFOLD":
+                m.y = round(0.7 * g, 1)
+                m.glue = m.height = round(k, 1)
+            elif m.kind in ("CUBE", "TUBE", "PYRAMID"):
+                m.size = m.height = round(0.8 * k, 1)
+                m.x, m.depth = round(0.3 * k, 1), round(k, 1)
+                m.front = m.back = round(0.3 * k, 1)
+            elif m.kind == "STANDUP":
+                m.height, m.depth, m.width = round(0.6 * k, 1), round(0.6 * k, 1), round(k, 1)
+                m.img_w, m.img_h = round(1.5 * k, 1), round(1.2 * k, 1)
             m.tab = min(m.tab, round(0.3 * k, 1))
         finally:
             st["live"] = was
@@ -1333,6 +1368,36 @@ class PopupMech(bpy.types.PropertyGroup):
                            "the page under it and back up the other, closing on a tab under "
                            "its top. Made up first, then glued in place whole, like a "
                            "stand-up's rolled tail", default=False, update=_changed)
+    vpleats: IntProperty(name="45° Pleats", default=0, min=0, max=8, update=_changed,
+                         description="Jack in the box style 45° pleats up the V-fold's "
+                         "crease: each a pair of chevron creases across both halves, the band "
+                         "between them turned inside out, the V above stepped back into the V "
+                         "(or out towards you). Other mechanisms can stand on any part's crease")
+    vpleat_from: FloatProperty(name="First Pleat", default=20.0, min=1.0, soft_max=200.0,
+                               update=_changed, description="How far up the crease from the "
+                               "V point the first pleat's point is (mm)")
+    vpleat_gap: FloatProperty(name="Pleat Spacing", default=15.0, min=2.0, soft_max=100.0,
+                              update=_changed, description="Distance up the crease from one "
+                              "pleat's point to the next (mm)")
+    vpleat_depth: FloatProperty(name="Pleat Depth", default=6.0, min=1.0, soft_max=40.0,
+                                update=_changed, description="Up the crease between each "
+                                "pleat's two chevron creases (mm): the band between them turns "
+                                "inside out, like the jack in the box's chest")
+    vpleat_angle: FloatProperty(name="Pleat Angle", default=45.0, min=20.0, max=70.0,
+                                update=_changed, description="Each pleat's crease's angle to "
+                                "the centre crease, in degrees (45: the jack in the box's)")
+    vpleat_fwd: BoolVectorProperty(name="Forward", size=8, default=(False,) * 8,
+                                   update=_changed, description="This pleat's chevrons point up "
+                                   "(Λ) and step the part above out, towards you; off, they "
+                                   "point down (V) and step it back into the V")
+    xpairs: EnumProperty(name="Triangles", default="BOTH", update=_changed, items=[
+        ("BOTH", "Top and Bottom", "Two V-folds facing each other"),
+        ("TOP", "Top", "Only the top triangle stands up"),
+        ("BOTTOM", "Bottom", "Only the bottom triangle stands up")],
+        description="Which of the square's triangles stand up")
+    xslit: BoolProperty(name="Slit the Right Triangle", default=True, update=_changed,
+                        description="Cut the glued right triangle across from the centre, as "
+                        "the book does, so the square folds flat with the card")
     vplat_down: BoolProperty(name="Points Down the Fold", description="A V-fold "
                              "platform's V-folds point down the fold instead of up it. "
                              "Stacked, each platform pointing the other way to the one under "
@@ -2211,6 +2276,9 @@ class PopupMech(bpy.types.PropertyGroup):
                      pleat=self.pleat,
                      lines=[dict(kind=ln.kind, mirror=ln.mirror, pts=ln.points())
                             for ln in self.lines])
+        elif self.kind == "XFOLD":
+            d.update(type="XFOLD", width=self.width, height=self.height, depth=self.depth,
+                     xpairs=self.xpairs, xslit=self.xslit)
         elif self.kind == "VPLAT":
             d.update(type="VPLAT", width=self.width, height=self.height, depth=self.depth,
                      phi_l=self.phi_l, alpha_l=self.alpha_l, tab_side=self.tab_side,
@@ -2358,6 +2426,10 @@ class PopupMech(bpy.types.PropertyGroup):
                      shape=self.shape, cut_above=self.cut_above, fan_pleats=self.fan_pleats,
                      fan_spread=self.fan_spread, fan_stand=self.fan_stand,
                      pleat=self.pleat,
+                     vpleats=self.vpleats, vpleat_from=self.vpleat_from,
+                     vpleat_gap=self.vpleat_gap, vpleat_angle=self.vpleat_angle,
+                     vpleat_depth=self.vpleat_depth,
+                     vpleat_fwd=list(self.vpleat_fwd),
                      lines=[dict(kind=ln.kind, mirror=ln.mirror, pts=ln.points())
                             for ln in self.lines])
         else:

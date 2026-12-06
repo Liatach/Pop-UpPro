@@ -116,11 +116,14 @@ Paint flat or folded, import and position images or simply textures, then export
   its centre (a hub with arms and a cap, or a four pac-man paper fastener),
   with a handle and a window if wanted; paste-ons on the disc turn with it.
 * 45° folds: a raised platform (on or off the centre); a rising sheet,
-  propped square by 45° folds or by slotted cross pieces, its corners and
-  45° folds carrying other mechanisms; the double 45° fold, its top piece
-  twisting round; a jack in the box on a V-fold or glued straight to the
-  pages by tabs, arms raised; triangles that leap out of a box's corners, and discs
-  and wheels they turn.
+  propped square by 45° folds or by slotted cross pieces, its corners,
+  its 45° folds and its cross pieces' 45° folds carrying other mechanisms;
+  the double 45° fold, its top piece twisting round; a jack in the box on a
+  V-fold or glued straight to the pages by tabs, arms raised; triangles
+  that leap out of a box's corners, and discs and wheels they turn; a
+  square on the fold whose triangles stand up as two V-folds facing each
+  other; jack in the box pleats up a V-fold's crease, stepping it back or
+  out, every part a fold to stand things on.
 * Flapping arms swinging out through slots in a V-fold or a box fold.
 * Slotted pieces: a piece glued on a page jutting out through a slot in any
   face of another mechanism, the slot riding along it as the card closes.
@@ -290,9 +293,10 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.6**: square on the fold; 45° pleats up a V-fold; mechanisms on
+  pleats and on cross pieces' 45° folds.
 * **0.99.5**: Export PDF: every sheet in one PDF at true size.
 * **0.99.4**: pivots: a disc turning on a paper hub or fastener.
-* **0.99.3**: box folds rolled up and glued in whole.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 
