@@ -36,17 +36,20 @@ class Bouquets:
         uid, lab = m["uid"], m["label"]
         R = float(m.get("lily_size", 40.0))
         split = max(0.15, min(0.7, float(m.get("lily_split", 0.35))))
-        spread = float(m.get("lily_spread", 1.45)) * R
+        spread = float(m.get("lily_spread", 1.5)) * R
         width = float(m.get("lily_width", 0.42))
         glue = float(m.get("lily_glue", 0.4))
         rings = 1
         y0 = float(m.get("y", 0.5 * self.H))
         tmax = self.tmax
-        # (finely near shut, where the stack squashes flat)
+        # (finely near shut, where the stack squashes flat; always worked out
+        # from fully open, whatever the card opens to, for the same shapes)
         ts = [T_MIN, 0.5, 1.0, 1.5, 2.0] + [float(v) for v in range(3, 8)] + \
-            [float(v) for v in range(8, 30, 2)] + [float(v) for v in range(30, int(math.ceil(tmax)), 3)]
-        ts = [v for v in ts if v < tmax - 0.5] + [tmax]
+            [float(v) for v in range(8, 30, 2)] + [float(v) for v in range(30, 180, 5)] + [180.0]
         b, tarr, xs, cs = ls.solved(R, split, spread, rings, ts, width, glue)
+        keep = [i for i, v in enumerate(ts) if v <= tmax + 5.0]
+        ts = [ts[i] for i in keep]
+        tarr, xs, cs = tarr[keep], xs[keep], cs[keep]
         r0 = b.r0
         # how far it strains (paper flexing) and anything through the pages
         st_ = [b.strain(xs[i], ts[i]) for i in range(len(ts))]
@@ -55,7 +58,7 @@ class Bouquets:
         if gap > 0.065 * R:  # (2.5 mm on 40 mm flowers)
             self.warn(f"{lab}: its joins strain by up to {gap:.1f} mm (the paper has to flex "
                       f"that much); try another Spread")
-        if pen > 1.0:
+        if pen > 0.04 * R:  # (1.6 mm on 40 mm flowers)
             self.warn(f"{lab}: pokes {pen:.1f} mm through the pages somewhere")
         if host.is_spine and (y0 - 2.2 * R < 0 or y0 + 2.2 * R > self.H):
             self.warn(f"{lab}: may run off the card's top or bottom")
@@ -94,7 +97,8 @@ class Bouquets:
                 Wf.translation = Vector(P[f, 0:3].tolist())
                 Wf = Mw @ Wf
                 E = [Vector(e[f, k].tolist()) for k in range(7)]
-                out.append((Wf, E, [float(v) for v in P[f, 7:13]]))
+                out.append((Wf, E, [float(v) for v in P[f, 7:13]],
+                            [float(v) for v in P[f, 13:19]]))
             if len(memo) > 4096:
                 memo.clear()
             memo[t] = out
@@ -127,7 +131,7 @@ class Bouquets:
                 uk, uk1 = _ray(k * AL), _ray((k + 1) * AL)
 
                 def asm_b(t, f=f, k=k):
-                    Wf, E, phi = state(t)[f]
+                    Wf, E, phi, phi2 = state(t)[f]
                     return Wf @ sector(E, k)[0]
 
                 body = self.add(Panel(f"{piece}.B{k}", piece, "panel",
@@ -140,21 +144,34 @@ class Bouquets:
                 poly = [tuple(Mp + s * mid + w * acr) for s, w in pet]
 
                 def asm_p(t, f=f, k=k):
-                    Wf, E, phi = state(t)[f]
+                    Wf, E, phi, phi2 = state(t)[f]
                     Sk, nk = sector(E, k)
                     c0 = r0 * E[k]
                     u = (E[k + 1] - E[k]).normalized()
                     Rr = Matrix.Rotation(phi[k], 4, u)
                     return Wf @ Matrix.Translation(c0) @ Rr @ Matrix.Translation(-c0) @ Sk
 
+                def asm_q(t, f=f, k=k):
+                    Wf, E, phi, phi2 = state(t)[f]
+                    Sk, nk = sector(E, k)
+                    c0 = r0 * E[k]
+                    u = (E[k + 1] - E[k]).normalized()
+                    M_ = 0.5 * r0 * (E[k] + E[k + 1])
+                    H0 = M_ + b.s1 * M_.normalized()
+                    return (Wf @ Matrix.Translation(c0) @ Matrix.Rotation(phi[k], 4, u) @
+                            Matrix.Translation(-c0) @ Matrix.Translation(H0) @
+                            Matrix.Rotation(phi2[k], 4, u) @ Matrix.Translation(-H0) @ Sk)
+
                 glued = (f, k) in pages or ((f, k) in joins_of and
                                             (f, k) < joins_of[(f, k)])
                 c_ = r0 * math.cos(AL / 2.0)
+                half = c_ + b.s1  # (it bends a second time halfway along)
                 cut = R - b.glue * (R - c_)  # (the glued end of the petal)
-                main = poly
+                inner = clip_halfplane(poly, (-mid.x, -mid.y), -half)
+                outer = clip_halfplane(poly, (mid.x, mid.y), half)
                 if glued:
-                    main = clip_halfplane(poly, (-mid.x, -mid.y), -cut)
-                    tips.append((f, k, clip_halfplane(poly, (mid.x, mid.y), cut), asm_p))
+                    tips.append((f, k, clip_halfplane(outer, (mid.x, mid.y), cut), asm_q))
+                    outer = clip_halfplane(outer, (-mid.x, -mid.y), -cut)
                 what = ""
                 if (f, k) in joins_of:
                     g_, j_ = joins_of[(f, k)]
@@ -162,16 +179,26 @@ class Bouquets:
                             f"{ls.SECTOR_NAMES[j_]} petal")
                 elif (f, k) in pages:
                     what = f": its tip glued to the {'left' if pages[(f, k)] == 'L' else 'right'} page"
-                pp = self.add(Panel(f"{piece}.P{k}", piece, "panel", [main], asm_p, parent,
-                                    None, f"{lab}: {fn} flower, {ls.SECTOR_NAMES[k]} petal{what}"))
-                pp.free = True
-                pp.rub = 1.0  # (petals flex: their edges may brush the pages)
+                for tag, poly_, asm_ in (("P", inner, asm_p), ("Q", outer, asm_q)):
+                    if len(poly_) < 3:
+                        continue
+                    pp = self.add(Panel(f"{piece}.{tag}{k}", piece, "panel", [poly_], asm_, parent,
+                                        None, f"{lab}: {fn} flower, {ls.SECTOR_NAMES[k]} petal"
+                                        f"{' (outer half)' if tag == 'Q' else ''}{what}"))
+                    pp.free = True
+                    pp.rub = 0.04 * R  # (petals flex: their edges may brush the pages)
+                # (petals bend, they aren't creased: no lines there)
+                self.fold_kind[frozenset((f"{piece}.B{k}", f"{piece}.P{k}"))] = "skip"
+                self.fold_kind[frozenset((f"{piece}.P{k}", f"{piece}.Q{k}"))] = "skip"
+                if glued:
+                    self.fold_kind[frozenset((f"{piece}.Q{k}", f"{piece}.G{k}"))] = "skip"
+                    self.fold_kind[frozenset((f"{piece}.P{k}", f"{piece}.G{k}"))] = "skip"
             # the glue tab: segment 6, behind segment 0
             u6, uT = _ray(6 * AL), _ray(6.62 * AL)
             tab = [(0.0, 0.0), tuple(r0 * u6), tuple(0.82 * r0 * uT), tuple(0.18 * r0 * uT)]
 
             def asm_t(t, f=f):
-                Wf, E, phi = state(t)[f]
+                Wf, E, phi, phi2 = state(t)[f]
                 S0, n0 = sector(E, 0)
                 return Wf @ Matrix.Translation(-TAB_LIFT * n0) @ S0 @ \
                     Matrix.Rotation(-6.0 * AL, 4, "Z")
@@ -188,7 +215,7 @@ class Bouquets:
                 what = f"glued to the {'left' if pages[(f, k)] == 'L' else 'right'} page"
             else:
                 g_, j_ = joins_of[(f, k)]
-                onto = f"Lily{uid}_{g_}.P{j_}"
+                onto = f"Lily{uid}_{g_}.Q{j_}"
                 what = f"glued back to back on the {names[g_]} flower's {ls.SECTOR_NAMES[j_]} petal"
             gp = self.add(Panel(f"{piece}.G{k}", piece, "tab", [poly], asm_p, onto, None,
                                 f"{lab}: {names[f]} flower's {ls.SECTOR_NAMES[k]} petal tip, {what}"))

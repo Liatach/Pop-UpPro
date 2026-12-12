@@ -292,17 +292,20 @@ Sunflower is a good way to make them.
   clasps, often folded back from the same sheet as the main page.
 * **V-fold platforms, continued**: overextended stacks that spring back and
   forth past fully open; bites in the M-fold's creases.
-* **Bouquets, continued**: more flowers (more rings round the centre),
-  other flower shapes (five or seven petals), and other cells that open in
-  dome-like spreads the same way.
+* **Bouquets, continued**: patterns built on polyhedra, each face a flower
+  cone set into it with a petal across each edge (hexagons, squares,
+  pentagons: mixed bouquets), as half the polyhedron or a smaller cap for
+  cards that open less than flat; flowers of different sizes across the
+  pattern; only faces that halve and squash flat symmetrically.
 * Next mechanisms: the 90° box with lid, floating layers on pedestals.
 
 ## Version history
 
+* **0.99.8**: bouquet petals curve and keep clear of each other; joins hold
+  closer.
 * **0.99.7**: the lily bouquet: seven cone flowers opening into a dome.
 * **0.99.6**: square on the fold; 45° pleats up a V-fold; mechanisms on
   pleats and on cross pieces' 45° folds.
-* **0.99.5**: Export PDF: every sheet in one PDF at true size.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

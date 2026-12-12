@@ -40,7 +40,7 @@ for f in range(7):
     pc = f"Lily{u}_{f}"
     assert pc in M.pieces
     for k in range(6):
-        assert f"{pc}.B{k}" in M.panels and f"{pc}.P{k}" in M.panels
+        assert all(f"{pc}.{x}{k}" in M.panels for x in "BPQ")
     assert M.panels[f"{pc}.Tab"].parent == f"{pc}.B0"
 tips = [n for n in M.order if ".G" in n]
 assert len(tips) == 14  # (12 joins, 2 on the pages)
@@ -72,7 +72,25 @@ for n in M.order:
 # open: the page tips on the pages, joined tips together (paper flexes a little)
 for t in (180.0, 130.0, 90.0, 45.0):
     for n in tips:
-        assert gap(n, t) < 3.0, (n, t, gap(n, t))
+        assert gap(n, t) < 2.0, (n, t, gap(n, t))
+# (v0.99.8) no petal through its neighbour's: each stays its side of the walls
+b = M.bouquets[u]["b"]
+for t in (180.0, 130.0, 90.0):
+    i = list(M.bouquets[u]["ts"]).index(t) if t in list(M.bouquets[u]["ts"]) else None
+    if i is None:
+        continue
+    x = M.bouquets[u]["xs"][i]
+    g = b.geom(x)
+    for fa, ka, fb, kb in b.joins:
+        G = g["G"][fa, ka]
+        for F, K in ((fa, ka), (fb, kb)):
+            nn = g["n"][F, K]
+            for k in range(6):
+                if k == K:
+                    continue
+                for q in g["out"][F, k]:
+                    if ((q - G) ** 2).sum() ** 0.5 < 0.9 * b.R:
+                        assert (q - G) @ nn > -1.0, (t, F, k)
 # it rises off the page when open
 top = max((w - S).dot(nl) for n in M.order if n.startswith(f"Lily{u}_")
           for w in pts(n, 179.0))

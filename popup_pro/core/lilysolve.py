@@ -22,7 +22,7 @@ import numpy as np
 
 AL = math.radians(45.0)  # (one of 8 segments)
 X1 = math.sin(AL / 2.0)
-NP = 13  # per flower: position 3, turn 3, shape 1, petal bends 6
+NP = 19  # per flower: position 3, turn 3, shape 1, petal bends 6 at the cone, 6 halfway
 A_FLAT = 1.5 * AL  # (folded flat in half)
 A_ROUND = math.asin(2.0 * X1)  # (a regular six sided cone)
 # petal directions (hexagon, W = towards the left page), sector by sector
@@ -82,13 +82,15 @@ class Bouquet:
         self.R = float(radius)
         self.r0 = float(split) * self.R
         c_ = self.r0 * math.cos(AL / 2.0)
-        self.glue = max(0.1, min(0.6, float(glue)))
+        self.glue = max(0.1, min(0.5, float(glue)))
         # (the middle of the glued end of a petal, out from the centre)
         self.Rg = self.R - 0.5 * self.glue * (self.R - c_)
         self.d = float(spread)
         # the petal's outline (s along it from the chord's middle, w across)
-        ol = np.array(petal_outline(self.r0, self.R, width, 6))[[2, 3, 6, 9, 10]]
-        self.out_s, self.out_w = ol[:, 0], ol[:, 1]  # (its tip: the width bends with the paper)
+        ol = np.array(petal_outline(self.r0, self.R, width, 6))
+        self.out_s, self.out_w = ol[:, 0], ol[:, 1]  # (round its outline)
+        self.Lp = self.R - c_
+        self.s1 = 0.5 * self.Lp  # (where it bends a second time, halfway along)
         self.pos, self.joins, self.pages = layout(rings)
         self.NF = len(self.pos)
         self.a_rest = A_ROUND if a_rest is None else a_rest
@@ -120,9 +122,11 @@ class Bouquet:
         K[..., 2, 0], K[..., 2, 1] = -k[..., 1], k[..., 0]
         return np.eye(3) + np.sin(th) * K + (1.0 - np.cos(th)) * (K @ K)
 
-    def local(self, a, phi):
+    def local(self, a, phi, phi2):
         """Per flower, in its own frame: creases e (.., 7, 3), and per petal
-        the chord (start, unit), the petal's direction, normal, chord middle."""
+        the chord (start, unit), its middle, the petal's direction and
+        normal from the cone to halfway, the point halfway, and its direction
+        and normal beyond (bent again there)."""
         e, y1sq = self.creases(a)
         c0, c1 = self.r0 * e[..., :6, :], self.r0 * e[..., 1:7, :]
         u = c1 - c0
@@ -132,26 +136,35 @@ class Bouquet:
         m = M / Mn
         n = np.cross(e[..., :6, :], e[..., 1:7, :])
         n = n / np.linalg.norm(n, axis=-1, keepdims=True)
-        cp, sp = np.cos(phi)[..., None], np.sin(phi)[..., None]
-        m2 = m * cp + np.cross(u, m) * sp
-        n2 = n * cp + np.cross(u, n) * sp
-        return e, y1sq, c0, u, M, Mn, m2, n2
+
+        def turn(v, ang):
+            cp, sp = np.cos(ang)[..., None], np.sin(ang)[..., None]
+            return v * cp + np.cross(u, v) * sp
+        m2, n2 = turn(m, phi), turn(n, phi)
+        H = M + self.s1 * m2
+        m3, n3 = turn(m2, phi2), turn(n2, phi2)
+        return e, y1sq, c0, u, M, Mn, m2, n2, H, m3, n3
 
     def geom(self, X):
         P = X.reshape(X.shape[:-1] + (self.NF, NP))
-        p, w, a, phi = P[..., 0:3], P[..., 3:6], P[..., 6], P[..., 7:13]
+        p, w, a = P[..., 0:3], P[..., 3:6], P[..., 6]
+        phi, phi2 = P[..., 7:13], P[..., 13:19]
         Rm = self.rot(w)
-        e, y1sq, c0, u, M, Mn, m2, n2 = self.local(a, phi)
+        e, y1sq, c0, u, M, Mn, m2, n2, H, m3, n3 = self.local(a, phi, phi2)
 
         def W(v):
             return np.einsum("...fij,...fkj->...fki", Rm, v)
-        G = M + (self.Rg - Mn) * m2
-        T = M + (self.R - Mn) * m2
-        # (.., F, 6, n, 3): the petals' outlines
-        O = (M[..., None, :] + self.out_s[:, None] * m2[..., None, :] +
-             self.out_w[:, None] * u[..., None, :])
-        return dict(p=p, a=a, phi=phi, y1sq=y1sq, G=p[..., None, :] + W(G),
-                    T=p[..., None, :] + W(T), d=W(m2), n=W(n2),
+        sG = self.Rg - (self.R - self.Lp)
+        G = H + (sG - self.s1) * m3
+        T = H + (self.Lp - self.s1) * m3
+        # (.., F, 6, n, 3): the petals' outlines, bent halfway
+        s_, w_ = self.out_s, self.out_w
+        inner = (s_ <= self.s1)[:, None]
+        O = np.where(inner, M[..., None, :] + s_[:, None] * m2[..., None, :],
+                     H[..., None, :] + (s_ - self.s1)[:, None] * m3[..., None, :]) + \
+            w_[:, None] * u[..., None, :]
+        return dict(p=p, a=a, phi=phi, phi2=phi2, y1sq=y1sq, G=p[..., None, :] + W(G),
+                    T=p[..., None, :] + W(T), d=W(m3), n=W(n3),
                     rim=p[..., None, :] + W(c0),
                     out=p[..., None, None, :] + np.einsum("...fij,...fknj->...fkni", Rm, O))
 
@@ -181,11 +194,22 @@ class Bouquet:
             rel = body[..., F_, :, :] - GA[..., None, :]
             out.append(self.W_PEN * np.clip(-np.einsum("...jkx,...jx->...jk", rel, nn),
                                             0.0, None))
+        # no petal through a wall: each flower's petals stay on its own side
+        # of the walls it is glued into, near them
+        for F_, K_ in ((JA, KA), (JB, KB)):
+            nn = g["n"][..., F_, K_, :]
+            pts = g["out"][..., F_, :, :, :]  # (.., J, 6, n, 3)
+            rel = pts - GA[..., None, None, :]
+            sd = np.einsum("...jknx,...jx->...jkn", rel, nn)
+            near = np.linalg.norm(rel, axis=-1) < 0.9 * R
+            mine = np.arange(6)[None, :] != K_[:, None]  # (not the glued petal itself)
+            out.append(self.W_PEN * np.clip(0.3 - sd, 0.0, None) * near * mine[..., None])
         for f, k, side in self.pages:
             nn, dv = (nl, l) if side == "L" else (nr, r)
             out += [self.W_PAGE * (g["G"][..., f, k, :] - self.d * dv),
                     self.W_PAGE * R * 0.3 * (g["n"][..., f, k, :] - nn)]
         out.append(self.W_BEND * R * 0.15 * g["phi"])
+        out.append(self.W_BEND * R * 0.15 * g["phi2"])
         out.append(self.W_SHAPE * R * 0.15 * (g["a"] - self.a_rest))
         out.append(100.0 * np.clip(-g["y1sq"], 0.0, None))
         o_ = g["out"]
@@ -196,15 +220,82 @@ class Bouquet:
                 self.W_PEN * np.clip(mg - (pts @ nr), 0.0, None)]
         return np.concatenate([o.reshape(B + (-1,)) for o in out], -1)
 
+    @property
+    def owner(self):
+        """For each residual (in resid's order), the one or two flowers it
+        depends on (-1: none)."""
+        o = getattr(self, "_owner", None)
+        if o is not None:
+            return o
+        JA, JB = self.JA, self.JB
+        nJ, F, n = len(JA), self.NF, len(self.out_s)
+        parts = []
+
+        def rows(a, b, per):
+            a = np.repeat(np.asarray(a), per)
+            b = np.repeat(np.asarray(b), per)
+            parts.append(np.stack([a, b], -1))
+        for _ in range(3):  # (gap, normals, directions)
+            rows(JA, JB, 3)
+        rows(JA, -np.ones(nJ, int), 7)
+        rows(JB, JA, 7)
+        rows(JA, -np.ones(nJ, int), 6 * n)
+        rows(JB, JA, 6 * n)
+        for f, _, _ in self.pages:
+            rows([f], [-1], 6)
+        fs = np.arange(F)
+        rows(fs, -np.ones(F, int), 6)
+        rows(fs, -np.ones(F, int), 6)
+        rows(fs, -np.ones(F, int), 1)
+        rows(fs, -np.ones(F, int), 1)
+        for _ in range(2):
+            rows(fs, -np.ones(F, int), 7 + 6 * n)
+        self._owner = np.concatenate(parts, 0)
+        return self._owner
+
+    def _colours(self, x, t):
+        """Groups of flowers that share no residual (neighbours apart), so a
+        group can be nudged at once when working out the Jacobian."""
+        ties = np.zeros((self.NF, self.NF), bool)
+        for fa, _, fb, _ in self.joins:
+            ties[fa, fb] = ties[fb, fa] = True
+        colour = [-1] * self.NF
+        for f in range(self.NF):
+            used = {colour[g] for g in range(self.NF) if ties[f, g]}
+            c = 0
+            while c in used:
+                c += 1
+            colour[f] = c
+        self.colour = np.array(colour)
+
+    def jac(self, x, r, t, h=1e-6):
+        """Finite differences, a colour group of flowers at a time."""
+        if getattr(self, "colour", None) is None:
+            self._colours(x, t)
+        nc = int(self.colour.max()) + 1
+        X = np.repeat(x[None], nc * NP, 0)
+        for c in range(nc):
+            for f in np.nonzero(self.colour == c)[0]:
+                for j in range(NP):
+                    X[c * NP + j, f * NP + j] += h
+        D = (self.resid(X, t) - r[None]) / h  # (nc*NP, rows)
+        J = np.zeros((len(r), len(x)))
+        own = self.owner  # (rows, 2) flowers each row depends on (-1: none)
+        for c in range(nc):
+            for k in range(2):
+                f = own[:, k]
+                ok = (f >= 0) & (self.colour[np.maximum(f, 0)] == c)
+                rows = np.nonzero(ok)[0]
+                cols = f[rows][:, None] * NP + np.arange(NP)[None, :]
+                J[rows[:, None], cols] = D[c * NP:(c + 1) * NP, :][:, rows].T
+        return J
+
     def lm(self, x, t, iters=60, tol=1e-6):
         lam = 1e-2
-        n = len(x)
-        h = 1e-6
         r = self.resid(x[None], t)[0]
         c = r @ r
-        E = np.eye(n) * h
         for _ in range(iters):
-            J = ((self.resid(x[None] + E, t) - r[None]) / h).T
+            J = self.jac(x, r, t)
             A = J.T @ J
             g = J.T @ r
             dA = np.diag(A) + 1e-9
@@ -251,12 +342,23 @@ class Bouquet:
         return x.ravel()
 
     def solve_down(self, ts):
-        """From fully open down to shut (ts rising); returns states rising."""
+        """From fully open down to shut (ts rising); returns states rising.
+        A step that strains (the paper stuck on a fold) is retaken in
+        smaller steps."""
         x = self.open_guess()
         x, c = self.lm(x, ts[-1], iters=300)
         xs, cs = [x], [c]
+        prev = ts[-1]
         for t in ts[-2::-1]:
-            x, c = self.lm(x, t, iters=80)
+            xn, cn = self.lm(x, t, iters=30, tol=1e-4)
+            if sum(self.strain(xn, t)) > 1.5:
+                xi = x
+                for k in range(1, 5):
+                    ti = prev + (t - prev) * k / 4.0
+                    xi, ci = self.lm(xi, ti, iters=40, tol=1e-5)
+                if sum(self.strain(xi, t)) < sum(self.strain(xn, t)):
+                    xn, cn = xi, ci
+            x, c, prev = xn, cn, t
             xs.append(x)
             cs.append(c)
         return np.array(xs[::-1]), np.array(cs[::-1])
@@ -291,13 +393,21 @@ def solved(radius, split, spread, rings, ts, width=0.42, glue=0.4):
     key = (round(radius, 3), round(split, 4), round(spread, 3), int(rings), tuple(ts),
            round(width, 4), round(glue, 4))
     if key not in _CACHE:
-        b = Bouquet(radius, split, spread, rings, width=width, glue=glue)
-        xs, cs = b.solve_down(list(ts))
-        worst = max(sum(b.strain(x, t)) for x, t in zip(xs, ts))
+        # (worked out at 40 mm and scaled: the shapes are the same at any size,
+        # and the solver's margins and steps are tuned there)
+        k = float(radius) / 40.0
+        b40 = Bouquet(40.0, split, spread / k, rings, width=width, glue=glue)
+        xs, cs = b40.solve_down(list(ts))
+        worst = max(sum(b40.strain(x, t)) for x, t in zip(xs, ts))
         if worst > 2.5:  # (try opening it up from flat instead; keep the better)
-            xs2, cs2 = b.solve(list(ts))
-            if max(sum(b.strain(x, t)) for x, t in zip(xs2, ts)) < worst:
+            xs2, cs2 = b40.solve(list(ts))
+            if max(sum(b40.strain(x, t)) for x, t in zip(xs2, ts)) < worst:
                 xs, cs = xs2, cs2
-        _CACHE.clear() if len(_CACHE) > 8 else None
-        _CACHE[key] = (b, np.array(ts, float), xs, cs)
+        xs = xs.copy()
+        P = xs.reshape(len(ts), b40.NF, NP)
+        P[:, :, 0:3] *= k
+        b = Bouquet(radius, split, spread, rings, width=width, glue=glue)
+        if len(_CACHE) > 8:
+            _CACHE.clear()
+        _CACHE[key] = (b, np.array(ts, float), P.reshape(len(ts), -1), cs)
     return _CACHE[key]

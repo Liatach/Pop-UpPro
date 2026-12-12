@@ -1403,11 +1403,11 @@ class PopupMech(bpy.types.PropertyGroup):
                               update=_changed, description="How wide the petals are at their "
                               "widest, as a share of their length (each stays inside its "
                               "eighth of the flower)")
-    lily_glue: FloatProperty(name="Glued Tips", default=0.4, min=0.1, max=0.6,
+    lily_glue: FloatProperty(name="Glued Tips", default=0.4, min=0.3, max=0.5,
                              update=_changed, description="How much of each glued petal's "
                              "end is glued (to the page, or back to back to its neighbour), "
                              "as a share of the petal's length: bigger takes the strain better")
-    lily_spread: FloatProperty(name="Spread", default=1.45, min=1.35, max=1.75,
+    lily_spread: FloatProperty(name="Spread", default=1.5, min=1.45, max=1.75,
                                update=_changed, description="How far from the fold the two "
                                "outer petal tips are glued, one on each page, as a share of "
                                "the flower size: further pulls the bouquet open wider (and "

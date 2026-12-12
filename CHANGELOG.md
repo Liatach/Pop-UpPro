@@ -3,6 +3,14 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.8**: Lily bouquet: each petal bends a second time halfway along, so
+  it curves to keep its glued tip on its neighbour's; no petal passes
+  through a neighbouring flower's (each stays its side of the glued petal
+  pairs between them: the top and bottom flowers crossed by up to 5 mm
+  before). Joins hold within about 1 mm. Petal bends draw no lines on the
+  pattern (they curve, they aren't creased). Worked out at one size and
+  scaled, with a step retaken in smaller steps where it sticks (about ten
+  seconds). Glued Tips 30 to 50%, Spread 1.45 to 1.75 (1.5 by default).
 * **0.99.7**: **Lily Bouquet** (Add > Flowers): seven cone flowers on a
   hexagon across the fold, each cut from eight segments (one cut away, one
   its glue tab), six petals creased from the cone and bending where they
