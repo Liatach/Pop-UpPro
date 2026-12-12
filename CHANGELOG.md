@@ -3,6 +3,18 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.7**: **Lily Bouquet** (Add > Flowers): seven cone flowers on a
+  hexagon across the fold, each cut from eight segments (one cut away, one
+  its glue tab), six petals creased from the cone and bending where they
+  split from it. Neighbours are glued at their petal tips back to back; the
+  outer tips of the west and east flowers glue to the pages. Shut, the bunch
+  squashes flat; opening pulls it into a dome. Its movement is solved
+  opening by opening as the least bent shape that keeps every join together
+  and stays between the pages (a few seconds per change). Flower Size, Petal
+  Split, Petal Width, Glued Tips (how much of each glued petal's end is
+  glued: 40% by default, to take the strain), Spread. Pattern: a flat piece per flower, glue guides
+  on the card for the two page tips and markers on the reverse for the tips
+  glued back to back.
 * **0.99.6**: **Square on the Fold** (Add > 45° folds): a square glued flat
   across the fold, creased on both diagonals, its top and bottom triangles
   standing up as two V-folds facing each other as the card closes (a box

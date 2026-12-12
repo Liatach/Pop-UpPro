@@ -112,6 +112,9 @@ Paint flat or folded, import and position images or simply textures, then export
   the spread open, and the movement test pulls them while it holds open.
   V-folds, box folds, stand-ups, cubes, tubes and pyramids can stand in the
   gully under a flap, rising as it is pulled.
+* A lily bouquet: seven cone flowers on a hexagon, glued petal tip to petal
+  tip, squashed flat shut and pulled open into a dome by two tips glued to
+  the pages.
 * Pivots: a disc turning on a face, held by a paper hub through a hole at
   its centre (a hub with arms and a cap, or a four pac-man paper fastener),
   with a handle and a window if wanted; paste-ons on the disc turn with it.
@@ -289,14 +292,17 @@ Sunflower is a good way to make them.
   clasps, often folded back from the same sheet as the main page.
 * **V-fold platforms, continued**: overextended stacks that spring back and
   forth past fully open; bites in the M-fold's creases.
+* **Bouquets, continued**: more flowers (more rings round the centre),
+  other flower shapes (five or seven petals), and other cells that open in
+  dome-like spreads the same way.
 * Next mechanisms: the 90° box with lid, floating layers on pedestals.
 
 ## Version history
 
+* **0.99.7**: the lily bouquet: seven cone flowers opening into a dome.
 * **0.99.6**: square on the fold; 45° pleats up a V-fold; mechanisms on
   pleats and on cross pieces' 45° folds.
 * **0.99.5**: Export PDF: every sheet in one PDF at true size.
-* **0.99.4**: pivots: a disc turning on a paper hub or fastener.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

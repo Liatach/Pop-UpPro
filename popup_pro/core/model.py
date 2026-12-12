@@ -36,6 +36,7 @@ from .cubes import Cubes
 from .faces import Faces
 from .flaps import Flaps
 from .pivots import Pivots
+from .bouquets import Bouquets
 from .folds45 import Folds45
 from .heads import Heads
 from .slots import Slots
@@ -59,7 +60,7 @@ from .base import (arcade, _card, CARD_PRESETS, CORNERS, halfplanes, Hinge, Host
 
 class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandUps, VFolds,
             VPlatforms, ZigZags, Cubes, Tubes, Towers, Collars,
-            Roofs, Stages, Tethers, Flaps, Pivots, Solver):
+            Roofs, Stages, Tethers, Flaps, Pivots, Bouquets, Solver):
     def __init__(self, card, mechs):
         self.card = dict(card)
         self.W = float(card["W"])
@@ -86,6 +87,7 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
         self._rail_len = {}  # collar railing -> its length along its floor
         self.flaps = {}  # flap uid -> info for the UI and checks
         self.pivots = {}  # pivot uid -> info for the UI
+        self.bouquets = {}  # bouquet uid -> its solved movement
         self.vpleat_parts = {}  # V-fold uid -> its pleats' parts: (pleat, band 0/above 1, y, L, R)
         self._gully = {}  # flap uid -> where its gully is (pop-ups stand in it)
         self.pull_rest = {}  # flap uid -> share of its lift it rests at, unpulled
@@ -447,6 +449,8 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                 self._quads(m, host)
             elif m["type"] == "VPLAT":
                 self._vplat(m, host)
+            elif m["type"] == "BOUQUET":
+                self._bouquet(m, host)
             elif m["type"] == "XFOLD":
                 self._xfold(m, host)
             elif m["type"] == "JACK":
@@ -608,6 +612,7 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
         """Glue tabs and cut-outs that land on the same paper must not overlap
         each other, and tabs must land on paper (not on a hole)."""
         prints = {}  # piece -> [(mechanism label, kind, convex poly in pattern)]
+        _tab_of = {}  # (which panel each printed tab outline came from)
         for name in self.order:
             p = self.panels[name]
             lab = p.label.split(":")[0].replace(" (inset)", "")
@@ -618,6 +623,7 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                 M = host.asm(self.t_ref).inverted() @ p.asm(self.t_ref)
                 for poly in p.polys:
                     q = [(M @ v3(c)).to_2d()[:] for c in poly]
+                    _tab_of[id(q)] = name
                     # which face of the host it is glued to (printed or back)
                     face = 1 if (M @ v3(poly[0])).z >= 0 else -1
                     prints.setdefault(host.piece, []).append((lab, "tab", q, host, face))
@@ -626,7 +632,8 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                     prints.setdefault(p.piece, []).append((lab, "cut", poly, p, 0))
         for piece, items in prints.items():
             for i, (la, ka, pa, ha, fa) in enumerate(items):
-                if ka == "tab":
+                if ka == "tab" and not getattr(self.panels.get(_tab_of.get(id(pa)), None),
+                                               "flex", False):
                     on = sum(self._overlap(pa, q) for q in ha.polys)
                     if on < abs(poly_area(pa)) - 1.0:
                         self.warn(f"{la}: a glue tab hangs off {ha.label.split(':')[0]}")

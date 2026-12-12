@@ -151,6 +151,9 @@ KINDS = [
      "on both diagonals: its top and bottom triangles stand up as two V-folds facing "
      "each other as the card closes (a box fold's 45° triangles turned inside out)",
      "MOD_TRIANGULATE", 30),
+    ("BOUQUET", "Lily Bouquet", "Seven cone flowers in a hexagon across the fold, glued "
+     "petal tip to petal tip, squashed flat when the card is shut and pulled open into a "
+     "dome by two petal tips glued to the pages", "OUTLINER_OB_POINTCLOUD", 31),
 ]
 
 POINTS = [
@@ -256,7 +259,7 @@ def host_items(self, context):
         bad = _descendants(st.mechs, self.uid) | {self.uid}
         cut_in = self.kind in ("BOXCUT", "MOUTH")  # (cut across a fold of one piece of paper)
         for m in st.mechs:
-            if self.kind in ("FLAP", "TETHER", "ROOF", "PICTURE", "SLOT", "PIVOT", "XFOLD") or \
+            if self.kind in ("FLAP", "TETHER", "ROOF", "PICTURE", "SLOT", "PIVOT", "XFOLD", "BOUQUET") or \
                     m.uid in bad:
                 continue
             if self.kind == "ARMS":  # (on a V-fold or a box fold)
@@ -1390,6 +1393,25 @@ class PopupMech(bpy.types.PropertyGroup):
                                    update=_changed, description="This pleat's chevrons point up "
                                    "(Λ) and step the part above out, towards you; off, they "
                                    "point down (V) and step it back into the V")
+    lily_size: FloatProperty(name="Flower Size", default=40.0, min=10.0, soft_max=120.0,
+                             update=_changed, description="Each flower's radius, from its "
+                             "centre to a petal's tip, laid flat (mm)")
+    lily_split: FloatProperty(name="Petal Split", default=0.35, min=0.15, max=0.7,
+                              update=_changed, description="How far out from the centre the "
+                              "petals split from the cone, as a share of the flower's size")
+    lily_width: FloatProperty(name="Petal Width", default=0.42, min=0.1, max=0.7,
+                              update=_changed, description="How wide the petals are at their "
+                              "widest, as a share of their length (each stays inside its "
+                              "eighth of the flower)")
+    lily_glue: FloatProperty(name="Glued Tips", default=0.4, min=0.1, max=0.6,
+                             update=_changed, description="How much of each glued petal's "
+                             "end is glued (to the page, or back to back to its neighbour), "
+                             "as a share of the petal's length: bigger takes the strain better")
+    lily_spread: FloatProperty(name="Spread", default=1.45, min=1.35, max=1.75,
+                               update=_changed, description="How far from the fold the two "
+                               "outer petal tips are glued, one on each page, as a share of "
+                               "the flower size: further pulls the bouquet open wider (and "
+                               "strains the joins more)")
     xpairs: EnumProperty(name="Triangles", default="BOTH", update=_changed, items=[
         ("BOTH", "Top and Bottom", "Two V-folds facing each other"),
         ("TOP", "Top", "Only the top triangle stands up"),
@@ -2276,6 +2298,10 @@ class PopupMech(bpy.types.PropertyGroup):
                      pleat=self.pleat,
                      lines=[dict(kind=ln.kind, mirror=ln.mirror, pts=ln.points())
                             for ln in self.lines])
+        elif self.kind == "BOUQUET":
+            d.update(type="BOUQUET", lily_size=self.lily_size, lily_split=self.lily_split,
+                     lily_width=self.lily_width, lily_spread=self.lily_spread,
+                     lily_glue=self.lily_glue)
         elif self.kind == "XFOLD":
             d.update(type="XFOLD", width=self.width, height=self.height, depth=self.depth,
                      xpairs=self.xpairs, xslit=self.xslit)

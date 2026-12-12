@@ -1492,6 +1492,45 @@ the card is nearly shut.
 
   ![A square on the fold, at 175, 130 and 90 degrees](images/xfold.jpg)
 
+### Lily bouquet (cone flowers in a dome)
+
+**Add > Flowers > Lily Bouquet** puts seven cone flowers on a hexagon
+across the fold: a centre flower with six round it, like a bunch of lilies
+seen from above. Each flower is cut from eight segments of a circle (a
+square folded in half three times, if cutting by hand): one segment is cut
+away and the next is the glue tab that closes it into a cone, leaving six
+petals. The cone is creased between the petals; each petal bends where it
+splits from the cone, which is how the paper takes up the stretch and
+squash. Neighbouring flowers are glued at their petal tips, back to back,
+the two petals standing together; the outer petal of the west flower is
+glued by its tip to the left page and the east flower's to the right page,
+and nothing else touches the card. Shut, every flower folds in half along a
+line parallel to the fold and the whole bunch squashes flat; opening, the
+pages pull those two tips apart and the flowers open into a dome.
+
+**Flower Size** is each flower's radius laid flat, **Petal Split** how far
+out the petals split from the cone, **Petal Width** how wide they are (each
+stays inside its eighth of the flower), **Glued Tips** how much of each
+glued petal's end is glued (a share of its length; bigger takes the strain
+better), and **Spread** how far from the fold
+the two outer tips are glued, as a share of the flower size: further pulls
+the bouquet open wider but strains the joins more. **Position** is where its
+centre sits along the fold. Paper flexes, so the movement is worked out
+opening by opening as the least bent shape that keeps every join together
+and stays between the pages; if the joins have to strain far (more than
+a sixteenth of the flower size), Checks says so. Working it out takes a few seconds whenever a
+setting changes.
+
+The pattern is one flat piece per flower, its glue tab (closing the cone,
+behind its north-west segment) and each glued petal tip marked: the tips
+glued to the pages have guides on the card, and the tips glued back to back
+have markers on the reverse sheet; the assembly list says which flower's
+tips glue to which. Make up each cone first, then glue the flowers together
+tip to tip (the centre row first), squash the bunch flat, glue its west tip
+to the left page, and close the card to glue its east tip to the right.
+
+![A lily bouquet, at 175, 130 and 90 degrees](images/bouquet.jpg)
+
 ### Paste-ons (cards glued on any face)
 
 **Add > Paste-on** glues a piece of card flat onto one face of anything (a

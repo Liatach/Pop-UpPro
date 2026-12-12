@@ -98,6 +98,7 @@ DEFAULTS = {
     "QUADS": dict(y=70.0, phi_l=120.0, x=20.0, width=25.0, height=50.0, faces="16, 16",
                   q_side=25.0, q_front=40.0, tab=8.0),
     "XFOLD": dict(y=75.0, width=60.0, height=30.0, depth=30.0),
+    "BOUQUET": dict(y=105.0),
     "PICTURE": dict(img_w=30.0, img_h=40.0),
     "PIVOT": dict(img_w=60.0),
     "SLOT": dict(img_w=15.0, tab=8.0),
@@ -111,7 +112,7 @@ NAMES = {"VFOLD": "V-fold", "BOX": "Box fold", "BOXCUT": "Box layer", "MOUTH": "
          "PLATFORM": "Platform", "RISER": "Rising sheet", "BOXEND": "Box with ends", "CROSS": "Cross piece", "ARMS": "Arms", "SWING": "Swinging arm", "DOUBLE45": "Double 45",
          "JACK": "Jack in the box", "PICTURE": "Paste-on", "SLOT": "Slotted piece", "ZIGZAG": "Zig-zag",
          "QUADS": "Quadrilaterals", "VPLAT": "V-fold platform", "PIVOT": "Pivot",
-         "XFOLD": "Square on the fold"}
+         "XFOLD": "Square on the fold", "BOUQUET": "Lily bouquet"}
 
 
 def unique_label(items, base, skip=None):

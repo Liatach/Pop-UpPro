@@ -10,7 +10,7 @@ KIND_ICON = {"VFOLD": "MOD_TRIANGULATE", "BOX": "MESH_CUBE", "BOXCUT": "SNAP_FAC
              "STANDUP": "OUTLINER_OB_IMAGE", "ROOF": "HOME", "PLATFORM": "MOD_SOLIDIFY",
              "RISER": "OUTLINER_OB_FORCE_FIELD", "BOXEND": "MESH_CUBE", "CROSS": "SNAP_PERPENDICULAR", "ARMS": "MOD_ARMATURE", "SWING": "DRIVER_ROTATIONAL_DIFFERENCE", "DOUBLE45": "ORIENTATION_GIMBAL",
              "ZIGZAG": "MOD_SCREW", "QUADS": "MOD_LATTICE",
-             "JACK": "OUTLINER_OB_ARMATURE", "VPLAT": "MOD_ARRAY", "XFOLD": "MOD_TRIANGULATE", "PICTURE": "IMAGE_DATA", "SLOT": "SNAP_EDGE",
+             "JACK": "OUTLINER_OB_ARMATURE", "VPLAT": "MOD_ARRAY", "XFOLD": "MOD_TRIANGULATE", "BOUQUET": "OUTLINER_OB_POINTCLOUD", "PICTURE": "IMAGE_DATA", "SLOT": "SNAP_EDGE",
              "PIVOT": "DRIVER_ROTATIONAL_DIFFERENCE"}
 
 
@@ -173,6 +173,8 @@ class POPUP_MT_add(bpy.types.Menu):
             ("Animal Face", "HEAD"), ("Loop with a Muzzle", "TUBE", "FACE"),
             ("Back-to-Back Pair (parallel strips)", "TUBE", "PAIR"),
             ("Pyramid / Tent (parallel strips)", "PYRAMID"), ("Tether", "TETHER")))
+        two.separator()
+        self._adds(two, "Flowers:", (("Lily Bouquet (7 cone flowers)", "BOUQUET"),))
         two.separator()
         self._adds(two, "Roofs:", (
             ("Roof (peaked, cuts a gable)", "ROOF"),
@@ -639,7 +641,7 @@ _OWN_PANELS = {"TUBE": "draw_tube", "PICTURE": "draw_picture", "PIVOT": "draw_pi
 # kinds placed on a fold (Stands On and Position first), then their own settings;
 # anything else is a box fold
 _PLACED_PANELS = {"CUBE": "draw_cube", "MOUTH": "draw_mouth", "PLATFORM": "draw_platform",
-                  "VPLAT": "draw_vplat", "XFOLD": "draw_xfold",
+                  "VPLAT": "draw_vplat", "XFOLD": "draw_xfold", "BOUQUET": "draw_bouquet",
                   "RISER": "draw_riser", "BOXEND": "draw_boxend", "SWING": "draw_swing", "JACK": "draw_jack", "ZIGZAG": "draw_linkage",
                   "QUADS": "draw_linkage", "DOUBLE45": "draw_double45", "STANDUP": "draw_standup"}
 
@@ -982,6 +984,15 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         if abs(m.phi_l - m.alpha_l) < 0.5:
             col.label(text="Equal angles: lies flat open, and pops either way",
                       icon="INFO")
+
+    def draw_bouquet(self, col, m, hm, joint):
+        """A lily bouquet: its flowers' size and petals, and its spread."""
+        col.prop(m, "lily_size")
+        col.prop(m, "lily_split")
+        col.prop(m, "lily_width")
+        col.prop(m, "lily_glue")
+        col.prop(m, "lily_spread")
+        col.label(text="7 flowers, each cut from 8 segments", icon="INFO")
 
     def draw_xfold(self, col, m, hm, joint):
         """A square on the fold: its size and which triangles stand."""
