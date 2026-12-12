@@ -4,7 +4,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from .base import TAB_LIFT, T_MIN, Panel, Piece
+from .base import TAB_LIFT, Panel, Piece
 from .geom import clip_halfplane
 from . import lilysolve as ls
 
@@ -44,15 +44,19 @@ class Bouquets:
         tmax = self.tmax
         # (finely near shut, where the stack squashes flat; always worked out
         # from fully open, whatever the card opens to, for the same shapes)
-        ts = [T_MIN, 0.5, 1.0, 1.5, 2.0] + [float(v) for v in range(3, 8)] + \
-            [float(v) for v in range(8, 30, 2)] + [float(v) for v in range(30, 180, 5)] + [180.0]
-        b, tarr, xs, cs = ls.solved(R, split, spread, rings, ts, width, glue)
+        ts = list(ls.DEFAULT_TS)
+        b, tarr, xs, cs, stale = ls.solved(R, split, spread, rings, ts, width, glue,
+                                           wait=ls.WAIT)
+        ts_all, xs_all = list(ts), xs
         keep = [i for i, v in enumerate(ts) if v <= tmax + 5.0]
         ts = [ts[i] for i in keep]
         tarr, xs, cs = tarr[keep], xs[keep], cs[keep]
         r0 = b.r0
         # how far it strains (paper flexing) and anything through the pages
-        st_ = [b.strain(xs[i], ts[i]) for i in range(len(ts))]
+        if stale:
+            self.warn(f"{lab}: still working out its movement (shown roughly meanwhile; "
+                      f"it updates by itself)")
+        st_ = [(0.0, 0.0)] if stale else [b.strain(xs[i], ts[i]) for i in range(len(ts))]
         gap = max(v[0] for v in st_)
         pen = max(v[1] for v in st_)
         if gap > 0.065 * R:  # (2.5 mm on 40 mm flowers)
@@ -62,7 +66,10 @@ class Bouquets:
             self.warn(f"{lab}: pokes {pen:.1f} mm through the pages somewhere")
         if host.is_spine and (y0 - 2.2 * R < 0 or y0 + 2.2 * R > self.H):
             self.warn(f"{lab}: may run off the card's top or bottom")
-        self.bouquets[uid] = dict(b=b, ts=tarr, xs=xs)
+        self.bouquets[uid] = dict(b=b, ts=tarr, xs=xs, stale=stale,
+                                  key=None if stale else
+                                  repr(ls._key(R, split, spread, rings, ts_all, width, glue)),
+                                  all_xs=None if stale else xs_all)
 
         memo = {}
 

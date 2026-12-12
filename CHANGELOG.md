@@ -3,6 +3,14 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.9**: Lily bouquet, quicker: its movement is worked out about twice
+  as fast (fewer steps, each starting from where the last two were heading,
+  and a tidy-up pass retrying any strained step from its neighbours), in the
+  background when a setting changes (the nearest settings already worked out
+  stand in meanwhile, and the card rebuilds itself when it's ready), and kept
+  in the .blend so reopening is instant. The default bouquet comes ready made
+  with the add-on (adding one is instant). The same settings now always give
+  the same result (they were sensitive to Blender's rounding).
 * **0.99.8**: Lily bouquet: each petal bends a second time halfway along, so
   it curves to keep its glued tip on its neighbour's; no petal passes
   through a neighbouring flower's (each stays its side of the glued petal

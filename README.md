@@ -301,11 +301,11 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.9**: the bouquet no longer holds Blender up: new settings are
+  worked out in the background, and kept in the file.
 * **0.99.8**: bouquet petals curve and keep clear of each other; joins hold
   closer.
 * **0.99.7**: the lily bouquet: seven cone flowers opening into a dome.
-* **0.99.6**: square on the fold; 45° pleats up a V-fold; mechanisms on
-  pleats and on cross pieces' 45° folds.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

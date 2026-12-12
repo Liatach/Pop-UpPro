@@ -32,7 +32,19 @@ BONE_MM = 12.0
 def make_model(scene):
     st = scene.popup
     mechs = [m.to_dict() for m in st.mechs]
+    from .core import lilysolve
+    for m in st.mechs:  # (bouquets' movements worked out before, kept in the file)
+        if m.kind == "BOUQUET" and "lily_key" in m and "lily_xs" in m:
+            lilysolve.preload(m["lily_key"], list(m["lily_xs"]))
     model = Model(st.card_dict(), mechs)
+    for m in st.mechs:
+        info = model.bouquets.get(m.uid) if m.kind == "BOUQUET" else None
+        if info and info.get("key") and m.get("lily_key") != info["key"]:
+            try:
+                m["lily_key"] = info["key"]
+                m["lily_xs"] = [float(v) for v in info["all_xs"].ravel()]
+            except (AttributeError, RuntimeError, TypeError):
+                pass  # (not writable here: kept next time)
     model.check_fit()
     layout = build_layout(model)
     return model, layout

@@ -100,3 +100,32 @@ d = tempfile.mkdtemp()
 files = export_svg.export(sc, os.path.join(d, "b.svg"), **export_svg.settings_from(st))
 assert len([f for f in files if f.endswith(".svg")]) >= 3
 print("lily bouquet: flat shut, a dome open, glued tips together")
+
+# ---- (v0.99.9) quicker: its movement is kept in the file, and a live change
+# shows the nearest one worked out while the new one is worked out behind
+import time  # noqa: E402
+from popup_pro import build  # noqa: E402
+build.make_model(sc)
+assert "lily_key" in m and len(m["lily_xs"]) > 1000
+p = os.path.join(d, "bq.blend")
+bpy.ops.wm.save_as_mainfile(filepath=p)
+lilysolve._CACHE.clear()
+bpy.ops.wm.open_mainfile(filepath=p)
+sc = bpy.context.scene
+t0 = time.time()
+model, _ = build.make_model(sc)
+assert time.time() - t0 < 2.0, time.time() - t0  # (no working out again)
+assert not model.warnings, model.warnings
+mm = sc.popup.mechs[-1]
+lilysolve.WAIT = False
+mm.lily_spread = 1.6
+t0 = time.time()
+model, _ = build.make_model(sc)
+assert time.time() - t0 < 2.0
+assert any("still working out" in w for w in model.warnings), model.warnings
+while lilysolve.busy():
+    time.sleep(0.2)
+model, _ = build.make_model(sc)
+assert not model.warnings, model.warnings
+lilysolve.WAIT = True
+print("kept in the file; worked out behind on a change")

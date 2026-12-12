@@ -1520,8 +1520,12 @@ further pulls the bouquet open wider. **Position** is where its
 centre sits along the fold. Paper flexes, so the movement is worked out
 opening by opening as the least bent shape that keeps every join together
 and stays between the pages; if the joins have to strain far (more than
-a sixteenth of the flower size), Checks says so. Working it out takes a few seconds whenever a
-setting changes (about ten seconds; each set of settings is remembered).
+a sixteenth of the flower size), Checks says so.
+Working out new settings takes several seconds, so it happens in the
+background: while you drag a slider the bouquet shows the nearest settings
+already worked out (Checks says it is still working), and the card updates
+by itself when it's ready. Each movement worked out is kept in the .blend,
+so reopening the file is instant, and the default bouquet comes ready made.
 
 The pattern is one flat piece per flower, its glue tab (closing the cone,
 behind its north-west segment) and each glued petal tip marked: the tips

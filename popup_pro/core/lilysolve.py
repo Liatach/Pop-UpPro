@@ -17,6 +17,7 @@ right page; the left page lies along l = (-sin h, 0, cos h), h = half the
 opening angle.
 """
 import math
+import threading
 
 import numpy as np
 
@@ -87,7 +88,7 @@ class Bouquet:
         self.Rg = self.R - 0.5 * self.glue * (self.R - c_)
         self.d = float(spread)
         # the petal's outline (s along it from the chord's middle, w across)
-        ol = np.array(petal_outline(self.r0, self.R, width, 6))
+        ol = np.array(petal_outline(self.r0, self.R, width, 6))[::2]
         self.out_s, self.out_w = ol[:, 0], ol[:, 1]  # (round its outline)
         self.Lp = self.R - c_
         self.s1 = 0.5 * self.Lp  # (where it bends a second time, halfway along)
@@ -341,16 +342,19 @@ class Bouquet:
             x[f, 6] = self.a_rest
         return x.ravel()
 
-    def solve_down(self, ts):
+    def solve_down(self, ts, tol=1e-3):
         """From fully open down to shut (ts rising); returns states rising.
-        A step that strains (the paper stuck on a fold) is retaken in
-        smaller steps."""
+        Each step starts from the last two carried on; a step that strains
+        (the paper stuck on a fold) is retaken in smaller steps."""
         x = self.open_guess()
         x, c = self.lm(x, ts[-1], iters=300)
         xs, cs = [x], [c]
-        prev = ts[-1]
+        prev, xprev, tprev = ts[-1], None, None
         for t in ts[-2::-1]:
-            xn, cn = self.lm(x, t, iters=30, tol=1e-4)
+            x0 = x
+            if xprev is not None and tprev != prev:
+                x0 = x + (x - xprev) * (t - prev) / (prev - tprev)
+            xn, cn = self.lm(x0, t, iters=30, tol=tol)
             if sum(self.strain(xn, t)) > 1.5:
                 xi = x
                 for k in range(1, 5):
@@ -358,10 +362,23 @@ class Bouquet:
                     xi, ci = self.lm(xi, ti, iters=40, tol=1e-5)
                 if sum(self.strain(xi, t)) < sum(self.strain(xn, t)):
                     xn, cn = xi, ci
+            xprev, tprev = x, prev
             x, c, prev = xn, cn, t
             xs.append(x)
             cs.append(c)
-        return np.array(xs[::-1]), np.array(cs[::-1])
+        xs, cs = xs[::-1], cs[::-1]
+        # tidy up: a state left strained is retried from its neighbours'
+        for _ in range(2):
+            for i, t in enumerate(ts):
+                bad = sum(self.strain(xs[i], t))
+                if bad < 1.0:
+                    continue
+                for j in (i - 1, i + 1):
+                    if 0 <= j < len(ts):
+                        xj, cj = self.lm(xs[j], t, iters=40, tol=1e-5)
+                        if sum(self.strain(xj, t)) < bad:
+                            xs[i], cs[i], bad = xj, cj, sum(self.strain(xj, t))
+        return np.array(xs), np.array(cs)
 
     def solve(self, ts):
         """Solve at each opening in ts (rising), from flat. Returns
@@ -385,29 +402,120 @@ class Bouquet:
         return float(gap), float(-min((pts @ nl).min(), (pts @ nr).min(), 0.0))
 
 
+WAIT = True  # (the add-on's live rebuilds set this off: solve in the background)
+# the openings it is worked out at (finely near shut, where it squashes flat)
+DEFAULT_TS = [0.05] + [float(v) for v in (1, 2, 3, 4, 6, 8, 10, 13, 16, 20, 25, 30)] + \
+    [float(v) for v in range(40, 180, 10)] + [180.0]
 _CACHE = {}
+_JOBS = {}  # key -> thread working it out in the background
+_LOCK = threading.Lock()
 
 
-def solved(radius, split, spread, rings, ts, width=0.42, glue=0.4):
-    """The bouquet's states at the openings ts, cached by its settings."""
-    key = (round(radius, 3), round(split, 4), round(spread, 3), int(rings), tuple(ts),
-           round(width, 4), round(glue, 4))
-    if key not in _CACHE:
-        # (worked out at 40 mm and scaled: the shapes are the same at any size,
-        # and the solver's margins and steps are tuned there)
-        k = float(radius) / 40.0
-        b40 = Bouquet(40.0, split, spread / k, rings, width=width, glue=glue)
-        xs, cs = b40.solve_down(list(ts))
-        worst = max(sum(b40.strain(x, t)) for x, t in zip(xs, ts))
-        if worst > 2.5:  # (try opening it up from flat instead; keep the better)
-            xs2, cs2 = b40.solve(list(ts))
-            if max(sum(b40.strain(x, t)) for x, t in zip(xs2, ts)) < worst:
-                xs, cs = xs2, cs2
-        xs = xs.copy()
-        P = xs.reshape(len(ts), b40.NF, NP)
-        P[:, :, 0:3] *= k
-        b = Bouquet(radius, split, spread, rings, width=width, glue=glue)
-        if len(_CACHE) > 8:
-            _CACHE.clear()
-        _CACHE[key] = (b, np.array(ts, float), P.reshape(len(ts), -1), cs)
-    return _CACHE[key]
+def _work(radius, split, spread, rings, ts, width, glue):
+    # (worked out at 40 mm and scaled: the shapes are the same at any size,
+    # and the solver's margins and steps are tuned there; the settings
+    # rounded as the cache's key, so the same settings give the same result)
+    radius, split, spread, rings, ts, width, glue = _key(radius, split, spread, rings, ts,
+                                                         width, glue)
+    k = float(radius) / 40.0
+    b40 = Bouquet(40.0, split, spread / k, rings, width=width, glue=glue)
+    xs, cs = b40.solve_down(list(ts))
+    worst = max(sum(b40.strain(x, t)) for x, t in zip(xs, ts))
+    if worst > 2.5:  # (try opening it up from flat instead; keep the better)
+        xs2, cs2 = b40.solve(list(ts))
+        if max(sum(b40.strain(x, t)) for x, t in zip(xs2, ts)) < worst:
+            xs, cs = xs2, cs2
+    xs = xs.copy()
+    P = xs.reshape(len(ts), b40.NF, NP)
+    P[:, :, 0:3] *= k
+    b = Bouquet(radius, split, spread, rings, width=width, glue=glue)
+    return (b, np.array(ts, float), P.reshape(len(ts), -1), cs)
+
+
+def _key(radius, split, spread, rings, ts, width, glue):
+    return (round(radius, 3), round(split, 4), round(spread, 3), int(rings), tuple(ts),
+            round(width, 4), round(glue, 4))
+
+
+def preload(key_text, flat):
+    """A movement worked out before (kept in the .blend): back into the cache."""
+    try:
+        import ast
+        key = ast.literal_eval(key_text)
+        radius, split, spread, rings, ts, width, glue = key
+        n = len(ts)
+        xs = np.array(flat, float).reshape(n, -1)
+    except (ValueError, SyntaxError, TypeError):
+        return
+    b = Bouquet(radius, split, spread, rings, width=width, glue=glue)
+    if xs.shape[1] != b.NF * NP:
+        return
+    with _LOCK:
+        _CACHE.setdefault(key, (b, np.array(ts, float), xs, np.zeros(n)))
+
+
+def busy():
+    """Whether a bouquet is being worked out in the background."""
+    with _LOCK:
+        return any(th.is_alive() for th in _JOBS.values())
+
+
+def solved(radius, split, spread, rings, ts, width=0.42, glue=0.4, wait=True):
+    """The bouquet's states at the openings ts, cached by its settings.
+    With wait False, settings not worked out yet are started in the
+    background and the nearest ones already worked out are given meanwhile
+    (stale: True), so dragging a slider doesn't freeze everything; with
+    none to stand in, it is worked out there and then."""
+    key = _key(radius, split, spread, rings, ts, width, glue)
+    with _LOCK:
+        hit = _CACHE.get(key)
+    if hit is not None:
+        return hit + (False,)
+    if not wait:
+        with _LOCK:
+            near = [k for k in _CACHE if k[3] == key[3] and k[4] == key[4]]
+            if near:
+                if key not in _JOBS or not _JOBS[key].is_alive():
+                    def run(args=(radius, split, spread, rings, tuple(ts), width, glue),
+                            key=key):
+                        res = _work(*args)
+                        with _LOCK:
+                            if len(_CACHE) > 16:
+                                _CACHE.pop(next(iter(_CACHE)))
+                            _CACHE[key] = res
+                            _JOBS.pop(key, None)
+                    th = threading.Thread(target=run, daemon=True)
+                    _JOBS[key] = th
+                    th.start()
+
+                def dist(k):
+                    return (abs(k[1] - key[1]) * 10 + abs(k[2] / k[0] - key[2] / key[0]) +
+                            abs(k[5] - key[5]) + abs(k[6] - key[6]) + abs(k[0] - key[0]) / 40)
+                b, tarr, xs, cs = _CACHE[min(near, key=dist)]
+                k_ = float(radius) / b.R
+                xs = xs.copy()
+                P = xs.reshape(len(tarr), b.NF, NP)
+                P[:, :, 0:3] *= k_
+                b2 = Bouquet(radius, split, spread, rings, width=width, glue=glue)
+                return (b2, tarr, P.reshape(len(tarr), -1), cs, True)
+    res = _work(radius, split, spread, rings, tuple(ts), width, glue)
+    with _LOCK:
+        if len(_CACHE) > 16:
+            _CACHE.pop(next(iter(_CACHE)))
+        _CACHE[key] = res
+    return res + (False,)
+
+
+def _load_default():
+    """The default bouquet's movement, kept with the add-on (instant to add,
+    and a stand-in for new settings while they are worked out)."""
+    import os
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lily_default.npz")
+    try:
+        d = np.load(p)
+        preload(str(d["key"]), d["xs"].ravel())
+    except (OSError, KeyError, ValueError):
+        pass
+
+
+_load_default()
