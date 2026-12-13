@@ -37,6 +37,7 @@ from .faces import Faces
 from .flaps import Flaps
 from .pivots import Pivots
 from .bouquets import Bouquets
+from .forcefield import ForceFields
 from .folds45 import Folds45
 from .heads import Heads
 from .slots import Slots
@@ -60,7 +61,7 @@ from .base import (arcade, _card, CARD_PRESETS, CORNERS, halfplanes, Hinge, Host
 
 class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandUps, VFolds,
             VPlatforms, ZigZags, Cubes, Tubes, Towers, Collars,
-            Roofs, Stages, Tethers, Flaps, Pivots, Bouquets, Solver):
+            Roofs, Stages, Tethers, Flaps, Pivots, Bouquets, ForceFields, Solver):
     def __init__(self, card, mechs):
         self.card = dict(card)
         self.W = float(card["W"])
@@ -88,6 +89,7 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
         self.flaps = {}  # flap uid -> info for the UI and checks
         self.pivots = {}  # pivot uid -> info for the UI
         self.bouquets = {}  # bouquet uid -> its solved movement
+        self.forcefields = {}  # force field uid -> its solved movement
         self.vpleat_parts = {}  # V-fold uid -> its pleats' parts: (pleat, band 0/above 1, y, L, R)
         self._gully = {}  # flap uid -> where its gully is (pop-ups stand in it)
         self.pull_rest = {}  # flap uid -> share of its lift it rests at, unpulled
@@ -451,6 +453,8 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                 self._vplat(m, host)
             elif m["type"] == "BOUQUET":
                 self._bouquet(m, host)
+            elif m["type"] == "FORCEFIELD":
+                self._forcefield(m, host)
             elif m["type"] == "XFOLD":
                 self._xfold(m, host)
             elif m["type"] == "JACK":

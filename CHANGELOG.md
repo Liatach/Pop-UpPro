@@ -3,6 +3,15 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.10**: **Force Field** (Add > Flowers and domes): seven short
+  hexagonal tubes on a hexagon across the fold, each a little narrower at the
+  card end, every touching pair of outside faces glued back to back (paper
+  honeycomb); the end tubes' outer faces tabbed to the pages (Page Tabs In or
+  Out). Squashed flat shut; opening, the tubes fan out into a dome of
+  hexagons. Rings (1, 2 or 3: 7, 19 or 37 tubes), Tube Width, Tube Length, Dome Curve, Spread (1: regular
+  hexagons with the card flat), Tab Size. Each tube is a ring cut from a
+  shallow six-sided cone, worked out with the bouquet's solver (a fraction of
+  a second). Pattern: a curved strip of six faces and a closing tab per tube.
 * **0.99.9**: Lily bouquet, quicker: its movement is worked out about twice
   as fast (fewer steps, each starting from where the last two were heading,
   and a tidy-up pass retrying any strained step from its neighbours), in the

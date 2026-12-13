@@ -154,6 +154,9 @@ KINDS = [
     ("BOUQUET", "Lily Bouquet", "Seven cone flowers in a hexagon across the fold, glued "
      "petal tip to petal tip, squashed flat when the card is shut and pulled open into a "
      "dome by two petal tips glued to the pages", "OUTLINER_OB_POINTCLOUD", 31),
+    ("FORCEFIELD", "Force Field", "Seven short hexagonal tubes in a hexagon across the "
+     "fold, a little narrower at the card end, glued face to face: squashed flat like "
+     "paper honeycomb when shut, a dome of hexagons open", "MESH_ICOSPHERE", 32),
 ]
 
 POINTS = [
@@ -259,7 +262,7 @@ def host_items(self, context):
         bad = _descendants(st.mechs, self.uid) | {self.uid}
         cut_in = self.kind in ("BOXCUT", "MOUTH")  # (cut across a fold of one piece of paper)
         for m in st.mechs:
-            if self.kind in ("FLAP", "TETHER", "ROOF", "PICTURE", "SLOT", "PIVOT", "XFOLD", "BOUQUET") or \
+            if self.kind in ("FLAP", "TETHER", "ROOF", "PICTURE", "SLOT", "PIVOT", "XFOLD", "BOUQUET", "FORCEFIELD") or \
                     m.uid in bad:
                 continue
             if self.kind == "ARMS":  # (on a V-fold or a box fold)
@@ -1393,6 +1396,29 @@ class PopupMech(bpy.types.PropertyGroup):
                                    update=_changed, description="This pleat's chevrons point up "
                                    "(Λ) and step the part above out, towards you; off, they "
                                    "point down (V) and step it back into the V")
+    ff_width: FloatProperty(name="Tube Width", default=30.0, min=8.0, soft_max=100.0,
+                            update=_changed, description="Each tube's width across its flat "
+                            "sides, at its wide end (mm)")
+    ff_length: FloatProperty(name="Tube Length", default=15.0, min=3.0, soft_max=80.0,
+                             update=_changed, description="Each tube's length, along its "
+                             "corners (mm)")
+    ff_taper: FloatProperty(name="Dome Curve", default=0.15, min=0.03, max=0.3,
+                            update=_changed, description="How much narrower each tube is at "
+                            "the card end than at its open end, as a share: more makes a "
+                            "rounder dome")
+    ff_spread: FloatProperty(name="Spread", default=1.0, min=0.7, max=1.15, update=_changed,
+                             description="How far apart the two page tabs are glued: 1 opens "
+                             "the tubes to regular hexagons when the card is flat, less "
+                             "leaves them squeezed, more stretches them")
+    ff_tab_side: EnumProperty(name="Page Tabs", default="OUT", update=_changed, items=[
+        ("OUT", "Out", "Folded out, away from the tubes"),
+        ("IN", "In", "Folded in, under the tubes")],
+        description="Which way the tabs gluing the end tubes to the pages fold")
+    ff_rings: IntProperty(name="Rings", default=1, min=1, max=3, update=_changed,
+                          description="How many rings of tubes round the centre one: 1 makes "
+                          "7 tubes, 2 makes 19, 3 makes 37")
+    ff_tab: FloatProperty(name="Tab Size", default=6.0, min=2.0, soft_max=20.0,
+                          update=_changed, description="The page tabs' depth (mm)")
     lily_size: FloatProperty(name="Flower Size", default=40.0, min=10.0, soft_max=120.0,
                              update=_changed, description="Each flower's radius, from its "
                              "centre to a petal's tip, laid flat (mm)")
@@ -2298,6 +2324,11 @@ class PopupMech(bpy.types.PropertyGroup):
                      pleat=self.pleat,
                      lines=[dict(kind=ln.kind, mirror=ln.mirror, pts=ln.points())
                             for ln in self.lines])
+        elif self.kind == "FORCEFIELD":
+            d.update(type="FORCEFIELD", ff_width=self.ff_width, ff_length=self.ff_length,
+                     ff_taper=self.ff_taper, ff_spread=self.ff_spread,
+                     ff_tab_side=self.ff_tab_side, ff_tab=self.ff_tab,
+                     ff_rings=self.ff_rings)
         elif self.kind == "BOUQUET":
             d.update(type="BOUQUET", lily_size=self.lily_size, lily_split=self.lily_split,
                      lily_width=self.lily_width, lily_spread=self.lily_spread,

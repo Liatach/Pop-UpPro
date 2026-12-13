@@ -1537,6 +1537,40 @@ to the left page, and close the card to glue its east tip to the right.
 
 ![A lily bouquet, at 175, 130 and 90 degrees](images/bouquet.jpg)
 
+### Force field (a dome of hexagonal tubes)
+
+**Add > Flowers and domes > Force Field** builds the bouquet's dome from
+hexagonal tubes instead of flowers: seven short tubes on a hexagon across
+the fold, a centre one and six round it, every pair of touching outside
+faces glued flat back to back, like paper honeycomb. Each tube is a little
+narrower at the card end than at its open end, so as the card opens and the
+honeycomb is pulled open the tubes fan out into a dome of hexagons. The
+west tube's west face and the east tube's east face are glued to the pages
+by a tab along their bottom edges; shut, every tube squashes flat along a
+line parallel to the fold and the whole cluster flattens.
+
+**Rings** is how many rings of tubes surround the centre one: 1 makes 7
+tubes, 2 makes 19, 3 makes 37 (the end tubes of the middle row are the ones
+tabbed to the pages). **Tube Width** is each tube's width across its flat
+sides at its wide end,
+**Tube Length** its length along its corners (about half the width looks
+right), and **Dome Curve** how much narrower each tube is at the card end
+(as a share: more makes a rounder dome). **Spread** is how far apart the page
+tabs are glued: 1 opens the tubes to regular hexagons with the card flat,
+less leaves them squeezed, more stretches them. **Page Tabs** fold **Out**,
+away from the tubes, or **In**, under them; **Tab Size** is their depth.
+
+The pattern is one curved strip of six faces per tube, with its glue tab
+(closing the tube, behind its north-west face); the faces glued together
+have markers on the reverse sheet, and the assembly list says which tube
+glues to which. Make up each tube, glue them into the cluster (the centre
+row first), squash it flat, glue the west tube's tab to the left page and
+close the card to glue the east tube's to the right.
+
+![A force field, at 175, 130 and 90 degrees](images/forcefield.jpg)
+
+![Two rings: 19 tubes, at 175, 130 and 90 degrees](images/forcefield_rings.jpg)
+
 ### Paste-ons (cards glued on any face)
 
 **Add > Paste-on** glues a piece of card flat onto one face of anything (a

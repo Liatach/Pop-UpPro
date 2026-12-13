@@ -10,7 +10,7 @@ KIND_ICON = {"VFOLD": "MOD_TRIANGULATE", "BOX": "MESH_CUBE", "BOXCUT": "SNAP_FAC
              "STANDUP": "OUTLINER_OB_IMAGE", "ROOF": "HOME", "PLATFORM": "MOD_SOLIDIFY",
              "RISER": "OUTLINER_OB_FORCE_FIELD", "BOXEND": "MESH_CUBE", "CROSS": "SNAP_PERPENDICULAR", "ARMS": "MOD_ARMATURE", "SWING": "DRIVER_ROTATIONAL_DIFFERENCE", "DOUBLE45": "ORIENTATION_GIMBAL",
              "ZIGZAG": "MOD_SCREW", "QUADS": "MOD_LATTICE",
-             "JACK": "OUTLINER_OB_ARMATURE", "VPLAT": "MOD_ARRAY", "XFOLD": "MOD_TRIANGULATE", "BOUQUET": "OUTLINER_OB_POINTCLOUD", "PICTURE": "IMAGE_DATA", "SLOT": "SNAP_EDGE",
+             "JACK": "OUTLINER_OB_ARMATURE", "VPLAT": "MOD_ARRAY", "XFOLD": "MOD_TRIANGULATE", "BOUQUET": "OUTLINER_OB_POINTCLOUD", "FORCEFIELD": "MESH_ICOSPHERE", "PICTURE": "IMAGE_DATA", "SLOT": "SNAP_EDGE",
              "PIVOT": "DRIVER_ROTATIONAL_DIFFERENCE"}
 
 
@@ -174,7 +174,9 @@ class POPUP_MT_add(bpy.types.Menu):
             ("Back-to-Back Pair (parallel strips)", "TUBE", "PAIR"),
             ("Pyramid / Tent (parallel strips)", "PYRAMID"), ("Tether", "TETHER")))
         two.separator()
-        self._adds(two, "Flowers:", (("Lily Bouquet (7 cone flowers)", "BOUQUET"),))
+        self._adds(two, "Flowers and domes:", (("Lily Bouquet (7 cone flowers)", "BOUQUET"),
+                                               ("Force Field (7 hexagonal tubes)",
+                                                "FORCEFIELD")))
         two.separator()
         self._adds(two, "Roofs:", (
             ("Roof (peaked, cuts a gable)", "ROOF"),
@@ -641,7 +643,7 @@ _OWN_PANELS = {"TUBE": "draw_tube", "PICTURE": "draw_picture", "PIVOT": "draw_pi
 # kinds placed on a fold (Stands On and Position first), then their own settings;
 # anything else is a box fold
 _PLACED_PANELS = {"CUBE": "draw_cube", "MOUTH": "draw_mouth", "PLATFORM": "draw_platform",
-                  "VPLAT": "draw_vplat", "XFOLD": "draw_xfold", "BOUQUET": "draw_bouquet",
+                  "VPLAT": "draw_vplat", "XFOLD": "draw_xfold", "BOUQUET": "draw_bouquet", "FORCEFIELD": "draw_forcefield",
                   "RISER": "draw_riser", "BOXEND": "draw_boxend", "SWING": "draw_swing", "JACK": "draw_jack", "ZIGZAG": "draw_linkage",
                   "QUADS": "draw_linkage", "DOUBLE45": "draw_double45", "STANDUP": "draw_standup"}
 
@@ -984,6 +986,19 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         if abs(m.phi_l - m.alpha_l) < 0.5:
             col.label(text="Equal angles: lies flat open, and pops either way",
                       icon="INFO")
+
+    def draw_forcefield(self, col, m, hm, joint):
+        """A force field: its tubes' size and taper, its spread, its page tabs."""
+        col.prop(m, "ff_rings")
+        col.prop(m, "ff_width")
+        col.prop(m, "ff_length")
+        col.prop(m, "ff_taper")
+        col.prop(m, "ff_spread")
+        row = col.row(align=True)
+        row.prop(m, "ff_tab_side", expand=True)
+        col.prop(m, "ff_tab")
+        col.label(text=f"{1 + 3 * m.ff_rings * (m.ff_rings + 1)} tubes, glued face to face",
+                  icon="INFO")
 
     def draw_bouquet(self, col, m, hm, joint):
         """A lily bouquet: its flowers' size and petals, and its spread."""

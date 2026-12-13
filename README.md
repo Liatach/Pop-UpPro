@@ -114,7 +114,8 @@ Paint flat or folded, import and position images or simply textures, then export
   gully under a flap, rising as it is pulled.
 * A lily bouquet: seven cone flowers on a hexagon, glued petal tip to petal
   tip, squashed flat shut and pulled open into a dome by two tips glued to
-  the pages.
+  the pages; and a force field: seven tapered hexagonal tubes glued face to
+  face like honeycomb, opening into a dome of hexagons.
 * Pivots: a disc turning on a face, held by a paper hub through a hole at
   its centre (a hub with arms and a cap, or a four pac-man paper fastener),
   with a handle and a window if wanted; paste-ons on the disc turn with it.
@@ -301,11 +302,11 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.10**: the force field: a honeycomb dome of tapered hexagonal tubes.
 * **0.99.9**: the bouquet no longer holds Blender up: new settings are
   worked out in the background, and kept in the file.
 * **0.99.8**: bouquet petals curve and keep clear of each other; joins hold
   closer.
-* **0.99.7**: the lily bouquet: seven cone flowers opening into a dome.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 
