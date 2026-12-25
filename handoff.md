@@ -59,8 +59,29 @@ look wrong.
   the card around 0 degrees", line 129), with bpy 5.3.1 on Linux. Not looked
   into; possibly the solver's known sensitivity to Blender's rounding.
 
-## Push
+## State at the end of the day (0.99.16)
 
-`git push` was refused (403: Claude has no GitHub access to the repository).
-Commits are local until Kim reconnects GitHub / installs the Claude GitHub
-App; a git bundle of the branch is sent to Kim as a backup.
+* Pushed to `claude/roadmap-review-2026-12-25`; no pull request.
+* Full suite on 0.99.15: 99 of 100 pass, the bouquet one above the only
+  failure. On 0.99.16: the roofs, tubes, towers and UI families and `ruff`
+  re-run after it.
+* Nothing has been tried in Blender's UI by hand or in real card: everything
+  was checked headless (tests, renders, exported sheets, and a check that new
+  parts don't pass through other paper).
+
+## To review (suggested order)
+
+1. Paper test: flap strap and stops (0.99.14), the pivot behind the page
+   (0.99.15), the eaves (0.99.12, 0.99.16).
+2. The flat ledge crossing itself, above.
+
+## Ideas for next, from the roadmap
+
+* Drawbridge: a door flap hinged at the bottom may already cover a simple
+  one; decide what the roadmap means before building.
+* Flaps lifting in turn (a delayed second flap on a slot in the strip).
+* A settable window for the pivot behind the page; a pull strip to turn it.
+* Arm behind a mask: a mask of its own shape.
+
+The README's roadmap has had stale entries (Tab Side on tubes and pyramids,
+the cylinder lid): check the code before starting one.
