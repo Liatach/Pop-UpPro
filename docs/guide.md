@@ -595,6 +595,10 @@ a plain band with its ends cut along the glue lines.
   up even with the card open flat, like a V-fold; smaller would tear, so
   Checks raises it.
 
+**Tab Side** (under Glue Tabs) folds its tabs back under the strip (Inside,
+the default) or carries them on past the glue lines (Outside), printed side
+up, so they carry the art of the page they're glued on.
+
 Slant, peaks, railings and 45° triangles aren't made on an angled box fold,
 and a box layer or a tower can't be angled.
 

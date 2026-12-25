@@ -699,10 +699,8 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         getattr(self, _PLACED_PANELS.get(m.kind, "draw_box"))(col, m, hm, joint)
         if m.kind in ("CUBE", "STANDUP", "BOX", "PLATFORM", "RISER", "DOUBLE45", "ZIGZAG",
                       "QUADS", "BOXEND"):
-            from .props import is_angled
             _tabs(self.layout, m, side=m.kind == "CUBE" or (
-                m.kind == "BOX" and not is_angled(m, st.mechs) and
-                not (hm is not None and hm.kind == "TUBE")))
+                m.kind == "BOX" and not (hm is not None and hm.kind == "TUBE")))
         if m.kind in ("BOX", "BOXCUT"):
             _draw_lines(self.layout, context, m)
         self.draw_warnings(context, m)

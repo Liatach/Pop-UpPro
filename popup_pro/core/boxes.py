@@ -512,7 +512,9 @@ class BoxFolds:
             th_ = float(self.card.get("thickness", 0.0) or 0.0)
             self.panels[f"{base}.AC"].lift = (TAB_LIFT + 2.0 * th_ + 0.05 if th_ > 0
                                               else 2.0 * TAB_LIFT) * host.lift[0]
-        # glue tabs: folded back under the strip, flat on the pages
+        # glue tabs, flat on the pages: folded back under the strip (Tab Side
+        # Inside) or carried on past its glue lines, printed side up (Outside)
+        out_ = m.get("tab_side", "IN") == "OUT"
         t_ = float(m.get("tab", 12.0))
         ch = min(0.3 * t_, 0.25 * (s2 - s1))
         for side, gp, nb, par, Tp, k_ in (("A", gLp, lines[1], host.p1, host.T1, 0),
@@ -531,7 +533,10 @@ class BoxFolds:
             if inw.x * sx > 0:
                 inw = -inw  # (toward the fold)
             lift = host.lift[k_]
-            Tv = frame(Vector((0.0, yO, lift * TAB_LIFT)), gv, inw) @ pf(gp, out).inverted()
+            # (outside: the tab's far side lies away from the fold, not under
+            # the strip)
+            Tv = frame(Vector((0.0, yO, lift * TAB_LIFT)), gv, -inw if out_ else inw) \
+                @ pf(gp, out).inverted()
             # stay on this side of the fold
             n2 = (sx * Tv[0][0], sx * Tv[0][1])
             poly = clip_halfplane(poly, n2, 0.5 - sx * Tv[0][3])

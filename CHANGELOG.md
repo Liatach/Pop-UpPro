@@ -3,6 +3,8 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.11**: angled box folds have a **Tab Side** choice: outside tabs
+  carry on past the glue lines, printed side up, with the page's art on them.
 * **0.99.10**: **Force Field** (Add > Flowers and domes): seven short
   hexagonal tubes on a hexagon across the fold, each a little narrower at the
   card end, every touching pair of outside faces glued back to back (paper

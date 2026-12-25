@@ -265,8 +265,6 @@ Sunflower is a good way to make them.
 * **Slotted sheets, continued**: a second sheet slotted through the first,
   its slot locked to the page so the top piece tethers the other to it,
   the slot at least three paper thicknesses wide to leave room to move.
-* **Tabs that carry the art**, continued: a Tab Side choice for tubes'
-  and pyramids' strips and for angled box folds.
 * **Concertinas, continued**: the corrugated M-fold (a deep centre V with
   pleated sides); a fan standing free of the centre crease,
   concertina corners (like an accordion's), rainbows and arcs.
@@ -302,11 +300,10 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.11**: Tab Side for angled box folds.
 * **0.99.10**: the force field: a honeycomb dome of tapered hexagonal tubes.
 * **0.99.9**: the bouquet no longer holds Blender up: new settings are
   worked out in the background, and kept in the file.
-* **0.99.8**: bouquet petals curve and keep clear of each other; joins hold
-  closer.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 
