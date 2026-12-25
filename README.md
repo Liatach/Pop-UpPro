@@ -249,8 +249,7 @@ Sunflower is a good way to make them.
   the folded card as well as the flat layout.
 * **Tubes and castles, continued**: a drawbridge in a
   tube's walls, and towers on other folds; a square-fronted (kite) tower
-  on the corners that close up as the card shuts. Overhanging pointed roofs on
-  tubes; stand-ups on a tower's sunken
+  on the corners that close up as the card shuts. Stand-ups on a tower's sunken
   platform (its creases fold the wrong way up for them, so it needs a dish
   shaped for it); a balcony across a tube's front or back, if a way can be
   found for its floor to fold there; crenellations along more kinds of
@@ -298,9 +297,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.16**: eaves on a tube's pointed roof.
 * **0.99.15**: a pivot disc behind the page, seen through a window.
 * **0.99.14**: a guide strap and stops for a flap's pull tab.
-* **0.99.13**: battlements on a tube's walls.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

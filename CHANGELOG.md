@@ -3,6 +3,8 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.16**: a tube's **pointed roof** takes an **Overhang** too: eaves
+  along its two sides.
 * **0.99.15**: a pivot can go **Behind the Page**, seen through a window cut
   in the page.
 * **0.99.14**: flaps: **Guide Strap and Stops** on the pull strip, so it can't

@@ -767,6 +767,7 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         if m.roof == "POINTED":
             col.prop(m, "roof_height")
             col.prop(m, "ridge")
+            col.prop(m, "eave")
         elif m.roof == "FLAT":
             col.prop(m, "roof_fold")
             col.prop(m, "eave")

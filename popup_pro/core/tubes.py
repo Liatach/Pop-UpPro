@@ -1140,7 +1140,8 @@ class Tubes:
             self._roof(uid, f"Roof{uid}", f"{lab} roof", 300 + uid, host, a, y0, D, wf, wb,
                        sf, sb, hgt, float(m.get("roof_height", 30.0)),
                        float(m.get("ridge", 0.0)), tb, "IN",
-                       walls=(P["FL_"].name, P["FR_"].name))
+                       walls=(P["FL_"].name, P["FR_"].name),
+                       eave=max(0.0, float(m.get("eave", 0.0) or 0.0)))
         elif roof == "FLAT":
             self._flat_roof(uid, f"{lab} roof", host, a, y0, D, wf, wb, sf, sb, hgt,
                             float(m.get("eave", 0.0)), m.get("roof_fold", "PEAK"), tb,

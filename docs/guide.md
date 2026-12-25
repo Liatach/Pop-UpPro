@@ -560,7 +560,9 @@ tube's wall. It is sized to fit when you pick the fold.
 
 A tube can wear the same roof: set its **Roof** to *Pointed* and choose
 **Roof Height** and **Ridge**. The roof is a separate piece whose tabs glue
-inside the top of the side walls. Lying flat, a roof adds its slope length to
+inside the top of the side walls. **Overhang** gives it eaves along its two
+sides: a strip stuck over the foot of each slope, running on down past the
+wall (not at the ends). Lying flat, a roof adds its slope length to
 the tube's height, and the checks warn if that runs past the page edge.
 
 **Flat** roofs are two halves creased straight down the middle above the

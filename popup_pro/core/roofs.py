@@ -5,11 +5,38 @@ import math
 from mathutils import Matrix, Vector
 
 from .base import halfplanes, Host, Panel, Piece, poly_area, TAB_LIFT
-from .geom import ccw, clip_halfplane, frame, v3
+from .geom import Z, ccw, clip_halfplane, frame, v3
 
 
 class Roofs:
     """Roof builders. Mixed into Model (model.py)."""
+
+    def _roof_eaves(self, piece, lab, slot, h, y0, D, eave, wall_h, slopes, polys):
+        """A pointed roof's overhang along its two eaves: a strip stuck over
+        each slope's foot, running on down past the wall in the slope's own
+        plane, so it moves with the slope and folds flat with it."""
+        if eave > wall_h + 1e-6:
+            self.warn(f"{lab}: an eave deeper than the walls are tall hits the page as "
+                      f"the card shuts")
+        glue = 6.0
+        pn = f"{piece}Eaves"
+        self.add_piece(Piece(pn, f"{lab} eaves", slot + 650, (0.0, y0 + 0.5 * D)))
+        tr = self.t_ref
+        for side, slope, poly, sx in (("L", slopes[0], polys[0], -1.0),
+                                      ("R", slopes[1], polys[1], 1.0)):
+            foot = sx * h  # (the slope's hinge line in its pattern)
+            on = clip_halfplane(ccw(poly), (sx, 0.0), sx * foot - glue)
+            out = [(foot, y0), (foot + sx * eave, y0), (foot + sx * eave, y0 + D),
+                   (foot, y0 + D)]
+            up = slope.asm(tr).to_3x3() @ Z
+            sg = 1.0 if up.z >= 0 else -1.0  # (on the slope's outer face)
+
+            def asm(t, f=slope.asm, sg=sg):
+                M = f(t)
+                return Matrix.Translation(sg * TAB_LIFT * (M.to_3x3() @ Z).normalized()) @ M
+
+            self.add(Panel(f"{pn}.{side}", pn, "panel", [ccw(on), ccw(out)], asm, slope.name,
+                           None, f"{lab}: {'left' if sx < 0 else 'right'} eave"))
 
     def _flat_roof(self, uid, lab, host, a, y0, D, wf, wb, sf, sb, hgt, eave, fold, tb,
                    wl, wr, u3, rib=0.0, tube=None):
@@ -208,7 +235,7 @@ class Roofs:
                    m.get("tab_side", "IN"))
 
     def _roof(self, uid, piece, lab, slot, host, a, y0, D, wf, wb, sf, sb, b, rise, ridge,
-              tb, tab_side, walls=None):
+              tb, tab_side, walls=None, eave=0.0):
         """Two sloping sides hinged on lines parallel to the fold at distance a
         (the sticking strips, or the top edges of a tube's side walls at
         height b), meeting above the fold at an apex (ridge 0) or a ridge;
@@ -267,6 +294,8 @@ class Roofs:
         PR = self.add(Panel(f"{piece}.SR", piece, "panel", [polyR], asm_R, parR,
                             None, f"{lab}: right slope"))
         PR.hinge = self._hinge_on(parR, asm_R, (h, y0), (h, y0 + D))
+        if eave > 0:
+            self._roof_eaves(piece, lab, slot, h, y0, D, eave, b, (PL, PR), (polyL, polyR))
 
         # ----- ends: (ridge end Q, side corner C, crease foot M) on each side
         def solve_foot(A, B, d1, d2, xh, S, sg):
