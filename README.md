@@ -297,9 +297,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.17**: windows round a wheel behind the page; a wavy edge.
 * **0.99.16**: eaves on a tube's pointed roof.
 * **0.99.15**: a pivot disc behind the page, seen through a window.
-* **0.99.14**: a guide strap and stops for a flap's pull tab.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

@@ -43,7 +43,7 @@ for face, style in (("Page.R", "HUB"), ("Page.L", "FASTENER")):
     assert not M.warnings, (face, M.warnings)
     # the window: cut out of the page, not out of the disc
     cut = card_area(bare) - card_area(M)
-    assert 250.0 < cut < 320.0, cut  # (21 x 13.5 mm)
+    assert abs(cut - 120.0) < 1.0, cut  # (one window, 12 x 10 mm)
     assert abs(card_area(on) - card_area(bare)) < 1e-6
     # everything of it is under its page, at any opening and turn
     names = [n for n in M.order if M.panels[n].label.startswith(p.label)]

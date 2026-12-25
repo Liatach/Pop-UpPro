@@ -1369,6 +1369,27 @@ class PopupMech(bpy.types.PropertyGroup):
     pivot_behind: BoolProperty(name="Behind the Page", default=False, update=_changed,
                                description="The disc turns under the page, seen through a "
                                "window cut in the page (a disc on a card page only)")
+    pivot_windows: IntProperty(name="Windows", default=1, min=1, max=5, update=_changed,
+                               description="How many windows are cut in the page, evenly "
+                               "round the axle")
+    pivot_win_shape: EnumProperty(name="Window Shape", default="RECT", update=_changed, items=[
+        ("RECT", "Rectangle", "Straight sides"),
+        ("ARC", "Arched Rectangle", "Top and bottom curved about the axle, ends pointing "
+         "to it"),
+        ("CIRCLE", "Circle", "Round")])
+    pivot_win_w: FloatProperty(name="Window Width", default=12.0, min=2.0, soft_max=80.0,
+                               update=_changed, description="Across (an arched one half way "
+                               "out; a circle's diameter), in mm")
+    pivot_win_h: FloatProperty(name="Window Height", default=10.0, min=2.0, soft_max=60.0,
+                               update=_changed, description="Out from the axle (mm)")
+    pivot_win_r: FloatProperty(name="Out From Axle", default=0.0, min=0.0, soft_max=100.0,
+                               update=_changed, description="From the axle to each window's "
+                               "middle (mm); 0: a bit over half way to the disc's edge")
+    pivot_win_at: FloatProperty(name="First Window At", default=0.0, min=-180.0, max=180.0,
+                                update=_changed, description="Where the first window is, "
+                                "degrees round from up (anticlockwise)")
+    pivot_wavy: BoolProperty(name="Wavy Edge", default=False, update=_changed,
+                             description="A scalloped edge on the disc, easier to turn by hand")
     pivot_hub: FloatProperty(name="Hub Size", description="The hub's radius (mm): its hole in "
                              "the disc is a little over half that", default=9.0, min=4.0,
                              soft_max=20.0, update=_changed)
@@ -2392,7 +2413,11 @@ class PopupMech(bpy.types.PropertyGroup):
                      img_w=self.img_w, turn=self.pic_turn, pivot_style=self.pivot_style,
                      pivot_turn=self.pivot_turn, pivot_handle=self.pivot_handle,
                      pivot_window=self.pivot_window, pivot_hub=self.pivot_hub,
-                     pivot_behind=self.pivot_behind)
+                     pivot_behind=self.pivot_behind, pivot_wavy=self.pivot_wavy,
+                     pivot_windows=self.pivot_windows,
+                     pivot_win_shape=self.pivot_win_shape, pivot_win_w=self.pivot_win_w,
+                     pivot_win_h=self.pivot_win_h, pivot_win_r=self.pivot_win_r,
+                     pivot_win_at=self.pivot_win_at)
         elif self.kind == "PICTURE":
             d.update(type="PICTURE", face=self.face, x=self.pic_x, y=self.pic_y, img_w=self.img_w,
                      img_h=self.img_h, turn=self.pic_turn, pic_side=self.pic_side)

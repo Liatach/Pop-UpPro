@@ -4,7 +4,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from .base import Hinge, Panel, Piece, TAB_LIFT
+from .base import Hinge, Panel, Piece, TAB_LIFT, halfplanes, poly_area
 from .geom import ccw, clip_halfplane
 
 
@@ -19,6 +19,42 @@ def _clip(poly, *planes):
         if len(poly) < 3:
             return []
     return poly
+
+
+WAVE, WAVE_LONG = 2.5, 8.0  # a wavy edge: how deep, and how long each scallop
+
+
+def _window(shape, w, h, r, a):
+    """A window's outline as convex cells: centred r from the axle, at angle a
+    round from up (anticlockwise). RECT: w across, h out. ARC: its top and
+    bottom arcs about the axle, w long half way. CIRCLE: w across."""
+    up, across = (-math.sin(a), math.cos(a)), (math.cos(a), math.sin(a))
+    c = (r * up[0], r * up[1])
+    if shape == "CIRCLE":
+        return [_circle(0.5 * w, 32, c)]
+    if shape == "ARC":
+        half = 0.5 * w / r
+        n = max(2, int(math.ceil(half / math.radians(5.0))))
+
+        def pt(rr, k):
+            b = a - half + 2.0 * half * k / n + 0.5 * math.pi
+            return (rr * math.cos(b), rr * math.sin(b))
+        r0, r1 = max(0.5, r - 0.5 * h), r + 0.5 * h
+        return [ccw([pt(r0, k), pt(r1, k), pt(r1, k + 1), pt(r0, k + 1)]) for k in range(n)]
+    return [ccw([(c[0] + u * across[0] + v * up[0], c[1] + u * across[1] + v * up[1])
+                 for u, v in ((-0.5 * w, -0.5 * h), (0.5 * w, -0.5 * h), (0.5 * w, 0.5 * h),
+                              (-0.5 * w, 0.5 * h))])]
+
+
+def _edge_distance(p, poly):
+    """How far point p is from a polygon's outline."""
+    best = 1e30
+    for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+        dx, dy = bx - ax, by - ay
+        L2 = dx * dx + dy * dy
+        s = 0.0 if L2 < 1e-18 else max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / L2))
+        best = min(best, math.hypot(p[0] - ax - s * dx, p[1] - ay - s * dy))
+    return best
 
 
 class Pivots:
@@ -40,6 +76,50 @@ class Pivots:
 
     Behind (a disc on one of the card's pages only): the same, under the
     page, with a window cut in the page to see the disc through."""
+
+    def _pivot_windows(self, m, face, B, R, Ri, hub):
+        """The windows cut in the page over a disc behind it: one to five,
+        evenly round the axle."""
+        lab = m["label"]
+        n = max(1, min(5, int(m.get("pivot_windows", 1))))
+        shape = m.get("pivot_win_shape", "RECT")
+        w = max(2.0, float(m.get("pivot_win_w", 12.0)))
+        h = w if shape == "CIRCLE" else max(2.0, float(m.get("pivot_win_h", 10.0)))
+        r = float(m.get("pivot_win_r", 0.0)) or 0.62 * R
+        first = math.radians(float(m.get("pivot_win_at", 0.0)))
+        if shape == "ARC" and w / r > 2.0 * math.pi / n - 0.1:
+            w = (2.0 * math.pi / n - 0.1) * r
+            self.warn(f"{lab}: {n} windows that long don't fit round the axle; made "
+                      f"{w:.0f} mm long")
+        wins = [_window(shape, w, h, r, first + 2.0 * math.pi * k / n) for k in range(n)]
+        pts = [q for cells in wins for c in cells for q in c]
+        if max(math.hypot(*q) for q in pts) > Ri - 1.0:
+            self.warn(f"{lab}: a window reaches past the disc's edge (make the windows "
+                      f"smaller or nearer the axle, or the disc bigger)")
+        if min(_edge_distance((0.0, 0.0), c) for cells in wins for c in cells) < hub + 1.0:
+            self.warn(f"{lab}: a window uncovers the hub (move the windows further out "
+                      f"or make them smaller)")
+        # (card left between neighbours)
+        for k in range(n if n > 2 else n - 1):
+            a, b = wins[k], wins[(k + 1) % n]
+            gap = min(min(_edge_distance(p, d) for c in x for p in c for d in y)
+                      for x, y in ((a, b), (b, a)))
+            over = False
+            for c in a:
+                for d in b:
+                    cut = c
+                    for n_, c_ in halfplanes(ccw(d)):
+                        cut = clip_halfplane(cut, n_, c_) if len(cut) >= 3 else cut
+                    over = over or (len(cut) >= 3 and abs(poly_area(cut)) > 0.1)
+            if over or gap < 2.0:
+                self.warn(f"{lab}: its windows run into each other (fewer or smaller, "
+                          f"or further out)")
+                break
+        for cells in wins:
+            for c in cells:
+                page = [(B @ Vector((u, v, 0.0))).to_2d()[:] for u, v in c]
+                if self.carve("Card", page, {face}, lab) is None:
+                    return
 
     def _pivot(self, m):
         from .openings import face_frame
@@ -88,19 +168,49 @@ class Pivots:
         n0 = len(self.order)
         pd = f"Pivot{uid}"
         self.add_piece(Piece(pd, lab, 1 + uid, (0.0, 0.0)))
-        disc = _circle(R, 48)
-        polys = [disc]
         hl = float(m.get("pivot_handle", 0.0))
+        wavy = bool(m.get("pivot_wavy"))
+        Ri = R  # (the edge, or a wavy edge's troughs)
+        if wavy:
+            Ri = R - min(WAVE, max(0.0, R - hub - 4.0))
+        nw = max(12, int(round(2.0 * math.pi * R / WAVE_LONG))) if wavy else 48
+        disc = _circle(Ri, nw)
+        polys = [disc]
+        if wavy and R - Ri > 0.3:
+            # a scallop on each side of the inner outline, none under the handle
+            step = 2.0 * math.pi / nw
+            a_h = math.radians(float(m.get("turn", 0.0))) + 0.5 * math.pi
+            clear = math.asin(min(0.9, min(0.25 * R, 8.0) / Ri)) if hl > 0.1 else -1.0
+            for k in range(nw):
+                off = math.remainder((k + 0.5) * step - a_h, 2.0 * math.pi)
+                if abs(off) < clear + 0.5 * step:
+                    continue
+                lobe = []
+                for j in range(7):
+                    r_ = Ri + (R - Ri) * math.sin(math.pi * j / 6.0)
+                    a_ = (k + j / 6.0) * step
+                    lobe.append((r_ * math.cos(a_), r_ * math.sin(a_)))
+                polys.append(ccw(lobe))
         if hl > 0.1:
             a = math.radians(float(m.get("turn", 0.0)))
             d_ = (-math.sin(a), math.cos(a))  # (up the face, turned)
             n_ = (d_[1], -d_[0])
             hw = min(0.25 * R, 8.0)
-            r0 = math.sqrt(max(0.0, R * R - hw * hw))  # (from the chord: no overlap)
-            polys.append(ccw([(r0 * d_[0] + s * hw * n_[0], r0 * d_[1] + s * hw * n_[1])
-                              for s in (-1, 1)] +
-                             [((R + hl) * d_[0] + s * hw * n_[0],
-                               (R + hl) * d_[1] + s * hw * n_[1]) for s in (1, -1)]))
+            # built out from the disc's own edges, so the two meet exactly (an
+            # overlap would leave a cut line across the handle's foot)
+            out = []
+            for i in range(len(disc)):
+                # this edge in the handle's frame: (across it, out along it)
+                e = [(p_[0] * n_[0] + p_[1] * n_[1], p_[0] * d_[0] + p_[1] * d_[1])
+                     for p_ in (disc[i], disc[(i + 1) % len(disc)])]
+                (u0, v0), (u1, v1) = sorted(e)
+                lo, hi = max(u0, -hw), min(u1, hw)
+                if v0 + v1 <= 0.0 or hi - lo < 1e-6 or u1 - u0 < 1e-9:
+                    continue
+                at_u = lambda u: v0 + (v1 - v0) * (u - u0) / (u1 - u0)  # noqa: E731
+                out.append([(u * n_[0] + v * d_[0], u * n_[1] + v * d_[1]) for u, v in
+                            ((lo, at_u(lo)), (hi, at_u(hi)), (hi, R + hl), (lo, R + hl))])
+            polys += [ccw(q) for q in out]
         Kx = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
         Hp = B @ Matrix.Translation((0.0, 0.0, sg * 2 * L - low)) @ Kx
         Fc = Kx.copy()
@@ -122,15 +232,8 @@ class Pivots:
                                 (0.5 * ww, wy + 0.5 * wh), (-0.5 * ww, wy + 0.5 * wh)],
                            {p.name}, lab)
         if behind:
-            # the window: part way out from the centre, up the face
-            wy, ww, wh = 0.62 * R, 0.7 * R, 0.45 * R
-            if wy - 0.5 * wh < hub + 2.0:
-                wh = 2.0 * max(2.0, wy - hub - 2.0)
-            win = [(B @ Vector((u, v, 0.0))).to_2d()[:] for u, v in
-                   ((-0.5 * ww, wy - 0.5 * wh), (0.5 * ww, wy - 0.5 * wh),
-                    (0.5 * ww, wy + 0.5 * wh), (-0.5 * ww, wy + 0.5 * wh))]
-            self.carve("Card", win, {face}, lab)
-            xs = [(B @ Vector((u, v, 0.0))).x for u, v in disc]
+            self._pivot_windows(m, face, B, R, Ri, hub)
+            xs = [(B @ Vector((u, v, 0.0))).x for u, v in _circle(R, 48)]
             if (face == "Page.L" and max(xs) > -0.5) or (face == "Page.R" and min(xs) < 0.5):
                 self.warn(f"{lab}: the disc behind the page crosses the spine, so the card "
                           f"can't close; move it out or make it smaller")

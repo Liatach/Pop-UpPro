@@ -805,8 +805,18 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         behind = m.face in ("Page.L", "Page.R", "") and m.pivot_behind
         if m.face in ("Page.L", "Page.R", ""):
             col.prop(m, "pivot_behind")
+        col.prop(m, "pivot_wavy")
         if not behind:
             col.prop(m, "pivot_window")
+        else:
+            col.prop(m, "pivot_windows")
+            col.prop(m, "pivot_win_shape")
+            col.prop(m, "pivot_win_w",
+                     text="Diameter" if m.pivot_win_shape == "CIRCLE" else "Window Width")
+            if m.pivot_win_shape != "CIRCLE":
+                col.prop(m, "pivot_win_h")
+            col.prop(m, "pivot_win_r")
+            col.prop(m, "pivot_win_at")
         _pull_box(context, col, m, "Turn")
         col.label(text="Glue things on its disc (they turn) or hub (they don't)",
                   icon="INFO")

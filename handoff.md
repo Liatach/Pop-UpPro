@@ -48,6 +48,13 @@ look wrong.
 * 0.99.16: Overhang on tubes' pointed roofs (`core/roofs.py` `_roof_eaves`),
   test `tests/test_eaves_v9916.py`. Note: a saved file whose pointed roof had
   an Overhang value left over from a flat roof will now show eaves.
+* 0.99.17 (Kim's request): windows round the axle over a disc behind the
+  page (`core/pivots.py` `_pivot_windows`), wavy disc edge, and two export
+  fixes (handle's foot, specks: `export_svg.SPECK`), test
+  `tests/test_windows_v9917.py`.
+* The Birmingham book isn't available to cloud sessions (not in the repo,
+  the session's files or Google Drive): ask Kim to attach it if a mechanism
+  needs checking against it.
 
 ## Found along the way (for Kim to decide)
 
@@ -80,7 +87,7 @@ look wrong.
 * Drawbridge: a door flap hinged at the bottom may already cover a simple
   one; decide what the roadmap means before building.
 * Flaps lifting in turn (a delayed second flap on a slot in the strip).
-* A settable window for the pivot behind the page; a pull strip to turn it.
+* A pull strip to turn a pivot's disc.
 * Arm behind a mask: a mask of its own shape.
 
 The README's roadmap has had stale entries (Tab Side on tubes and pyramids,

@@ -27,6 +27,7 @@ JOIN = 0.6  # mm, edges this close in the assembled card count as one fold
 
 GUIDE = 'fill="none" stroke="#7a7a7a" stroke-width="0.25" stroke-dasharray="0.6 1.2"'
 CONTENT = ("PRINT", "ART_CUT", "CUT", "CREASE", "LINES")
+SPECK = 0.15  # mm: cut lines shorter than this are left out
 SUFFIX = {"ART_CUT": "_art", "CUT": "_cut", "CREASE": "_crease", "LINES": "_lines"}
 GLUE_LINE = 'fill="none" stroke="#0000ff" stroke-width="{w}" stroke-linejoin="round"'
 CREASE_RED = "#ff0000"  # Cut + Crease: creases import as their own colour layer
@@ -553,6 +554,8 @@ def export(scene, filepath, include_art=True, include_sketch=True, include_guide
                         L["cut"].append(f'<path d="M{_fmt(P(a))} L{_fmt(P(b))}" {STYLE["cut"]}/>')
                 for t0, t1 in (_free_parts(s.marks) if show["cut"] else []):
                     a, b = s.a.lerp(s.b, t0), s.a.lerp(s.b, t1)
+                    if (b - a).length < SPECK:
+                        continue  # (a hair left over where many small cuts meet)
                     L["cut"].append(f'<path d="M{_fmt(P(a))} L{_fmt(P(b))}" {STYLE["cut"]}/>')
             if include_labels and faces:
                 xs = [P(q)[0] for _, pts, _ in faces for q in pts]
