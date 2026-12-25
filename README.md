@@ -247,7 +247,7 @@ Sunflower is a good way to make them.
 * **Ink layers, continued**: strokes put on the paper as each one is
   finished (so they are never seen standing off it), and editing them on
   the folded card as well as the flat layout.
-* **Tubes and castles, continued**: battlements and a drawbridge in a
+* **Tubes and castles, continued**: a drawbridge in a
   tube's walls, and towers on other folds; a square-fronted (kite) tower
   on the corners that close up as the card shuts. Overhanging pointed roofs on
   tubes; stand-ups on a tower's sunken
@@ -300,9 +300,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.13**: battlements on a tube's walls.
 * **0.99.12**: eaves on pointed tower roofs.
 * **0.99.11**: Tab Side for angled box folds.
-* **0.99.10**: the force field: a honeycomb dome of tapered hexagonal tubes.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

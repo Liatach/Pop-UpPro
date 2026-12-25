@@ -168,6 +168,74 @@ class Tubes:
                         polys.append([(T @ Vector((x, y, 0.0))).to_2d()[:] for x, y in part])
             p.polys = [ccw(q) for q in polys]
 
+    def _tube_crenels(self, m):
+        """Battlements along the top of a tube's straight walls: merlons at
+        both ends of each stretch of wall, notches cut between. Where a tower
+        raises a wall, the tower's own top is left as it is."""
+        uid, lab = m["uid"], m["label"]
+        info = self.tubes.get(uid)
+        if info is None or "walls" not in info:
+            self.warn(f"{lab}: battlements go on a tube with straight walls; none cut")
+            return
+        if m.get("roof", "NONE") not in ("NONE", False):
+            self.warn(f"{lab}: a roof's tabs glue along the top of the walls; no "
+                      f"battlements under a roof")
+            return
+        hgt = info["h"]
+        depth = max(1.0, min(float(m.get("wall_crenel_depth", 5.0)), 0.5 * hgt))
+        low = hgt - depth
+        cut, curved = set(), False
+        for name, *_ in info["walls"].values():
+            p = self.panels[name]
+            if name in self.smooth_panels or any(name in pair for pair in self.facets):
+                curved = True
+                continue
+            # the stretches of this wall's top edge still at the walls' height
+            spans = []
+            for poly in p.polys:
+                xs = [x for x, y in poly if abs(y - hgt) < 1e-4]
+                if len(xs) >= 2:
+                    spans.append([min(xs), max(xs)])
+            joined = []
+            for x0, x1 in sorted(spans):
+                if joined and x0 <= joined[-1][1] + 1e-4:
+                    joined[-1][1] = max(joined[-1][1], x1)
+                else:
+                    joined.append([x0, x1])
+            merlons = []
+            for x0, x1 in joined:
+                n = max(3, int(round((x1 - x0) / 6.0)))
+                n += 1 - n % 2  # odd: a merlon at each end
+                seg = (x1 - x0) / n
+                if seg < 2.0:  # (too short a stretch to notch)
+                    merlons.append((x0, x1))
+                    continue
+                merlons += [(x0 + i * seg, x0 + (i + 1) * seg) for i in range(0, n, 2)]
+            if not joined:
+                continue
+            out = []
+            for poly in p.polys:
+                if max(y for x, y in poly) > hgt + 1e-4 or \
+                        not any(abs(y - hgt) < 1e-4 for x, y in poly):
+                    out.append(poly)  # (a tower's raised part, or below the top)
+                    continue
+                body = clip_halfplane(poly, (0.0, -1.0), -low)
+                upper = clip_halfplane(poly, (0.0, 1.0), low)
+                parts = [body] + [clip_halfplane(clip_halfplane(upper, (1.0, 0.0), x0),
+                                                 (-1.0, 0.0), -x1) for x0, x1 in merlons]
+                out += [ccw(q) for q in parts
+                        if len(q) >= 3 and abs(poly_area(q)) > 1e-6]
+            p.polys = out
+            cut.add(name)
+        # the closing and joining tabs stop under the notches
+        for tn in (f"Tube{uid}.Close", f"Tube{uid}.Join"):
+            if tn in self.panels:
+                p = self.panels[tn]
+                p.polys = [ccw(q) for q in (clip_halfplane(q, (0.0, -1.0), -(low - 0.5))
+                                            for q in p.polys) if len(q) >= 3]
+        if curved:
+            self.warn(f"{lab}: battlements are cut in straight walls only, not round ones")
+
     def _wall_asm(self, host, a, P, Q, u0, pts_fn, frame_fn=None):
         """Wall standing along e from plan point P to Q (keys into pts_fn(t)),
         its pattern starting at u = u0."""

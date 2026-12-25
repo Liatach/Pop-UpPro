@@ -760,6 +760,10 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
                 col.prop(m, "face_ear")
         col.prop(m, "strips")
         col.prop(m, "roof")
+        if m.kind == "TUBE" and m.roof == "NONE":
+            col.prop(m, "wall_crenels")
+            if m.wall_crenels:
+                col.prop(m, "wall_crenel_depth")
         if m.roof == "POINTED":
             col.prop(m, "roof_height")
             col.prop(m, "ridge")

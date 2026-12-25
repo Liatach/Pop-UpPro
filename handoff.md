@@ -30,6 +30,9 @@ look wrong.
 * 0.99.12: Overhang on towers' pointed roofs (`core/towers.py`
   `_tower_ledge(square=True)`), test `tests/test_eaves_v9912.py`. Cube
   towers refused: their eaves cut into the cube's walls.
+* 0.99.13: Battlements on tube walls (`core/tubes.py` `_tube_crenels`, run
+  after all mechanisms so towers have already raised their walls), test
+  `tests/test_battlements_v9913.py`.
 
 ## Found along the way (for Kim to decide)
 

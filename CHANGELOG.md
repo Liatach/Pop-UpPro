@@ -3,6 +3,8 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.13**: **Battlements** on a tube: notches cut along the top of its
+  straight walls.
 * **0.99.12**: a tower's **pointed roof** takes an **Overhang**: eaves past
   its walls, folding flat with it.
 * **0.99.11**: angled box folds have a **Tab Side** choice: outside tabs

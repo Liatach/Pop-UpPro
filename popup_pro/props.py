@@ -1933,6 +1933,12 @@ class PopupMech(bpy.types.PropertyGroup):
         ("PEAK", "Peak", "The centre crease rises as the card closes"),
         ("DIP", "Dip", "The centre crease sinks into the tube as the card closes (needs "
          "walls at least as tall as the strip distance)")], update=_changed)
+    wall_crenels: BoolProperty(name="Battlements", default=False, update=_changed,
+                               description="Notches cut along the top of a tube's straight "
+                               "walls (a tube without a roof)")
+    wall_crenel_depth: FloatProperty(name="Notch Depth", default=5.0, min=1.0,
+                                     soft_max=20.0, update=_changed,
+                                     description="How deep the battlements' notches are (mm)")
     rib: FloatProperty(name="Centre Rib", description="Length of the rib holding a dipped "
                        "roof up from the spine (mm); 0 for none", default=20.0, min=0.0,
                        soft_max=150.0, update=_changed)
@@ -2312,6 +2318,8 @@ class PopupMech(bpy.types.PropertyGroup):
                      front=self.front, back=self.back, front_style=self.front_style,
                      back_style=self.back_style, tab_side=self.tab_side, roof=self.roof,
                      strips=self.strips, cone_top=self.cone_top,
+                     wall_crenels=self.wall_crenels,
+                     wall_crenel_depth=self.wall_crenel_depth,
                      roof_height=self.roof_height, ridge=self.ridge,
                      roof_fold=self.roof_fold, eave=self.eave, rib=self.rib,
                      face=self.muzzle, face_ear=self.face_ear, face_width=self.face_width, face_len=self.face_len,

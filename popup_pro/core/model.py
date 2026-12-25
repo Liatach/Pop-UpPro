@@ -497,6 +497,11 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                         hg.host_bound = True  # rides a fold that may not open evenly
         for uid, kids in gully.items():
             self._flap_gully(uid, kids)
+        # (after everything that stands in a tube's corners has raised its
+        # walls)
+        for m in self.mechs:
+            if m["type"] == "TUBE" and m.get("wall_crenels"):
+                self._tube_crenels(m)
         self._card_lines()
 
     def _door_lines(self, piece, names, primary):

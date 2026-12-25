@@ -204,6 +204,11 @@ creases stay vertical above the fold, so the tube stays upright and folds
 flat. A pair as wide as the strip distance gives a flat face when the card is
 open flat (a box); wider pairs point out (a hexagon) or in (a recess).
 
+**Battlements** (a tube with no roof) cuts notches, **Notch Depth** deep,
+along the top of its straight walls, merlons left at both ends of each. The
+walls fold as before. A tower's own top is left whole (a tower has its own
+battlements), and round walls aren't notched.
+
 **Front / Back: Round** makes a cylinder (Birmingham 68): the wall pair
 curves round from the side walls to a crease above the fold (F at the front,
 G at the back), straight when the card is shut and round as it opens. Picked,
