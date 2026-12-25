@@ -2,7 +2,7 @@
 through a hole in it. Mixed into Model (model.py)."""
 import math
 
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 from .base import Hinge, Panel, Piece, TAB_LIFT
 from .geom import ccw, clip_halfplane
@@ -36,7 +36,10 @@ class Pivots:
     It turns by its Turn slider (the flaps' Pull), with the spread open only,
     as far as Turn (degrees); the movement test turns it and back. Things
     can be glued on the disc (they turn with it) or on the hub's top (they
-    don't)."""
+    don't).
+
+    Behind (a disc on one of the card's pages only): the same, under the
+    page, with a window cut in the page to see the disc through."""
 
     def _pivot(self, m):
         from .openings import face_frame
@@ -65,13 +68,24 @@ class Pivots:
         fa = self.panels[face].asm
         L = TAB_LIFT
 
+        # behind the page: everything mirrored under it, and the window in the
+        # page itself
+        behind = bool(m.get("pivot_behind"))
+        if behind and face not in ("Page.L", "Page.R"):
+            self.warn(f"{lab}: only a disc on one of the card's pages can go behind it; "
+                      f"put on the face")
+            behind = False
+        sg = -1.0 if behind else 1.0
+        low = float(self.card.get("thickness", 0.0) or 0.0) if behind else 0.0
+
         def at(z):
-            M = B @ Matrix.Translation((0.0, 0.0, z * L))
+            M = B @ Matrix.Translation((0.0, 0.0, sg * z * L - low))
             return lambda t, M=M: fa(t) @ M
 
         style = m.get("pivot_style", "HUB")
         rh = 0.55 * hub if style == "HUB" else 0.6 * hub  # (the hole in the disc)
         # ---- the disc, turning about the face's normal
+        n0 = len(self.order)
         pd = f"Pivot{uid}"
         self.add_piece(Piece(pd, lab, 1 + uid, (0.0, 0.0)))
         disc = _circle(R, 48)
@@ -88,7 +102,7 @@ class Pivots:
                              [((R + hl) * d_[0] + s * hw * n_[0],
                                (R + hl) * d_[1] + s * hw * n_[1]) for s in (1, -1)]))
         Kx = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-        Hp = B @ Matrix.Translation((0.0, 0.0, 2 * L)) @ Kx
+        Hp = B @ Matrix.Translation((0.0, 0.0, sg * 2 * L - low)) @ Kx
         Fc = Kx.copy()
         Fci = Fc.inverted()
 
@@ -100,13 +114,26 @@ class Pivots:
                                                       expr=f"radians({deg:.6g}*p)")),
                            f"{lab}: disc"))
         self.carve(pd, _circle(rh, 24), {p.name}, lab)
-        if m.get("pivot_window"):
+        if m.get("pivot_window") and not behind:
             # a window part way out, up the disc: what's under it shows through
             wy, ww, wh = 0.62 * R, 0.4 * R, 0.3 * R
             if wy - 0.5 * wh > rh + 2.0:
                 self.carve(pd, [(-0.5 * ww, wy - 0.5 * wh), (0.5 * ww, wy - 0.5 * wh),
                                 (0.5 * ww, wy + 0.5 * wh), (-0.5 * ww, wy + 0.5 * wh)],
                            {p.name}, lab)
+        if behind:
+            # the window: part way out from the centre, up the face
+            wy, ww, wh = 0.62 * R, 0.7 * R, 0.45 * R
+            if wy - 0.5 * wh < hub + 2.0:
+                wh = 2.0 * max(2.0, wy - hub - 2.0)
+            win = [(B @ Vector((u, v, 0.0))).to_2d()[:] for u, v in
+                   ((-0.5 * ww, wy - 0.5 * wh), (0.5 * ww, wy - 0.5 * wh),
+                    (0.5 * ww, wy + 0.5 * wh), (-0.5 * ww, wy + 0.5 * wh))]
+            self.carve("Card", win, {face}, lab)
+            xs = [(B @ Vector((u, v, 0.0))).x for u, v in disc]
+            if (face == "Page.L" and max(xs) > -0.5) or (face == "Page.R" and min(xs) < 0.5):
+                self.warn(f"{lab}: the disc behind the page crosses the spine, so the card "
+                          f"can't close; move it out or make it smaller")
         # ---- the hub: fixed on the face, under and over the disc
         if style == "HUB":
             ph = f"Hub{uid}"
@@ -155,5 +182,9 @@ class Pivots:
                                    (lambda t, f=at(4.0 + 0.5 * k), rot=rot: f(t) @ rot), face,
                                    None, f"{lab}: tab up through the hole, glued down on top"))
                 top = pan.name
+        if behind:
+            for name in self.order[n0:]:
+                self.panels[name].outside = True  # (under the page)
+            top = None  # (nothing to stand on under there)
         self.pivots[uid] = dict(label=lab, disc=f"{pd}.Disc", top=top, turn=deg)
         self.stack_ok.add(frozenset((lab, self.panels[face].label.split(":")[0])))

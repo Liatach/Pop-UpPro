@@ -1366,6 +1366,9 @@ class PopupMech(bpy.types.PropertyGroup):
     pivot_window: BoolProperty(name="Window", description="A window cut part way out, up the "
                                "disc: what's on the face under it shows through, changing "
                                "as it turns", default=False, update=_changed)
+    pivot_behind: BoolProperty(name="Behind the Page", default=False, update=_changed,
+                               description="The disc turns under the page, seen through a "
+                               "window cut in the page (a disc on a card page only)")
     pivot_hub: FloatProperty(name="Hub Size", description="The hub's radius (mm): its hole in "
                              "the disc is a little over half that", default=9.0, min=4.0,
                              soft_max=20.0, update=_changed)
@@ -2388,7 +2391,8 @@ class PopupMech(bpy.types.PropertyGroup):
             d.update(type="PIVOT", face=self.face, x=self.pic_x, y=self.pic_y,
                      img_w=self.img_w, turn=self.pic_turn, pivot_style=self.pivot_style,
                      pivot_turn=self.pivot_turn, pivot_handle=self.pivot_handle,
-                     pivot_window=self.pivot_window, pivot_hub=self.pivot_hub)
+                     pivot_window=self.pivot_window, pivot_hub=self.pivot_hub,
+                     pivot_behind=self.pivot_behind)
         elif self.kind == "PICTURE":
             d.update(type="PICTURE", face=self.face, x=self.pic_x, y=self.pic_y, img_w=self.img_w,
                      img_h=self.img_h, turn=self.pic_turn, pic_side=self.pic_side)

@@ -801,7 +801,11 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         col.prop(m, "pivot_handle")
         if m.pivot_handle > 0:
             col.prop(m, "pic_turn", text="Handle Points")
-        col.prop(m, "pivot_window")
+        behind = m.face in ("Page.L", "Page.R", "") and m.pivot_behind
+        if m.face in ("Page.L", "Page.R", ""):
+            col.prop(m, "pivot_behind")
+        if not behind:
+            col.prop(m, "pivot_window")
         _pull_box(context, col, m, "Turn")
         col.label(text="Glue things on its disc (they turn) or hub (they don't)",
                   icon="INFO")

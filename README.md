@@ -283,8 +283,7 @@ Sunflower is a good way to make them.
 * **Flaps, continued**: flaps lifting in
   turn from one pull (a delayed double action); flaps that slide into view
   and then flip over; pop-ups cut from the paper in a flap's gully.
-* **Pivots, continued**: the window cut in the page instead, with the
-  pictures on a disc turning behind it; turned by a pull strip.
+* **Pivots, continued**: turned by a pull strip.
 * **Corner spreads**: up to four small spreads round the corners of the main
   one, sometimes little books of several spreads held shut by corner tuck
   clasps, often folded back from the same sheet as the main page.
@@ -299,9 +298,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.15**: a pivot disc behind the page, seen through a window.
 * **0.99.14**: a guide strap and stops for a flap's pull tab.
 * **0.99.13**: battlements on a tube's walls.
-* **0.99.12**: eaves on pointed tower roofs.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

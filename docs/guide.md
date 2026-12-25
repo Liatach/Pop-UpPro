@@ -1064,6 +1064,13 @@ spread open: its **Turn** slider (and **Keyframe Pull Test**) turns it only
 near fully open, and the movement test turns it and back. Paste-ons glued
 on the disc turn with it; glued on the hub's top, they stay put.
 
+**Behind the Page** (a disc on one of the card's pages) puts the disc and
+its hub under the page instead, and cuts a window in the page above the
+centre: the pictures on the disc pass across it in turn, a wheel chart.
+Give it a **Handle** long enough to reach past the page's edge, to turn it
+by. It mustn't cross the spine (Checks says so), and nothing can be glued
+onto its hub down there.
+
 ![Two pivots: a hub with a handle and a window, and a paper fastener with a
 paste-on, turning](images/pivots.jpg)
 

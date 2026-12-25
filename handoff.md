@@ -42,6 +42,9 @@ look wrong.
   guesses worth a paper test.
 * Roadmap lines removed as already done: a cylinder's lid following its
   curve; Tab Side for tubes and pyramids.
+* 0.99.15: pivot **Behind the Page** (`core/pivots.py`), test
+  `tests/test_behind_v9915.py`. The window's size is fixed by the disc's
+  (0.7R x 0.45R); a setting for it, or its shape, would be a natural next.
 
 ## Found along the way (for Kim to decide)
 
