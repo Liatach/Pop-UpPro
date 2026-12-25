@@ -52,9 +52,10 @@ look wrong.
   page (`core/pivots.py` `_pivot_windows`), wavy disc edge, and two export
   fixes (handle's foot, specks: `export_svg.SPECK`), test
   `tests/test_windows_v9917.py`.
-* The Birmingham book isn't available to cloud sessions (not in the repo,
-  the session's files or Google Drive): ask Kim to attach it if a mechanism
-  needs checking against it.
+* The Birmingham book isn't in the repo (don't add it: it's in copyright).
+  Kim attached a scan to this session; a later one needs it attached again.
+  It's images only, and the PDF page is the printed page + 1. The Rotating
+  Window is no. 104 (p. 84), the Hub no. 103.
 
 ## Found along the way (for Kim to decide)
 
