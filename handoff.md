@@ -18,6 +18,9 @@ Updated as work goes on; newest state first.
     python tests/run_all.py     # slow on 4 cores (~110 tests)
     ruff check
 
+The drawing and ink tests need `apt-get install libegl1 libgl1` in a bare
+container.
+
 Pictures for checking by eye: `scripts/render_views.py` (add a scene; about
 half a minute each). Look at them: a model can pass its asserts and still
 look wrong.
@@ -40,6 +43,9 @@ look wrong.
   at the two corners where its V-folds meet, by about its overhang, at any
   opening short of flat. Real paper would slide over/under. Left as it was:
   cutting it square would leave a notch in the ledge when open flat.
+* `tests/test_bouquet_v997.py` fails on untouched `main` here ("pokes through
+  the card around 0 degrees", line 129), with bpy 5.3.1 on Linux. Not looked
+  into; possibly the solver's known sensitivity to Blender's rounding.
 
 ## Push
 
