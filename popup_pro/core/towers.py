@@ -287,12 +287,17 @@ class Towers:
             made.append([n for n in self.order[n0:] if n.endswith((".HalfL", ".HalfR"))])
         if flat and below > 0 and m.get("battlements", True):
             self._tower_crenels(m, host, base, a, b, y0, w, below)
-        eave = float(m.get("eave", 0.0) or 0.0) if flat else 0.0
-        if eave > 0 and below > 0:
+        eave = float(m.get("eave", 0.0) or 0.0)
+        if eave > 0 and not flat and base in self.__dict__.get("_tw", {}):
+            # (grown out past a cube's walls, the eaves would cut into them as
+            # it shuts)
+            self.warn(f"{lab}: a pointed roof on a cube can't overhang; made without "
+                      f"its eaves")
+        elif eave > 0 and below > 0:
             self.warn(f"{lab}: a roof set below the top can't overhang the walls; "
                       f"no overhang")
         elif eave > 0:
-            self._tower_ledge(m, made, eave, Y0)
+            self._tower_ledge(m, made, eave, Y0, square=not flat)
 
     def _tw_pair(self, base):
         """A tower's two inner walls (the box fold's panels; a cube's back walls)."""
@@ -409,18 +414,22 @@ class Towers:
                 p_.polys = [ccw(q) for q in (clip_halfplane(q, (0.0, -1.0), -(w - depth - 0.5))
                                              for q in p_.polys) if len(q) >= 3]
 
-    def _tower_ledge(self, m, made, eave, up):
-        """A flat tower roof's overhang: a sheet stuck over each V-fold's two
-        halves, the same triangles grown out past the walls, creased along
-        the same line. It moves with the roof, so it folds flat with it; open
-        flat it makes a ledge round the tower's top."""
+    def _tower_ledge(self, m, made, eave, up, square=False):
+        """A tower roof's overhang: a sheet stuck over each V-fold's two
+        halves, grown out past the walls, creased along the same line. It
+        moves with the roof, so it folds flat with it. A flat roof's is the
+        same triangles grown, mitred all round: a ledge round the tower's top.
+        A pointed roof's (square) is cut square at the two corners where its
+        V-folds meet each other: mitred there, one corner's eaves would pass
+        through the other's as the roof parts along its hips."""
         uid, lab = m["uid"], m["label"]
         tr = self.t_ref
         for k, halves in enumerate(made):
             if len(halves) != 2:
                 continue
             piece = f"Ledge{uid}x{k}"
-            self.add_piece(Piece(piece, f"{lab} ledge {k + 1}", 960 + 2 * uid + k, (0.0, 0.0)))
+            what = "eaves" if square else "ledge"
+            self.add_piece(Piece(piece, f"{lab} {what} {k + 1}", 960 + 2 * uid + k, (0.0, 0.0)))
             # the halves: (0, 0) the corner, Q the apex, G the glue line's end
             tri = []
             for hn in halves:
@@ -435,6 +444,11 @@ class Towers:
                 Oc = Q + fmax * (Vector((0.0, 0.0)) - Q)
                 Gg = Q + f * (G - Q)
                 poly = ccw([Q[:], Oc[:], Gg[:]])
+                if square:
+                    n2 = Vector((-G.y, G.x)).normalized()  # (square to the edge O-G)
+                    if n2.dot(Q) > 0:
+                        n2 = -n2
+                    poly = ccw([Q[:], Oc[:], (G + eave * n2)[:], G[:]])
                 half = self.panels[hn]
                 n_ = half.asm(tr).to_3x3() @ Z
                 sg = 1.0 if n_.dot(up) >= 0 else -1.0
@@ -444,4 +458,4 @@ class Towers:
                     return Matrix.Translation(sg * TAB_LIFT * (M.to_3x3() @ Z).normalized()) @ M
 
                 self.add(Panel(f"{piece}.{hn.split('.')[-1]}", piece, "panel", [poly], asm,
-                               hn, None, f"{lab}: roof ledge"))
+                               hn, None, f"{lab}: roof {what}"))

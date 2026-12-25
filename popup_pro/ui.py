@@ -401,6 +401,8 @@ def _tower_top(col, m, cube=False):
     col.prop(m, "roof", text="Tower Roof" if cube else "Roof")
     if m.roof == "POINTED":
         col.prop(m, "roof_height")
+        if not cube:
+            col.prop(m, "eave")
     elif m.roof == "GABLE":
         col.prop(m, "roof_height", text="Gable Height")
         col.prop(m, "eave")

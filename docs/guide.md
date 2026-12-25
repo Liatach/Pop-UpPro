@@ -462,7 +462,9 @@ tube and **Fold** to an *Inside Corner*.
   closes.
 * **Roof: Pointed** gives a square tower (the same distance along both
   walls; its corners needn't be square) a pyramid roof, **Roof Height**
-  above the walls. The pyramid is two V-folds in the two corners of the tower
+  above the walls. **Overhang** gives it eaves: a second sheet stuck over
+  each V-fold, grown out past the walls, cut square where the two sheets
+  meet so that neither passes through the other (not on a cube's roof). The pyramid is two V-folds in the two corners of the tower
   that close to 0° as the card shuts (which is what V-folds fold flat at),
   hinged on the two top edges that meet there, with their creases rising
   to the apex over the tower's middle. In a side corner those are where the

@@ -249,8 +249,8 @@ Sunflower is a good way to make them.
   the folded card as well as the flat layout.
 * **Tubes and castles, continued**: battlements and a drawbridge in a
   tube's walls, and towers on other folds; a square-fronted (kite) tower
-  on the corners that close up as the card shuts. Overhanging roofs on
-  tubes, eaves on pyramid tower roofs; stand-ups on a tower's sunken
+  on the corners that close up as the card shuts. Overhanging pointed roofs on
+  tubes; stand-ups on a tower's sunken
   platform (its creases fold the wrong way up for them, so it needs a dish
   shaped for it); a balcony across a tube's front or back, if a way can be
   found for its floor to fold there; crenellations along more kinds of
@@ -300,10 +300,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.12**: eaves on pointed tower roofs.
 * **0.99.11**: Tab Side for angled box folds.
 * **0.99.10**: the force field: a honeycomb dome of tapered hexagonal tubes.
-* **0.99.9**: the bouquet no longer holds Blender up: new settings are
-  worked out in the background, and kept in the file.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

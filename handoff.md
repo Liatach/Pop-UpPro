@@ -27,3 +27,19 @@ look wrong.
 * 0.99.11: Tab Side for angled box folds (`core/boxes.py` `_angled_box`),
   test `tests/test_tabs_v9911.py`. Tubes and pyramids already had the
   choice, so that whole roadmap line is gone.
+* 0.99.12: Overhang on towers' pointed roofs (`core/towers.py`
+  `_tower_ledge(square=True)`), test `tests/test_eaves_v9912.py`. Cube
+  towers refused: their eaves cut into the cube's walls.
+
+## Found along the way (for Kim to decide)
+
+* The **flat** tower roof's ledge (there before today) passes through itself
+  at the two corners where its V-folds meet, by about its overhang, at any
+  opening short of flat. Real paper would slide over/under. Left as it was:
+  cutting it square would leave a notch in the ledge when open flat.
+
+## Push
+
+`git push` was refused (403: Claude has no GitHub access to the repository).
+Commits are local until Kim reconnects GitHub / installs the Claude GitHub
+App; a git bundle of the branch is sent to Kim as a backup.

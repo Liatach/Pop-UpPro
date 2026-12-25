@@ -1940,8 +1940,8 @@ class PopupMech(bpy.types.PropertyGroup):
                         "runs on past the front of the stage (mm). It is shortened if it "
                         "would stick out when shut", default=0.0, min=0.0, soft_max=200.0,
                         update=_changed)
-    eave: FloatProperty(name="Overhang", description="How far a flat or gabled roof "
-                        "reaches past the walls all round (mm)", default=0.0, min=0.0, soft_max=40.0,
+    eave: FloatProperty(name="Overhang", description="How far a roof reaches "
+                        "past the walls all round (mm)", default=0.0, min=0.0, soft_max=40.0,
                         update=_changed)
     roof_height: FloatProperty(name="Roof Height", description="How far the roof rises "
                                "above the walls, card open flat (mm)", default=30.0, min=1.0,
