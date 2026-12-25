@@ -1081,7 +1081,7 @@ there.
 * **Window Width** and **Window Height** (a circle's **Diameter**); an
   arched one's width is measured half way out.
 * **Out From Axle**: how far out each window's middle is (0: a bit over half
-  way to the edge). **First Window At** turns them all round, in degrees
+  way to the edge). **Rotate Around Axle** turns them all together, in degrees
   from up.
 
 Checks says when windows run into each other, uncover the hub or reach past

@@ -48,6 +48,39 @@ for n in range(1, 6):
         assert abs(cut - n * one) < 0.02 * n * one, (n, shape, cut, n * one)
 print("one to five windows of each shape cut from the page")
 
+# turned round the axle: the holes move, the same size and as far out
+p.pivot_windows, p.pivot_win_shape, p.pivot_win_w, p.pivot_win_h = 1, "RECT", 12.0, 10.0
+
+
+def moment(P):
+    """Area times centroid, summed over a panel's cells."""
+    mx = my = 0.0
+    for q in P.polys:
+        for i in range(len(q)):
+            (x0, y0), (x1, y1) = q[i - 1], q[i]
+            k = (x0 * y1 - x1 * y0) / 6.0
+            mx, my = mx + k * (x0 + x1), my + k * (y0 + y1)
+    return mx, my
+
+
+whole = Model(st.card_dict(), []).panels["Page.R"]
+at = {}
+for deg in (0.0, 90.0, -90.0, 180.0):
+    p.pivot_win_at = deg
+    M = model()
+    assert not M.warnings, (deg, M.warnings)
+    P = M.panels["Page.R"]
+    cut = area(whole) - area(P)
+    assert abs(cut - 120.0) < 1.0, (deg, cut)
+    at[deg] = [(a - b) / cut for a, b in zip(moment(whole), moment(P))]  # (the hole's middle)
+axle = [(a + b) / 2.0 for a, b in zip(at[0.0], at[180.0])]
+for deg, c in at.items():  # anticlockwise from up, always the same way out
+    a = math.radians(deg + 90.0)
+    want = (axle[0] + 0.62 * 30.0 * math.cos(a), axle[1] + 0.62 * 30.0 * math.sin(a))
+    assert math.dist(c, want) < 0.1, (deg, c, want)
+p.pivot_win_at = 0.0
+print("windows turn round the axle")
+
 # too big: each complaint
 p.pivot_win_shape, p.pivot_windows, p.pivot_win_w = "RECT", 5, 22.0
 assert any("run into each other" in w for w in model().warnings), model().warnings

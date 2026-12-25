@@ -1385,9 +1385,9 @@ class PopupMech(bpy.types.PropertyGroup):
     pivot_win_r: FloatProperty(name="Out From Axle", default=0.0, min=0.0, soft_max=100.0,
                                update=_changed, description="From the axle to each window's "
                                "middle (mm); 0: a bit over half way to the disc's edge")
-    pivot_win_at: FloatProperty(name="First Window At", default=0.0, min=-180.0, max=180.0,
-                                update=_changed, description="Where the first window is, "
-                                "degrees round from up (anticlockwise)")
+    pivot_win_at: FloatProperty(name="Rotate Around Axle", default=0.0, min=-180.0, max=180.0,
+                                update=_changed, description="Turns the windows together round "
+                                "the axle: degrees from up, anticlockwise")
     pivot_wavy: BoolProperty(name="Wavy Edge", default=False, update=_changed,
                              description="A scalloped edge on the disc, easier to turn by hand")
     pivot_hub: FloatProperty(name="Hub Size", description="The hub's radius (mm): its hole in "
