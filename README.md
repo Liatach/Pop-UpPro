@@ -254,7 +254,7 @@ Sunflower is a good way to make them.
   platform (its creases fold the wrong way up for them, so it needs a dish
   shaped for it); a balcony across a tube's front or back, if a way can be
   found for its floor to fold there; crenellations along more kinds of
-  edge; a cylinder's lid trimmed to its curve.
+  edge.
 * **Collars, continued**: round a whole tube or castle (its corners don't
   close in pairs the way a tower's do), round box folds, upside down as
   cornices, and on pillars.
@@ -280,8 +280,7 @@ Sunflower is a good way to make them.
   page in front.
 * **Zig-zags and quadrilaterals, continued**: slanted fold lines, boxes
   cut into the faces, and a quadrilateral lifted on a V-fold.
-* **Flaps, continued**: guide straps, channels and stops at both ends for
-  long pull tabs, so they can't be over-drawn or torn; flaps lifting in
+* **Flaps, continued**: flaps lifting in
   turn from one pull (a delayed double action); flaps that slide into view
   and then flip over; pop-ups cut from the paper in a flap's gully.
 * **Pivots, continued**: the window cut in the page instead, with the
@@ -300,9 +299,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.14**: a guide strap and stops for a flap's pull tab.
 * **0.99.13**: battlements on a tube's walls.
 * **0.99.12**: eaves on pointed tower roofs.
-* **0.99.11**: Tab Side for angled box folds.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

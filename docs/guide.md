@@ -1016,6 +1016,13 @@ or it's out of date (**Update Pull Test**).
   its own short strip glued on to the pull strip under the page, so they
   all lift together. **Two Flaps on One Pull Strip** in the + menu sets up
   two.
+* **Guide Strap and Stops** keeps a long pull tab straight and stops it
+  being over-drawn: a strap, glued down under the page either side of the
+  strip near the card's edge, and ears on the strip. The ears behind the
+  strap meet it at full pull, the ears ahead of it at rest. Lay the strip
+  in place first, then glue the strap over it between the ears (where to
+  glue is marked on the reverse sheet). It needs some strip between the
+  slit and the edge; Checks says how much if there isn't enough.
 * **Deck Chair Flap** in the + menu: the strip is nearly as wide as the flap
   and glued halfway along it, so it stands up under the flap as a second
   plane.

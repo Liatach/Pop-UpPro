@@ -1511,6 +1511,7 @@ def _draw_flap(self, context, col, m):
     col.prop(m, "strip")
     col.prop(m, "gap")
     col.prop(m, "pull_out")
+    col.prop(m, "pull_stops")
     col.separator()
     col.prop(m, "flaps")
     if m.flaps > 1:

@@ -4,7 +4,7 @@ import math
 from mathutils import Matrix, Vector
 
 from .base import Hinge, Panel, Piece, TAB_LIFT, poly_area as _area
-from .geom import Z, frame, hinge_frame_2d
+from .geom import Z, ccw, frame, hinge_frame_2d
 
 
 class Flaps:
@@ -211,6 +211,8 @@ class Flaps:
             slot = [Sk + a * U + b * Hd for a, b in ((-0.6, -ws / 2 - 1), (0.6, -ws / 2 - 1),
                                                      (0.6, ws / 2 + 1), (-0.6, ws / 2 + 1))]
             self.carve("Card", [tuple(v[:2]) for v in slot], {page}, lk)
+        if m.get("pull_stops"):
+            self._pull_stops(m, page, tt, d_of(1.0), Lk, ws, Mu0, (n - 1) * step, under)
         dmax = d_of(1.0)
         if dmax > out - 3:
             self.warn(f"{lab}: pulling {dmax:.0f} mm needs a longer Pull Tab "
@@ -219,6 +221,58 @@ class Flaps:
         # the gully between the (first) flap and the page: pop-ups stand in it
         self._gully[uid] = dict(page=page, H3=H3.copy(), U=U.copy(), Hd=Hd.copy(),
                                 amax=amax, a0=a0, Lf=Lf, Wf=Wf, flap=f"{pf}.Flap", label=lab)
+
+    def _pull_stops(self, m, page, tt, travel, Lk, ws, Mu0, last, under):
+        """A guide strap under the page, glued down either side of the pull
+        strip near the card's edge, and ears on the strip either side of it:
+        the ear behind meets the strap at full pull, the ear ahead at rest,
+        so the strip can't be over-drawn or pushed back. Distances here run
+        from the slit towards the card's edge; on the strip, pattern x = Lk
+        + the distance at rest."""
+        uid, lab = m["uid"], m["label"]
+        sw, ww, ear, pad = 6.0, 4.0, 3.0, 8.0  # strap, ears' length and reach, glue ends
+        s0 = tt - 1.0 - sw - ww  # the strap's near side: by the card's edge
+        # the ear behind it starts clear of the slit, and of the last extra
+        # flap's strip glued on under this one
+        need = travel + ww + 2.0 + (last + 10.0 if last > 0 else 0.0)
+        if s0 < need:
+            self.warn(f"{lab}: no room for a guide strap between its slit and the card's "
+                      f"edge ({need + sw + ww + 1.0:.0f} mm needed, {tt:.0f} there); move the "
+                      f"flap further from the edge or lift it less")
+            return
+        half = 0.5 * ws
+        for x in (s0 - travel - ww, s0 + sw):  # behind (full pull), ahead (rest)
+            for y0, y1 in ((-half - ear, -half), (half, half + ear)):
+                under.polys.append(ccw([(Lk + x, y0), (Lk + x + ww, y0), (Lk + x + ww, y1),
+                                        (Lk + x, y1)]))
+        piece = f"Strap{uid}"
+        self.add_piece(Piece(piece, f"{lab} guide strap", 1100 + uid, (Lk + s0 + 0.5 * sw, 0.0)))
+        pa = self.panels[page].asm
+        # a hair past the strip from the page, so it holds the strip up to it
+        th = float(self.card.get("thickness", 0.0) or 0.0)
+        Ms = Matrix.Translation(-(th + TAB_LIFT) * Z) @ Mu0
+        inner = half + 0.5  # the channel
+        x0, x1 = Lk + s0, Lk + s0 + sw
+        for nm, kind, ya, yb, txt in (("GlueA", "tab", -inner - pad, -inner, "glued under the page"),
+                                      ("Bridge", "panel", -inner, inner, "over the pull strip"),
+                                      ("GlueB", "tab", inner, inner + pad, "glued under the page")):
+            p = self.add(Panel(f"{piece}.{nm}", piece, kind, [[(x0, ya), (x1, ya), (x1, yb),
+                                                               (x0, yb)]],
+                               lambda t, Ms=Ms: pa(t) @ Ms, page, None, f"{lab}: strap {txt}"))
+            p.outside = True  # (under the page)
+            self.soft.add(frozenset((under.name, p.name)))
+        for a_, b_ in (("GlueA", "Bridge"), ("Bridge", "GlueB")):
+            # one flat strap: nothing to crease
+            self.fold_kind[frozenset((f"{piece}.{a_}", f"{piece}.{b_}"))] = "skip"
+        x0, x1 = -self.W if page == "Page.L" else 0.0, 0.0 if page == "Page.L" else self.W
+        for name in (f"{piece}.GlueA", f"{piece}.GlueB"):
+            P = self.panels[name]
+            at = pa(self.t_ref).inverted() @ P.asm(self.t_ref)
+            pts = [at @ Vector((x, y, 0.0)) for x, y in P.polys[0]]
+            if any(not (x0 - 1e-6 <= q.x <= x1 + 1e-6 and -1e-6 <= q.y <= self.H + 1e-6)
+                   for q in pts):
+                self.warn(f"{lab}: its guide strap runs off the page")
+                break
 
     # ------------------------------------------------------- in a flap's gully
     REST_GULLY = 4.0  # degrees a flap rests up on what stands in its gully

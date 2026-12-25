@@ -36,6 +36,12 @@ look wrong.
 * 0.99.13: Battlements on tube walls (`core/tubes.py` `_tube_crenels`, run
   after all mechanisms so towers have already raised their walls), test
   `tests/test_battlements_v9913.py`.
+* 0.99.14: flap **Guide Strap and Stops** (`core/flaps.py` `_pull_stops`),
+  test `tests/test_stops_v9914.py`. Not tried in real card: the ears' reach
+  (3 mm), channel clearance (0.5 mm a side) and strap width (6 mm) are
+  guesses worth a paper test.
+* Roadmap lines removed as already done: a cylinder's lid following its
+  curve; Tab Side for tubes and pyramids.
 
 ## Found along the way (for Kim to decide)
 

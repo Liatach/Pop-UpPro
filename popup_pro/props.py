@@ -1834,6 +1834,10 @@ class PopupMech(bpy.types.PropertyGroup):
     flap_step: FloatProperty(name="Step", description="From one flap's hinge to the next "
                              "one's, along the pull strip (mm; 0: just clear of each other)",
                              default=0.0, min=0.0, soft_max=200.0, update=_changed)
+    pull_stops: BoolProperty(name="Guide Strap and Stops", default=False, update=_changed,
+                             description="A strap glued under the page over the pull strip, "
+                             "and ears on the strip that stop it at full pull and at rest, "
+                             "so it can't be over-drawn")
     # tube
     front: FloatProperty(name="Front Width", description="Width of each of the two front "
                          "walls (mm). Equal to the strip distance makes a flat front (box)",
@@ -2450,7 +2454,8 @@ class PopupMech(bpy.types.PropertyGroup):
             d.update(type="FLAP", side=self.side, x=self.x, hinge=self.hinge,
                      width=self.width, length=self.length, angle=self.angle,
                      strip=self.strip, glue_at=self.glue_at, gap=self.gap,
-                     pull_out=self.pull_out, flaps=self.flaps, flap_step=self.flap_step)
+                     pull_out=self.pull_out, flaps=self.flaps, flap_step=self.flap_step,
+                     pull_stops=self.pull_stops)
         elif self.kind == "MOUTH":
             d.update(type="MOUTH", jaw=self.jaw, upper=self.upper, lower=self.lower)
         elif self.kind == "VFOLD":
