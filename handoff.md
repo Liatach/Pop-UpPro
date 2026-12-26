@@ -74,6 +74,8 @@ look wrong.
   double strip, a backing sheet. Kim should make one in card before step 4.
 * 0.99.22: plan step 4 started: windows in rows and columns (no. 85), in `pullslides.py`,
   test `tests/test_slides_v9922.py`.
+* 0.99.23: slide styles SLOT and KNEE (`_slot_slide`, `_knee`), test `tests/test_slot_v9923.py`.
+  91 needs a picture that stands on the tongues and can fold flat when shut: not done.
 * Kim reviewed plan step 9 (notes in the plan). Found while checking it: the
   Zig-zag (and probably Quadrilaterals) show the extra-lines panel but their
   `to_dict` branch sends no `lines`. Not fixed.

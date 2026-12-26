@@ -5,18 +5,46 @@ import math
 from mathutils import Matrix, Vector
 
 from .base import Hinge, Panel, Piece, TAB_LIFT, poly_area
-from .geom import Z, ccw, frame
+from .geom import Z, ccw, frame, hinge_frame_2d
 from .pivots import _circle, _window
 
 STRAP, EAR_LONG, EAR_REACH, GLUE_END = 6.0, 4.0, 3.0, 8.0  # (the sleeve and stops)
+FOOT, FOOT_DEEP, CUT_GAP = 6.0, 7.0, 0.4  # (the feet through a slot)
 
 
 class PullSlides:
-    """A window in a page with a strip under it carrying two pictures side by
+    """Three kinds. The window: A window in a page with a strip under it carrying two pictures side by
     side: pulled out past the page's edge, the second takes the first's place.
     A guide strap (the book's sleeve) holds the strip up to the page near the
     edge, and ears on the strip meet it at either end of the travel. It works
     like a flap, with the spread open, on its Pull slider."""
+
+    def _straps(self, uid, straps, page, under, lo, Ms):
+        """Guide straps over the pull strip: (piece, label, where along it,
+        half the width inside)."""
+        pa = self.panels[page].asm
+        lab = self.panels[under.name].label.split(":")[0]
+        for k, (piece, label, at_s, inner) in enumerate(straps):
+            self.add_piece(Piece(piece, label, 1100 + 2 * uid + k,
+                                 (at_s - lo + 0.5 * STRAP, 0.0)))
+            a, b = at_s - lo, at_s - lo + STRAP
+            for nm, kind, ya, yb, txt in (
+                    ("GlueA", "tab", -inner - GLUE_END, -inner, "glued under the page"),
+                    ("Bridge", "panel", -inner, inner, "over the pull strip"),
+                    ("GlueB", "tab", inner, inner + GLUE_END, "glued under the page")):
+                p = self.add(Panel(f"{piece}.{nm}", piece, kind,
+                                   [[(a, ya), (b, ya), (b, yb), (a, yb)]],
+                                   lambda t, Ms=Ms: pa(t) @ Ms, page, None,
+                                   f"{lab}: strap {txt}"))
+                p.outside = True  # (under the page)
+                self.soft.add(frozenset((under.name, p.name)))
+            for a_, b_ in (("GlueA", "Bridge"), ("Bridge", "GlueB")):
+                self.fold_kind[frozenset((f"{piece}.{a_}", f"{piece}.{b_}"))] = "skip"
+
+    def _slide_notch(self, page, mid, pdir, side, r, lab):
+        """A half-round bite in the page edge where the strip leaves."""
+        pts = [mid + r * (-pdir * _sin(k) + side * _cos(k)) for k in range(17)]
+        self.carve("Card", [(p.x, p.y) for p in pts], {page}, lab)
 
     def _pull_slide(self, m):
         uid, lab = m["uid"], m["label"]
@@ -25,6 +53,9 @@ class PullSlides:
         page = "Page.L" if left else "Page.R"
         cx = -float(m["x"]) if left else float(m["x"])
         cy = float(m["y"])
+        if m.get("slide_style", "WINDOW") != "WINDOW":
+            self._slot_slide(m)
+            return
         shape = m.get("slide_shape", "RECT")
         ww = max(4.0, float(m.get("slide_w", 30.0)))  # across the page
         wh = ww if shape == "CIRCLE" else max(4.0, float(m.get("slide_h", 30.0)))
@@ -141,29 +172,10 @@ class PullSlides:
                        and x0 <= (C + back_ * pdir + k * (wide + 0.5 + GLUE_END) * side).x <= x1
                        for k in (-1.0, 1.0)):
                 self.warn(f"{lab}: its back strap runs off the page; move the windows in")
-        Ms = Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0
-        for k, (piece, label, at_s, inner) in enumerate(straps):
-            self.add_piece(Piece(piece, label, 1100 + 2 * uid + k,
-                                 (at_s - lo + 0.5 * STRAP, 0.0)))
-            a, b = at_s - lo, at_s - lo + STRAP
-            for nm, kind, ya, yb, txt in (
-                    ("GlueA", "tab", -inner - GLUE_END, -inner, "glued under the page"),
-                    ("Bridge", "panel", -inner, inner, "over the pull strip"),
-                    ("GlueB", "tab", inner, inner + GLUE_END, "glued under the page")):
-                p = self.add(Panel(f"{piece}.{nm}", piece, kind,
-                                   [[(a, ya), (b, ya), (b, yb), (a, yb)]],
-                                   lambda t, Ms=Ms: pa(t) @ Ms, page, None,
-                                   f"{lab}: strap {txt}"))
-                p.outside = True  # (under the page)
-                self.soft.add(frozenset((under.name, p.name)))
-            for a_, b_ in (("GlueA", "Bridge"), ("Bridge", "GlueB")):
-                self.fold_kind[frozenset((f"{piece}.{a_}", f"{piece}.{b_}"))] = "skip"
+        self._straps(uid, straps, page, under, lo, Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0)
 
-        # ---- the thumb notch, where the strip leaves
         if notch:
-            mid = C + E * pdir
-            pts = [mid + notch * (-pdir * _sin(k) + side * _cos(k)) for k in range(17)]
-            self.carve("Card", [(p.x, p.y) for p in pts], {page}, lab)
+            self._slide_notch(page, C + E * pdir, pdir, side, notch, lab)
 
         # where each picture goes on the strip: what the window shows at rest
         # and pulled right out (printed as guides to draw inside)
@@ -175,6 +187,209 @@ class PullSlides:
         self.marks[ps] = marks
         self.slides[uid] = dict(label=lab, travel=travel,
                                 area=sum(abs(poly_area(c)) for c in cells))
+
+
+    def _slot_slide(self, m):
+        """Birmingham 89 and 90: a slot in the page along the travel, two
+        tongues cut in the strip folded up through it and out flat, and on
+        them a picture that rides on the page (89), or the end of a knee
+        whose other end is glued down, so it rises as it's pulled (90)."""
+        uid, lab = m["uid"], m["label"]
+        W, H = self.W, self.H
+        knee = m.get("slide_style") == "KNEE"
+        left = m.get("side", "R") == "L"
+        page = "Page.L" if left else "Page.R"
+        cx, cy = (-float(m["x"]) if left else float(m["x"])), float(m["y"])
+        way = m.get("slide_dir", "SIDE")
+        pdir = {"SIDE": Vector((-1.0 if left else 1.0, 0.0, 0.0)),
+                "TOP": Vector((0.0, 1.0, 0.0)), "BOTTOM": Vector((0.0, -1.0, 0.0))}[way]
+        side = Z.cross(pdir)
+        ww = max(4.0, float(m.get("slide_w", 30.0)))
+        wh = max(4.0, float(m.get("slide_h", 30.0)))
+        if knee:  # (width: the knee's length along the pull; height: across it)
+            along, cross = ww, wh
+        else:
+            along, cross = (ww, wh) if way == "SIDE" else (wh, ww)
+        travel = float(m.get("slide_travel", 0.0) or 0.0) or (0.5 * along if knee else 30.0)
+        if knee and travel > along - 3.0:
+            travel = max(1.0, along - 3.0)
+            self.warn(f"{lab}: a knee {along:.0f} mm long can only be pulled "
+                      f"{travel:.0f} mm; lengthen it for more")
+        C = Vector((cx, cy, 0.0))
+        E, back = {"SIDE": (W - abs(cx), abs(cx)), "TOP": (H - cy, cy),
+                   "BOTTOM": (cy, H - cy)}[way]
+        x0, x1 = (-W, 0.0) if left else (0.0, W)
+
+        def on_page(s, y):
+            p = C + s * pdir + y * side
+            return x0 - 1e-6 <= p.x <= x1 + 1e-6 and -1e-6 <= p.y <= H + 1e-6
+
+        # the tongues along the strip (s from the picture's middle, or from
+        # the knee's moving end, behind it)
+        shift = -(FOOT + 1.0) if knee else 0.0
+        feet = [(-FOOT - 0.5 + shift, 1.0), (0.5 + shift, -1.0)]
+        first, last = feet[0][0], feet[1][0] + FOOT
+        half = FOOT_DEEP + 3.0
+        lo = first - 3.0
+        if -lo > back + 1e-6 or not all(on_page(lo, k * half) for k in (-1.0, 1.0)):
+            self.warn(f"{lab}: the strip's tail doesn't fit; move it towards its exit")
+        ends = (first - CUT_GAP - 1.0, last + travel + 0.5)  # (the slot)
+        base = (along, along + 8.0)  # (the knee's glued end)
+        reach_to = base[1] if knee else 0.5 * along + travel
+        if reach_to > E + 1e-6:
+            self.warn(f"{lab}: {'the knee' if knee else 'the picture'} runs past the "
+                      f"page's edge; move it from its exit")
+        if not (on_page(-0.5 * along if not knee else first, 0.5 * cross) and
+                on_page(-0.5 * along if not knee else first, -0.5 * cross)):
+            self.warn(f"{lab}: it runs off its page")
+        if not knee and (along < last - first or cross < 2 * FOOT_DEEP):
+            self.warn(f"{lab}: the picture is too small to cover its two tongues (at least "
+                      f"{last - first:.0f} along the pull by {2 * FOOT_DEEP:.0f} mm)")
+        if knee and cross < 2 * FOOT_DEEP:
+            self.warn(f"{lab}: make the knee at least {2 * FOOT_DEEP:.0f} mm wide to "
+                      f"cover its tongues")
+        out = float(m.get("pull_out", 30.0))
+        hi = E + out
+        notch = 0.5 * float(m.get("pivot_notch_size", 24.0)) if m.get("pivot_notch") else 0.0
+        if notch and notch < half + 2.0:
+            notch = half + 2.0
+        nearest = E - max(1.0, notch + 1.0) - STRAP - EAR_LONG
+        clear = max(ends[1] + 1.0, last + travel + EAR_LONG + 1.0)
+        s0 = min(nearest, max(clear, nearest - travel))
+        if s0 < clear:
+            self.warn(f"{lab}: no room for its guide strap between the slot and the edge "
+                      f"({clear - s0:.0f} mm more needed)")
+        if not all(on_page(s0, k * (half + 0.5 + GLUE_END)) for k in (-1.0, 1.0)):
+            self.warn(f"{lab}: its guide strap runs off the page; move it in")
+        if self.carve("Card", [tuple((C + s * pdir + y * side)[:2]) for s, y in
+                               ((ends[0], -1.0), (ends[1], -1.0), (ends[1], 1.0),
+                                (ends[0], 1.0))], {page}, lab) is None:
+            return
+
+        ps = f"Slide{uid}"
+        self.pull.setdefault(uid, 0.0)
+        pa = self.panels[page].asm
+        th = float(self.card.get("thickness", 0.0) or 0.0)
+        low = 2 * TAB_LIFT + 2 * th
+
+        def at(q):
+            return travel * q
+
+        def moving(M):
+            return lambda t: pa(t) @ Matrix.Translation(at(self.pull_q(uid, t)) * pdir) @ M
+
+        def rect(a, b, ya, yb):
+            return [(a - lo, ya), (b - lo, ya), (b - lo, yb), (a - lo, yb)]
+
+        M0 = frame(C + lo * pdir - low * Z, pdir, side)
+        slide = dict(var="p", uid=uid, fn=at, expr=f"{travel:.9g}*p")
+        Fs = frame(Vector((0.0, 0.0, 0.0)), (0, -1, 0), (1, 0, 0))
+        # the strip, less the two tongues cut from it
+        holes = [(s - CUT_GAP, s + FOOT + CUT_GAP, sign) for s, sign in feet]
+        strip, at_s = [], lo
+        for a, b, sign in holes:
+            strip.append(rect(at_s, a, -half, half))
+            deep = FOOT_DEEP + CUT_GAP
+            strip.append(rect(a, b, -half, 0.0) if sign > 0 else rect(a, b, -half, -deep))
+            strip.append(rect(a, b, deep, half) if sign > 0 else rect(a, b, 0.0, half))
+            at_s = b
+        strip.append(rect(at_s, hi, -half, half))
+        for s in (s0 - travel - EAR_LONG, s0 + STRAP):  # the stops
+            strip.append(rect(s, s + EAR_LONG, -half - EAR_REACH, -half))
+            strip.append(rect(s, s + EAR_LONG, half, half + EAR_REACH))
+        self.add_piece(Piece(ps, f"{lab} strip", 1 + uid, (-lo, 0.0)))
+        under = self.add(Panel(f"{ps}.Strip", ps, "panel", strip, moving(M0), page,
+                               Hinge(M0 @ Fs, Fs, "SLIDE", slide), f"{lab}: pull strip"))
+        under.outside = True
+
+        # ---- what rides on the page
+        rider = f"Rider{uid}"
+        Mt = frame(C + 2 * TAB_LIFT * Z, pdir, side)  # (x along the pull)
+        if not knee:
+            self.add_piece(Piece(rider, f"{lab} picture", 700 + uid, (0.0, 0.0)))
+            u, v = 0.5 * along, 0.5 * cross
+            top = self.add(Panel(f"{rider}.Art", rider, "panel",
+                                 [[(-u, -v), (u, -v), (u, v), (-u, v)]], moving(Mt), page,
+                                 Hinge(Mt @ Fs, Fs, "SLIDE", slide),
+                                 f"{lab}: sliding picture"))
+        else:
+            top = self._knee(m, rider, page, C, pdir, side, along, cross, travel, moving)
+        # the tongues, up through the slot and flat again, glued under it
+        Mf = frame(C + lo * pdir + TAB_LIFT * Z, pdir, side)
+        for k, (s, sign) in enumerate(feet):
+            ya, yb = (0.0, FOOT_DEEP) if sign > 0 else (-FOOT_DEEP, 0.0)
+            foot = self.add(Panel(f"{ps}.Foot{k + 1}", ps, "tab", [rect(s, s + FOOT, ya, yb)],
+                                  moving(Mf), top.name, None,
+                                  f"{lab}: tongue through the slot"))
+            self.fold_kind[frozenset((under.name, foot.name))] = "mountain"
+            self.soft.add(frozenset((under.name, foot.name)))
+        self._straps(uid, [(f"Strap{uid}", f"{lab} guide strap", s0, half + 0.5)], page, under,
+                     lo, Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0)
+        if notch:
+            self._slide_notch(page, C + E * pdir, pdir, side, notch, lab)
+        self.slides[uid] = dict(label=lab, travel=travel)
+
+    def _knee(self, m, rider, page, C, pdir, side, F, cross, travel, moving):
+        """Two panels, each half of F, between an end glued on the page at F
+        and an end on the strip's tongues: flat at rest, and a ridge as the
+        ends are pulled together. Returns the moving end."""
+        uid, lab = m["uid"], m["label"]
+        pa = self.panels[page].asm
+        v, L = 0.5 * cross, 0.5 * F
+        lift = 2 * TAB_LIFT * Z
+        B = C + F * pdir + lift
+
+        def phi(q):
+            return math.acos(max(-1.0, min(1.0, 1.0 - travel * q / F)))
+
+        P = f"acos(1-{travel / F:.9g}*p)"
+
+        def up(f):
+            """From the glued end towards the ridge."""
+            return -pdir * math.cos(f) + Z * math.sin(f)
+
+        def down(f):
+            return -pdir * math.cos(f) - Z * math.sin(f)
+
+        def asm1(t):
+            d = up(phi(self.pull_q(uid, t)))
+            return pa(t) @ frame(B, -d, side) @ Matrix.Translation((-F, 0.0, 0.0))
+
+        def asm2(t):
+            f = phi(self.pull_q(uid, t))
+            A = B + L * up(f)
+            return pa(t) @ frame(A, -down(f), side) @ Matrix.Translation((-L, 0.0, 0.0))
+
+        def rect(a, b):
+            return [[(a, -v), (b, -v), (b, v), (a, v)]]
+
+        self.add_piece(Piece(rider, f"{lab} knee", 700 + uid, (L, 0.0)))
+        base = self.add(Panel(f"{rider}.Base", rider, "tab", rect(F, F + 8.0),
+                              lambda t: pa(t) @ frame(C + lift, pdir, side), page, None,
+                              f"{lab}: knee's fixed end"))
+        h1 = hinge_frame_2d((F, 0.0), (0.0, -1.0))
+        p1 = self.add(Panel(f"{rider}.K1", rider, "panel", rect(L, F), asm1, base.name,
+                            Hinge(h1, h1, "PULL", dict(var="p", uid=uid, fn=phi, expr=P)),
+                            f"{lab}: knee"))
+        h2 = hinge_frame_2d((L, 0.0), (0.0, -1.0))
+        self.add(Panel(f"{rider}.K2", rider, "panel", rect(0.0, L), asm2, p1.name,
+                       Hinge(h2, h2, "PULL", dict(var="p", uid=uid,
+                                                  fn=lambda q: -2.0 * phi(q),
+                                                  expr=f"-2*{P}")),
+                       f"{lab}: knee"))
+        Me = frame(C + lift, pdir, side)
+        Fs = frame(Vector((0.0, 0.0, 0.0)), (0, -1, 0), (1, 0, 0))
+        end = self.add(Panel(f"{rider}.End", rider, "panel", rect(-2 * FOOT - 2.0, 0.0),
+                             moving(Me), page,
+                             Hinge(Me @ Fs, Fs, "SLIDE",
+                                   dict(var="p", uid=uid, fn=lambda q: travel * q,
+                                        expr=f"{travel:.9g}*p")),
+                             f"{lab}: knee's moving end"))
+        self.soft.add(frozenset((f"{rider}.K2", end.name)))
+        self.fold_kind[frozenset((f"{rider}.K2", end.name))] = "valley"
+        self.fold_kind[frozenset((f"{rider}.K1", f"{rider}.K2"))] = "mountain"
+        self.fold_kind[frozenset((base.name, p1.name))] = "valley"
+        return end
 
 
 def _sin(k):

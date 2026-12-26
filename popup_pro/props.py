@@ -2145,6 +2145,11 @@ class PopupMech(bpy.types.PropertyGroup):
                              "plain box fold's (a quadrilateral): it still lies flat when the "
                              "card shuts, and stands out on a point with the card open. "
                              "0: a plain box fold")
+    slide_style: EnumProperty(name="Style", update=_changed, items=[
+        ("WINDOW", "Behind a Window", "The strip swaps pictures in a window cut in the page"),
+        ("SLOT", "Riding on Top", "Tongues through a slot carry a picture across the page"),
+        ("KNEE", "Knee", "Tongues through a slot pull a knee up into a ridge")],
+        default="WINDOW")
     slide_shape: EnumProperty(name="Window Shape", update=_changed, items=[
         ("RECT", "Rectangle", ""), ("CIRCLE", "Circle", "")], default="RECT")
     slide_w: FloatProperty(name="Window Width", default=30.0, min=4.0, soft_max=150.0,
@@ -2539,7 +2544,7 @@ class PopupMech(bpy.types.PropertyGroup):
                      collar_crenels=self.collar_crenels, collar_tiers=self.collar_tiers,
                      collar_alternate=self.collar_alternate)
         elif self.kind == "PULLSLIDE":
-            d.update(type="PULLSLIDE", side=self.side, x=self.x, slide_shape=self.slide_shape,
+            d.update(type="PULLSLIDE", side=self.side, x=self.x, slide_style=self.slide_style, slide_shape=self.slide_shape,
                      slide_w=self.slide_w, slide_h=self.slide_h, slide_dir=self.slide_dir,
                      slide_travel=self.slide_travel, slide_cols=self.slide_cols,
                      slide_rows=self.slide_rows, slide_gap=self.slide_gap, pull_out=self.pull_out,

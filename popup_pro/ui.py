@@ -795,19 +795,26 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         self.draw_warnings(context, m)
 
     def draw_pull_slide(self, context, st, col, m):
-        """A window in a page and the strip that slides behind it."""
+        """A pull strip behind a page, and what it moves."""
+        style = m.slide_style
+        col.prop(m, "slide_style")
         col.prop(m, "side", text="Page")
         col.prop(m, "x", text="From Spine")
         col.prop(m, "y", text="Up the Page")
         col.separator()
-        col.prop(m, "slide_shape")
-        col.prop(m, "slide_w", text="Diameter" if m.slide_shape == "CIRCLE" else "Window Width")
-        if m.slide_shape != "CIRCLE":
-            col.prop(m, "slide_h")
-        col.prop(m, "slide_cols")
-        col.prop(m, "slide_rows")
-        if m.slide_cols * m.slide_rows > 1:
-            col.prop(m, "slide_gap")
+        if style == "WINDOW":
+            col.prop(m, "slide_shape")
+            round_ = m.slide_shape == "CIRCLE"
+            col.prop(m, "slide_w", text="Diameter" if round_ else "Window Width")
+            if not round_:
+                col.prop(m, "slide_h")
+            col.prop(m, "slide_cols")
+            col.prop(m, "slide_rows")
+            if m.slide_cols * m.slide_rows > 1:
+                col.prop(m, "slide_gap")
+        else:
+            col.prop(m, "slide_w", text="Knee Length" if style == "KNEE" else "Picture Width")
+            col.prop(m, "slide_h", text="Knee Width" if style == "KNEE" else "Picture Height")
         col.separator()
         col.prop(m, "slide_dir")
         col.prop(m, "slide_travel")

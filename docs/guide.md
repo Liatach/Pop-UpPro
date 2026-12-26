@@ -1052,6 +1052,9 @@ full](images/flap_gully.jpg)
 
 ### Slide (pull strip behind a window)
 
+**Style** picks what the strip moves: **Behind a Window** (below), **Riding on
+Top** or **Knee** (at the end).
+
 Birmingham 84. **Add > Slide** cuts a window in a page and runs a strip under
 it. The strip carries two pictures side by side: pulling it slides the second
 into the window in place of the first.
@@ -1082,6 +1085,20 @@ Make the strip from card, not paper, so it doesn't buckle when pushed. The
 book folds it double: cut two and glue them back to back if yours is weak.
 No backing sheet is made: glue a sheet behind the page, round its edges, to
 hide the works.
+
+**Riding on Top** (Birmingham 89) cuts a narrow slot in the page along the
+pull. Two tongues cut in the strip fold up through it and out flat, one each
+way, and a picture of **Picture Width** by **Picture Height** is glued on them.
+It rides across the page as you pull. Fold the tongues up after the strip is
+under the page, then glue the picture on.
+
+**Knee** (Birmingham 90) uses the same tongues. The knee is a strip **Knee
+Length** long and **Knee Width** wide with one end glued to the page and the
+other on the tongues. It lies flat until pulled, then rises into a ridge.
+**Travel** 0 pulls it half its length (a 60 degree rise).
+
+For both, **From Spine** and **Up the Page** place the picture, or the knee's
+moving end, before pulling.
 
 ### Pivots
 
