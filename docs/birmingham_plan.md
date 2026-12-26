@@ -57,8 +57,8 @@ fully judge that.
 * **Covered:** 12 (V-fold with a bite), 36 (stacked box folds and strips),
   43 (parts we have; a template would help), 46 and 48 (cuts in an M-fold).
   Checked for 46 and 48: cuts and creases on an M-fold solve, and the cut-out
-  part folds the other way. **The Zig-zag offers extra lines in its panel
-  but ignores them** (they never reach the solver): wants fixing or hiding.
+  part folds the other way. The Zig-zag doesn't take extra lines
+  (its panel doesn't offer them).
 * **To do:** 50 (a simple shape we missed), 51 (more shapes round a tube's
   top), 47 (slanted creases, mirrored across the centre crease), 33 (from the
   45° set, made asymmetric).

@@ -90,9 +90,14 @@ look wrong.
   110 (rocking on a hub) moves the same way but is built with a hub: not done.
 * 0.99.27: plan step 9: V-fold shape PYRAMID (`_pyramid_back`), test
   `tests/test_pyramid_v9927.py`.
-* Kim reviewed plan step 9 (notes in the plan). Found while checking it: the
-  Zig-zag (and probably Quadrilaterals) show the extra-lines panel but their
-  `to_dict` branch sends no `lines`. Not fixed.
+* Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
+  don't offer extra cuts and creases (an earlier note here calling that a bug
+  was a misreading of `ui.py`).
+* Where the autonomous run stopped (26 Dec): steps 4, 5 (94) and 6 (108), and
+  50 from step 9, are in 0.99.22 to 0.99.27. Nothing has been tried in real
+  card or looked at in Blender's viewport. Next candidates: 51 (faceted tube
+  with another top size; check it can fold flat first), 47, 33, step 8 (slots),
+  then the linkages in step 6 (105-107, 109-113) and step 7.
 * Kim reviewed step 10: templates for 70, 71, 72 (and 43), each with lots of
   adjustable choices, not fixed designs. Agree the choices with Kim first.
 * Kim reviewed step 11: 78 needs flexing arms that slide inside the card; 19,
