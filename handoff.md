@@ -77,6 +77,9 @@ look wrong.
   `to_dict` branch sends no `lines`. Not fixed.
 * Kim reviewed step 10: templates for 70, 71, 72 (and 43), each with lots of
   adjustable choices, not fixed designs. Agree the choices with Kim first.
+* Kim reviewed step 11: 78 needs flexing arms that slide inside the card; 19,
+  114, 115 need settings for spiral/arm length and complexity, and a detail
+  level from low-poly to animation quality.
 
 ## Found along the way (for Kim to decide)
 

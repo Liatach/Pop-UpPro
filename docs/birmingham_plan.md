@@ -24,7 +24,7 @@ solving, **L** a new mechanism with rig, export, checks and tests.
 | 8 | Slots | 61, 64, 62, 63 | M | Extends Slotted Piece and Flapping Arms |
 | 9 | V-fold and box fold extras (reviewed) | 50, 51, 47, 33, 44, 32 | S to M | 12, 36, 43, 46, 48 already covered |
 | 10 | Model templates, highly adjustable (reviewed) | 70, 71, 72; also 43 | M to L | Not static designs: see the step 10 review |
-| 11 | Needs bending paper | 19, 78, 114, 115 | L | A different kind of solving, so leave until last |
+| 11 | Needs bending paper (reviewed) | 19, 78, 114, 115 | L | Last; adjustable detail: see the step 11 review |
 
 **Agreed so far:** step 1 dropped; steps 2 and 4 to 8 as listed; step 3
 reviewed below. Step 9 reviewed (below). Still open: whether to do the model
@@ -72,6 +72,14 @@ fully judge that.
 * Build **a lot of variability into each template**, so they aren't static
   designs: a template should be a set of choices and sizes that rebuild the
   model, not one fixed card.
+
+### Step 11 review (Kim)
+
+* **78 (jack in the box):** two variants exist already. This arrangement does
+  need some **flex**, so the arms can slide inside the card.
+* **19, 114, 115 (twisting arches, spirals):** the user sets the **length and
+  complexity** of the spiral or arms, and **how much geometry** is used: from a
+  low-poly proof of concept up to smooth animation quality.
 
 ## Left to do, by family
 
