@@ -3,7 +3,7 @@
 Numbers are the mechanism numbers
 in Duncan Birmingham's *Pop-Up! A Manual of Paper Mechanisms*.
 
-**Where we are:** 81 of 120 covered, 39 left (some of those partly there).
+**Where we are:** 82 of 120 covered, 38 left (some of those partly there).
 Judged from the book's diagrams against the guide, the Add menu and the code.
 "Covered" means the add-on can make it, not that it has been tried in card.
 
@@ -154,7 +154,6 @@ Mechanism 84 is now **Add > Slide**; these build on it.
 
 | No. | p. | What it is | Type | Now |
 |---|---|---|---|---|
-| 94 | 78 | Flap flips away from the pull, levered through a slot | Variant: Flap | Missing |
 | 98 | 80 | Flaps linked in a chain | Variant: Flaps on one strip | Same look already, built differently |
 | 101 | 82 | One flap lifts, then a second after a delay | New | Missing |
 | 102 | 83 | Flap slides out of hiding, then flips over | New | Missing |
@@ -197,6 +196,7 @@ Mechanism 84 is now **Add > Slide**; these build on it.
 95–97, 99, 100, 103, 104, 118. Since then: 85 (0.99.22).
 Since then: 89, 90 (0.99.23).
 Since then: 87, 88, 93 (0.99.24).
+Since then: 94 (0.99.25).
 (11, 30, 40 and 73 on Kim's say-so: made
 by hand from existing parts, not tried here.)
 

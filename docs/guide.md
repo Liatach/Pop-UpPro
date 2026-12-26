@@ -1053,7 +1053,8 @@ full](images/flap_gully.jpg)
 ### Slide (pull strip behind a window)
 
 **Style** picks what the strip moves: **Behind a Window** (below), or **Riding
-on Top**, **Knee**, **Growing Picture** or **Venetian Blind** (at the end).
+on Top**, **Knee**, **Growing Picture**, **Venetian Blind** or **Flip-over Flap** (at the
+end).
 
 Birmingham 84. **Add > Slide** cuts a window in a page and runs a strip under
 it. The strip carries two pictures side by side: pulling it slides the second
@@ -1113,6 +1114,12 @@ the way out; the add-on doesn't make one.
 a slit. Paint the first picture on the page. Pulling brings a slat out of every
 slit at once to cover its band: paint the second picture across the slats.
 **Pull** Up or Down gives level slats, Out to the Side upright ones.
+
+**Flip-over Flap** (Birmingham 94) hinges a flap at a slot at **From Spine**,
+**Up the Page**. It lies towards the side the strip leaves by and swings over
+to the other side as you pull, showing what was under it. The flap goes on
+through the slot as a 7 mm lever with a short link to the strip. **Turns** is
+how far it swings. In card, the lever's end takes the strain: patch it.
 
 ### Pivots
 

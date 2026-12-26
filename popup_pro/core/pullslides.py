@@ -56,6 +56,9 @@ class PullSlides:
         if m.get("slide_style", "WINDOW") in ("EXTEND", "BLINDS"):
             self._slit_slide(m)
             return
+        if m.get("slide_style", "WINDOW") == "FLIP":
+            self._flip(m)
+            return
         if m.get("slide_style", "WINDOW") != "WINDOW":
             self._slot_slide(m)
             return
@@ -480,6 +483,152 @@ class PullSlides:
             self.soft.add(frozenset((slat.name, under.name)))
             self.soft.add(frozenset((slat.name, glue.name)))
             self.fold_kind[frozenset((slat.name, glue.name))] = "skip"
+        self._straps(uid, [(f"Strap{uid}", f"{lab} guide strap", s0, half + 0.5)], page, under,
+                     lo, Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0)
+        if notch:
+            self._slide_notch(page, C + E * pdir, pdir, side, notch, lab)
+        self.slides[uid] = dict(label=lab, travel=travel)
+
+    def _flip(self, m):
+        """Birmingham 94: a flap that pulls over, away from the exit. It goes
+        on through a slot as a short lever, and a link joins the lever's end
+        to the strip, so drawing the strip out swings the flap right over."""
+        uid, lab = m["uid"], m["label"]
+        W, H = self.W, self.H
+        left = m.get("side", "R") == "L"
+        page = "Page.L" if left else "Page.R"
+        cx, cy = (-float(m["x"]) if left else float(m["x"])), float(m["y"])
+        way = m.get("slide_dir", "SIDE")
+        pdir = {"SIDE": Vector((-1.0 if left else 1.0, 0.0, 0.0)),
+                "TOP": Vector((0.0, 1.0, 0.0)), "BOTTOM": Vector((0.0, -1.0, 0.0))}[way]
+        side = Z.cross(pdir)
+        ww = max(8.0, float(m.get("slide_w", 30.0)))
+        wh = max(8.0, float(m.get("slide_h", 30.0)))
+        F, cross = (ww, wh) if way == "SIDE" else (wh, ww)  # (the flap: long, wide)
+        C = Vector((cx, cy, 0.0))  # (the slot, the flap's hinge)
+        E, back = {"SIDE": (W - abs(cx), abs(cx)), "TOP": (H - cy, cy),
+                   "BOTTOM": (cy, H - cy)}[way]
+        x0, x1 = (-W, 0.0) if left else (0.0, W)
+
+        def on_page(s, y):
+            p = C + s * pdir + y * side
+            return x0 - 1e-6 <= p.x <= x1 + 1e-6 and -1e-6 <= p.y <= H + 1e-6
+
+        v = 0.5 * cross
+        if not all(on_page(0.0, k * (v + 1.0)) for k in (-1.0, 1.0)):
+            self.warn(f"{lab}: its slot runs off the page; skipped")
+            return
+        if F > E or F > back:
+            self.warn(f"{lab}: the flap overhangs the page ({F:.0f} mm long, {E:.0f} to "
+                      f"the exit and {back:.0f} behind)")
+        amax = math.radians(max(20.0, min(175.0, float(m.get("slide_turn", 170.0)))))
+        r, L = 7.0, 11.0  # (the lever under the page, and the link)
+        th = float(self.card.get("thickness", 0.0) or 0.0)
+        low = 2 * TAB_LIFT + 2 * th
+        top = TAB_LIFT  # (the flap's hinge, on the page)
+
+        def joint(a):
+            """Where the link meets the strip, along the pull."""
+            ez = top - r * math.sin(a)
+            return -r * math.cos(a) + math.sqrt(max(0.0, L * L - (ez + low) ** 2))
+
+        A = f"radians({math.degrees(amax):.9g}*p)"
+        J = f"(-{r:.9g}*cos({A})+sqrt({L * L:.9g}-({top + low:.9g}-{r:.9g}*sin({A}))**2))"
+        j0 = joint(0.0)
+        travel = joint(amax) - j0
+
+        def th_of(q):
+            return amax * q
+
+        def lever_end(a):
+            return C + (-r * math.cos(a)) * pdir + (top - r * math.sin(a)) * Z
+
+        def link_angle(a):
+            e = lever_end(a)
+            d = C + joint(a) * pdir - low * Z - e
+            return math.atan2(d.z, d.dot(pdir))
+
+        half = max(5.0, min(9.0, v - 1.0))
+        out = float(m.get("pull_out", 30.0))
+        hi = E + out
+        lo = j0  # (the strip starts at the link)
+        notch = 0.5 * float(m.get("pivot_notch_size", 24.0)) if m.get("pivot_notch") else 0.0
+        if notch and notch < half + 2.0:
+            notch = half + 2.0
+        nearest = E - max(1.0, notch + 1.0) - STRAP - EAR_LONG
+        clear = j0 + travel + EAR_LONG + 2.0
+        s0 = min(nearest, max(clear, nearest - travel))
+        if s0 < clear:
+            self.warn(f"{lab}: no room for its guide strap near the edge "
+                      f"({clear - s0:.0f} mm more needed)")
+        if not all(on_page(s0, k * (half + 0.5 + GLUE_END)) for k in (-1.0, 1.0)):
+            self.warn(f"{lab}: its guide strap runs off the page; move it in")
+        if self.carve("Card", [tuple((C + a * pdir + b * side)[:2]) for a, b in
+                               ((-1.0, -v - 0.5), (1.0, -v - 0.5), (1.0, v + 0.5),
+                                (-1.0, v + 0.5))], {page}, lab) is None:
+            return
+
+        ps, pf = f"Slide{uid}", f"Flip{uid}"
+        self.pull.setdefault(uid, 0.0)
+        pa = self.panels[page].asm
+
+        def moving(M):
+            return lambda t: pa(t) @ Matrix.Translation(
+                (joint(th_of(self.pull_q(uid, t))) - j0) * pdir) @ M
+
+        Fs = frame(Vector((0.0, 0.0, 0.0)), (0, -1, 0), (1, 0, 0))
+        M0 = frame(C + lo * pdir - low * Z, pdir, side)
+        ex = f"{J}-{j0:.9g}"
+        slide = dict(var="p", uid=uid, fn=lambda q: joint(th_of(q)) - j0, expr=ex)
+
+        def rect(a, b, y):
+            return [(a, -y), (b, -y), (b, y), (a, y)]
+
+        # the flap, hinged at the slot, going on below as its lever
+        self.add_piece(Piece(pf, f"{lab} flap", 700 + uid, (0.5 * F, 0.0)))
+
+        def asm_flap(t):
+            a = th_of(self.pull_q(uid, t))
+            return pa(t) @ frame(C + top * Z, pdir * math.cos(a) + Z * math.sin(a), side)
+
+        h0 = hinge_frame_2d((0.0, 0.0), (0.0, -1.0))
+        flap = self.add(Panel(f"{pf}.Flap", pf, "panel", [rect(0.0, F, v)], asm_flap, page,
+                              Hinge(frame(C + top * Z, pdir, side) @ h0, h0, "PULL",
+                                    dict(var="p", uid=uid, fn=th_of, expr=A)),
+                              f"{lab}: flap"))
+
+        lever = self.add(Panel(f"{pf}.Lever", pf, "panel", [rect(-r, 0.0, half)], asm_flap,
+                               flap.name, None, f"{lab}: lever under the page"))
+        lever.outside = True
+        self.fold_kind[frozenset((flap.name, lever.name))] = "skip"
+        self.soft.add(frozenset((flap.name, lever.name)))
+
+        def asm_link(t):
+            a = th_of(self.pull_q(uid, t))
+            b = link_angle(a)
+            return pa(t) @ frame(lever_end(a), pdir * math.cos(b) + Z * math.sin(b), side)
+
+        h1 = hinge_frame_2d((0.0, 0.0), (0.0, -1.0))
+        h_at = frame(Vector((-r, 0.0, 0.0)), (-1.0, 0.0, 0.0), (0.0, -1.0, 0.0))
+        link = self.add(Panel(
+            f"{pf}.Link", pf, "panel", [rect(0.0, L, half)], asm_link, lever.name,
+            Hinge(h_at, h1, "PULL", dict(
+                var="p", uid=uid, fn=lambda q: link_angle(th_of(q)) - th_of(q),
+                expr=f"atan2({-low - top:.9g}+{r:.9g}*sin({A}),"
+                     f"{J}+{r:.9g}*cos({A}))-{A}")),
+            f"{lab}: link"))
+        link.outside = True
+        # the strip
+        strip = [[(a - lo, y) for a, y in rect(lo, hi, half)]]
+        for s in (s0 - travel - EAR_LONG, s0 + STRAP):  # the stops
+            for y0, y1 in ((-half - EAR_REACH, -half), (half, half + EAR_REACH)):
+                strip.append([(s - lo, y0), (s - lo + EAR_LONG, y0),
+                              (s - lo + EAR_LONG, y1), (s - lo, y1)])
+        self.add_piece(Piece(ps, f"{lab} strip", 1 + uid, (-lo, 0.0)))
+        under = self.add(Panel(f"{ps}.Strip", ps, "panel", strip, moving(M0), page,
+                               Hinge(M0 @ Fs, Fs, "SLIDE", slide), f"{lab}: pull strip"))
+        under.outside = True
+        self.soft.add(frozenset((link.name, under.name)))
         self._straps(uid, [(f"Strap{uid}", f"{lab} guide strap", s0, half + 0.5)], page, under,
                      lo, Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0)
         if notch:

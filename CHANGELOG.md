@@ -3,6 +3,8 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.25**: **Flip-over Flap** (Birmingham 94): a flap that swings right over, away from
+  the pull, worked through a slot by a lever and link.
 * **0.99.24**: **Slides through slits**: **Growing Picture** (Birmingham 87), which can start
   out of sight and appear (88), and **Venetian Blind** (93).
 * **0.99.23**: **Slide styles**: **Riding on Top** (Birmingham 89), a picture pulled along a

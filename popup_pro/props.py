@@ -2152,13 +2152,18 @@ class PopupMech(bpy.types.PropertyGroup):
         ("EXTEND", "Growing Picture", "Card comes out of a slit, so the picture grows, or "
          "appears out of nowhere"),
         ("BLINDS", "Venetian Blind", "Slats come out of slits and cover the picture band "
-         "by band with another")],
+         "by band with another"),
+        ("FLIP", "Flip-over Flap", "A flap that swings right over, away from the side the "
+         "strip is pulled")],
         default="WINDOW")
     slide_bands: IntProperty(name="Bands", default=4, min=2, max=8, update=_changed)
     slide_show: FloatProperty(name="Out at Rest", default=10.0, soft_min=-40.0,
                               soft_max=60.0, update=_changed,
                               description="How much is out of the slit before pulling "
                               "(below 0: it starts that far back, out of sight)")
+    slide_turn: FloatProperty(name="Turns", default=170.0, min=20.0, max=175.0,
+                              update=_changed, description="How far the flap swings, "
+                              "in degrees")
     slide_shape: EnumProperty(name="Window Shape", update=_changed, items=[
         ("RECT", "Rectangle", ""), ("CIRCLE", "Circle", "")], default="RECT")
     slide_w: FloatProperty(name="Window Width", default=30.0, min=4.0, soft_max=150.0,
@@ -2554,7 +2559,7 @@ class PopupMech(bpy.types.PropertyGroup):
                      collar_alternate=self.collar_alternate)
         elif self.kind == "PULLSLIDE":
             d.update(type="PULLSLIDE", side=self.side, x=self.x, slide_style=self.slide_style, slide_bands=self.slide_bands,
-                     slide_show=self.slide_show, slide_shape=self.slide_shape,
+                     slide_show=self.slide_show, slide_turn=self.slide_turn, slide_shape=self.slide_shape,
                      slide_w=self.slide_w, slide_h=self.slide_h, slide_dir=self.slide_dir,
                      slide_travel=self.slide_travel, slide_cols=self.slide_cols,
                      slide_rows=self.slide_rows, slide_gap=self.slide_gap, pull_out=self.pull_out,

@@ -68,7 +68,7 @@ def check(uid, tag):
     if R is None:
         bpy.ops.popup.build()
         R = build.rebuild(sc, force=True)
-    assert not st.warnings, (tag, [w.text for w in st.warnings])
+    assert not st.warnings, (tag, st.warnings)
     lay = build_layout(R)
     for t in (180.0, 150.0):
         for q in (0.0, 0.5, 1.0):

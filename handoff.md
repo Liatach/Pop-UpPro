@@ -82,6 +82,10 @@ look wrong.
   every band, not the book's stuck-on panels. Left in step 4: 86 (woven through,
   a different way of guiding 84), 91 (standing picture) and 92 (woven dissolve;
   the blind pulled sideways gives a similar effect).
+* 0.99.25: slide style FLIP (`_flip`), test `tests/test_flip_v9925.py`. Step 5 left: 101
+  (one flap then another: needs lost motion between strip and flap) and 102
+  (slides out from a mask then flips: a multi-creased linking strip). 98 gives the
+  same look already.
 * Kim reviewed plan step 9 (notes in the plan). Found while checking it: the
   Zig-zag (and probably Quadrilaterals) show the extra-lines panel but their
   `to_dict` branch sends no `lines`. Not fixed.

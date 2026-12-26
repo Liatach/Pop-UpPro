@@ -93,7 +93,7 @@ for side, way, style in (("R", "SIDE", "SLOT"), ("L", "SIDE", "SLOT"), ("R", "TO
         bpy.ops.popup.build()
         R = build.rebuild(sc, force=True)
     lay = build_layout(R)
-    assert not st.warnings, [w.text for w in st.warnings]
+    assert not st.warnings, st.warnings
     for t in (180.0, 150.0):
         for q in (0.0, 0.5, 1.0):
             e = rig_error(R, lay, uid, t, q)

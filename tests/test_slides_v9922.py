@@ -46,7 +46,7 @@ for i, a in enumerate(boxes):
         assert min(a[1], b[1]) - max(a[0], b[0]) < 1e-6 or \
             min(a[3], b[3]) - max(a[2], b[2]) < 1e-6, (a, b)
 bpy.ops.popup.build()
-assert not st.warnings, [w.text for w in st.warnings]
+assert not st.warnings, st.warnings
 m.slide_gap = 4.0
 assert any("runs into the next" in w for w in model().warnings), model().warnings
 

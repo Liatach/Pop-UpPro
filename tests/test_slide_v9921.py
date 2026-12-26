@@ -76,7 +76,7 @@ for side, way, x, y in (("R", "SIDE", 80.0, 100.0), ("L", "SIDE", 80.0, 100.0),
     a, b = M.marks[f"Slide{m.uid}"]
     assert abs((a[0][0] - b[0][0]) - travel) < 1e-6
     build.rebuild(sc, force=True) if st.rig is not None else bpy.ops.popup.build()
-    assert not st.warnings, [w.text for w in st.warnings]
+    assert not st.warnings, st.warnings
     assert f"pop_pull_{m.uid}" in st.rig
     print(f"{side} {way}: window cut, strip slides {travel:.0f} mm under it")
 

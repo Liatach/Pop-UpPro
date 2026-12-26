@@ -301,9 +301,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.25**: a pull flap that flips right over.
 * **0.99.24**: growing, appearing and venetian-blind slides.
 * **0.99.23**: slides through a slot: a riding picture and a knee.
-* **0.99.22**: several windows on one slide.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 
