@@ -3,6 +3,9 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.20**: **Quadrilaterals** (Birmingham 54-56): a box fold with
+  **Longer Sides** lies flat when the card shuts and stands out on a point
+  with it open flat.
 * **0.99.19**: **Page Turn** in the Movement Test: the card starts shut with
   one page on the table, opens, and shuts with the other, like turning a
   page.

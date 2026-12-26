@@ -63,8 +63,12 @@ look wrong.
   Window is no. 104 (p. 84), the Hub no. 103.
 * `docs/birmingham_plan.md`: the 58 book mechanisms still to do, by family, with a
   proposed order. Reviewed by Kim: step 1 dropped, steps 2 and 4-8 agreed, step 3
-  reviewed in the doc, step 9 being checked by Kim, 10-11 not decided. Next:
-  step 2 (quadrilaterals).
+  reviewed in the doc, step 9 being checked by Kim, 10-11 not decided.
+* 0.99.20 (plan step 2): quadrilaterals, `box_reach` / `_quad_box` in
+  `core/boxes.py`, test `tests/test_quad_v9920.py`. Left in step 2: 69 (a
+  small quadrilateral as a tube lid's support) and building 58's boat to
+  check the parts suffice. Nothing stands on a quadrilateral's folds yet.
+  Next after that: step 3 (the slide, see the plan's review).
 
 ## Found along the way (for Kim to decide)
 

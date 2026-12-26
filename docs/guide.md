@@ -1340,6 +1340,26 @@ Curved or irregular outlines work too: draw the cut with **Draw Cuts** from
 one fold to another. On a box layer, **Draw Creases** and **Draw Cuts** work
 on the card itself, over the box.
 
+### Quadrilaterals
+
+Birmingham 54-56. A box fold whose sides are longer than a plain one's: it
+still lies flat when the card shuts, but with the card open flat it stands
+out on a point. **Add > Quadrilateral**, or set **Longer Sides** on any glued
+box fold (0 makes it a plain box fold again).
+
+* **Width Left** and **Width Right** are where its glue lines are, out from
+  the fold. **Longer Sides** adds the same length to both of its sides, so
+  left glue line + left side = right glue line + right side (the book's
+  A + B = C + D) always holds. The panel shows the two sides' lengths.
+* Equal widths give the symmetrical one (no. 55).
+* Shut, it reaches out its two widths plus Longer Sides from the spine;
+  Checks says if that is past the page.
+* On a V-fold's crease (select the V-fold, or pick it in **Stands On**) the
+  V-fold lifts it clear of the page (no. 56).
+* Paste-ons, extra creases, cuts and openings work on its faces. Nothing
+  stands on its folds yet, and peaks, slant, arches, railings, rolled and
+  45° triangles are left to plain box folds.
+
 ### Parallelogram stand-ups
 
 See [Tutorial 5](https://www.youtube.com/watch?v=BvF15GfYwVc).

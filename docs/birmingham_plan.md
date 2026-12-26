@@ -3,7 +3,7 @@
 Numbers are the mechanism numbers
 in Duncan Birmingham's *Pop-Up! A Manual of Paper Mechanisms*.
 
-**Where we are:** 66 of 120 covered, 54 left (some of those partly there).
+**Where we are:** 69 of 120 covered, 51 left (some of those partly there).
 Judged from the book's diagrams against the guide, the Add menu and the code.
 "Covered" means the add-on can make it, not that it has been tried in card.
 
@@ -15,7 +15,7 @@ solving, **L** a new mechanism with rig, export, checks and tests.
 | Step | What | Nos. | Size | Why here |
 |---|---|---|---|---|
 | 1 | ~~Ready-made presets~~ dropped | 73, 11, 40, 30 | | Kim: the parts we have already make these |
-| 2 | Quadrilateral box | 54, 55, 56, 58, 69 | M | A basic building block, also needed by 72 |
+| 2 | Quadrilateral box (54-56 done in 0.99.20) | 54, 55, 56, 58, 69 | M | A basic building block, also needed by 72 |
 | 3 | Pull-strip slide (the base) | 84 | M | Everything in steps 4 to 7 builds on it |
 | 4 | More slides | 85, 88, 89, 90, 91, 87, then 86, 92, 93 | S to L | Biggest gap in the add-on |
 | 5 | More pull flaps | 94, 98, 101, 102 | M to L | Extends the Flap you have |
@@ -81,10 +81,7 @@ out with the card flat open.
 
 | No. | p. | What it is | Type | Now |
 |---|---|---|---|---|
-| 54 | 48 | Basic quadrilateral | Variant: box fold | Missing |
-| 55 | 48 | Symmetrical one | Variant: as 54 | Missing |
-| 56 | 48 | Quadrilateral lifted by a V-fold | Variant: 54 on a V-fold | Missing |
-| 58 | 49 | Boat: V-fold, box hull, quadrilateral sail | Combination | Sail missing |
+| 58 | 49 | Boat: V-fold, box hull, quadrilateral sail | Combination | Parts now there, not built as a boat |
 | 69 | 55 | Small quadrilateral holding up a box lid | Variant: tube's centre rib | Missing |
 
 ### Solid shapes
@@ -109,7 +106,7 @@ out with the card flat open.
 |---|---|---|---|---|
 | 70 | 56 | Aeroplane | Template | Needs building up |
 | 71 | 57 | Boat | Template | Needs building up |
-| 72 | 57 | Horse or other animal | Template | Needs step 2 |
+| 72 | 57 | Horse or other animal | Template | Quadrilateral now there |
 
 ### Pull-strip slides
 
@@ -172,7 +169,7 @@ stops, and the pivot's windows, are a start.
 
 ## Already covered (please shout if any of these is wrong)
 
-1–11, 13–18, 20–31, 34, 35, 37–42, 45, 49, 52, 53, 57, 59, 60, 65–68, 73–77,
+1–11, 13–18, 20–31, 34, 35, 37–42, 45, 49, 52–57, 59, 60, 65–68, 73–77,
 79–83, 95–97, 99, 100, 103, 104, 118. (11, 30, 40 and 73 on Kim's say-so: made
 by hand from existing parts, not tried here.)
 

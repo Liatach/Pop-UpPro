@@ -46,6 +46,15 @@ class BoxFolds:
                 self._angled_box(m, host)
                 return
 
+        e = float(m.get("box_reach", 0.0) or 0.0)
+        if e > 0.05:
+            if m.get("style") == "CUT" or getattr(host, "tower_top", None) is not None:
+                self.warn(f"{lab}: longer sides need a glued box fold (a box layer has no "
+                          f"spare paper, a tower's walls must match); made a plain box")
+            else:
+                self._quad_box(m, host, e)
+                return
+
         if m.get("style") == "CUT":  # cut into the host's paper (box layer)
             if not host.cut_ok:
                 self.warn(f"{lab}: a box layer must be cut across one fold of one "
@@ -552,6 +561,107 @@ class BoxFolds:
                 self.warn(f"{lab}: {'railing' if nm_ == 'rail' else nm_.replace('tri45', '45° triangles')} "
                           f"isn't made on an angled box fold")
                 break
+
+    def _quad_box(self, m, host, e):
+        """A quadrilateral (Birmingham 54-55): a box fold whose two sides are
+        both e longer than a parallelogram's. Glued a from the fold on the
+        left and b on the right, its sides are AC = b + e and CB = a + e, so
+        a + AC = b + CB (the book's A + B = C + D): it lies flat when the card
+        shuts and still stands out, on a point, with the card open flat."""
+        uid, lab = m["uid"], m["label"]
+        a, b = float(m["height"]), float(m["depth"])
+        y0, w = float(m["y"]), float(m["width"])
+        s1, s2 = b + e, a + e  # the sides: by tab A, by tab B
+        L_ = s1 + s2
+        if host.is_spine and a + b + e > self.W + 1e-6:
+            self.warn(f"{lab}: it reaches {a + b + e:.0f} mm out when shut, past the page "
+                      f"({self.W:.0f} mm)")
+        if y0 < -1e-6 or y0 + w > self.H + 1e-6:
+            self.warn(f"{lab}: runs past the top or bottom of the card")
+        ignored = [name for name, on in (
+            ("Peaks", int(m.get("peaks", 1) or 1) > 1),
+            ("Slant", abs(float(m.get("slant", 0.0) or 0.0)) > 0.05),
+            ("Rolled", bool(m.get("box_roll"))),
+            ("Arches", m.get("support") == "ARCHES"),
+            ("Railing", float(m.get("rail", 0.0) or 0.0) > 1e-6),
+            ("45° Triangles", (m.get("tri45") or "NONE") != "NONE")) if on]
+        if ignored:
+            self.warn(f"{lab}: not on a quadrilateral (yet): {', '.join(ignored)}")
+
+        def apex(t):
+            """The glue folds' points A and B on the two pages and the top
+            fold C: s1 from A and s2 from B, on the far side of AB."""
+            S, l, r, Y, nl, nr = host.dirs(t)
+            A_, B_ = S + a * l + y0 * Y, S + b * r + y0 * Y
+            d = B_ - A_
+            D = d.length
+            if D < 1e-9:  # (equal sides, shut)
+                return A_, B_, A_ + s1 * l, Y
+            u = d / D
+            x = (s1 * s1 - s2 * s2 + D * D) / (2.0 * D)
+            return A_, B_, A_ + x * u + side * math.sqrt(max(0.0, s1 * s1 - x * x)) * \
+                Y.cross(u), Y
+
+        # which way round A to B the top fold goes: between the pages
+        S, l, r, Y, nl, nr = host.dirs(self.t_ref)
+        side = 1.0 if Y.cross((b * r - a * l).normalized()).dot(
+            l + r + 0.01 * (nl + nr)) >= 0 else -1.0
+
+        t_ = min(float(m.get("tab", 12.0)), a, b)
+        if float(m.get("tab", 12.0)) > min(a, b) + 1e-6:
+            self.warn(f"{lab}: glue tabs shortened to {t_:.0f} mm to stay hidden")
+        base = piece = f"Box{uid}"
+        self.add_piece(Piece(piece, lab, 1 + uid, (0.0, w / 2)))
+        ch = min(0.3 * t_, 0.25 * w)
+        lift1, lift2 = host.lift
+        out_ = m.get("tab_side", "IN") == "OUT"
+
+        def asm_tabA(t):
+            S, l, r, Y, nl, nr = host.dirs(t)
+            return frame(S + a * l + y0 * Y + lift1 * TAB_LIFT * nl, -l if out_ else l, Y)
+
+        def asm_ac(t):
+            A_, B_, C_, Y = apex(t)
+            return frame(A_, (C_ - A_).normalized(), Y)
+
+        def asm_cb(t):
+            A_, B_, C_, Y = apex(t)
+            u = (B_ - C_).normalized()
+            return frame(C_ - s1 * u, u, Y)
+
+        def asm_tabB(t):
+            S, l, r, Y, nl, nr = host.dirs(t)
+            up = y0 * Y + lift2 * TAB_LIFT * nr
+            if out_:
+                return frame(S + (b - L_) * r + up, r, Y)
+            return frame(S + (b + L_) * r + up, -r, Y)
+
+        self.add(Panel(f"{base}.TabA", piece, "tab", [[(-t_, ch), (0, 0), (0, w),
+                                                       (-t_, w - ch)]],
+                       asm_tabA, host.p1, None, f"{lab}: tab A"))
+        hf = hinge_frame_2d((0, 0), (0, 1))
+        ac = self.add(Panel(f"{base}.AC", piece, "panel", [[(0, 0), (s1, 0), (s1, w), (0, w)]],
+                            asm_ac, host.p1,
+                            Hinge(host.T1 @ hinge_frame_2d((-a, y0), (0, 1)), hf, "TABLE"),
+                            f"{lab}: side by tab A"))
+        th = float(self.card.get("thickness", 0.0) or 0.0)
+        ac.lift = (TAB_LIFT + 2.0 * th + 0.05 if th > 0 else 2.0 * TAB_LIFT) * lift1
+        hc = hinge_frame_2d((s1, 0), (0, 1))
+        self.add(Panel(f"{base}.CB", piece, "panel", [[(s1, 0), (L_, 0), (L_, w), (s1, w)]],
+                       asm_cb, ac.name, Hinge(hc, hc, "TABLE"), f"{lab}: side by tab B"))
+        self.add(Panel(f"{base}.TabB", piece, "tab",
+                       [[(L_, 0), (L_ + t_, ch), (L_ + t_, w - ch), (L_, w)]],
+                       asm_tabB, host.p2, None, f"{lab}: tab B"))
+        # extra creases, cuts and doors: X across from the top fold C
+        self.line_frames[uid] = (piece, lambda q: (q[0] - s1, q[1]), (-s1, s2, 0.0, w))
+        from .folds import build as fold_build, expand
+        names = [f"{base}.AC", f"{base}.CB"]
+        doors = self._door_lines(piece, names, True)
+        if m.get("lines") or doors:
+            fold_build(self, piece, names, lab,
+                       expand(m.get("lines"), lambda p: (s1 + p[0], p[1]),
+                              lambda p: (p[0], w - p[1])) + doors,
+                       base, float(m.get("pleat", 0.0) or 0.0))
 
     def _rail(self, m, host, base, a, b, y0, w, k, rail, single):
         """A balcony's railing: a strip stuck flat on the outside of a box

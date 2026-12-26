@@ -407,6 +407,10 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                         hm["type"] in ("VFOLD", "ZIGZAG", "QUADS") and fold != "V":
                     self.warn(f"{m['label']}: {hm['label']} has no glue folds to stand on "
                               f"(its halves aren't glued along a line); put it on the crease")
+                elif hm is not None and hm["type"] == "BOX" and \
+                        float(hm.get("box_reach", 0.0) or 0.0) > 0.05:
+                    self.warn(f"{m['label']}: nothing stands on a quadrilateral's folds "
+                              f"yet ({hm['label']}); paste-ons can go on its faces")
                 elif hm is not None and hm["uid"] in self.placed and hm["type"] == "BOX":
                     # the box is there; the fold asked for isn't
                     if abs(float(hm.get("fan_angle", 0.0) or 0.0)) > 0.05:

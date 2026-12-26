@@ -229,9 +229,10 @@ def crease_only(m):
 
 
 def is_angled(m, mechs):
-    """A box fold built with angled glue lines (it has no folds to stand on).
-    A tower's Glue Angle is ignored, so a tower isn't one."""
-    if m.kind != "BOX" or abs(m.fan_angle) <= 0.05:
+    """A box fold built with angled glue lines, or with longer sides (a
+    quadrilateral): it has no folds to stand on. A tower ignores both, so a
+    tower isn't one."""
+    if m.kind != "BOX" or (abs(m.fan_angle) <= 0.05 and (m.box_reach <= 0.05 or m.strap)):
         return False
     host = next((h for h in mechs if h.uid == m.host_uid), None) if m.host_uid else None
     return not (host is not None and host.kind == "TUBE" and m.wall.startswith("K"))
@@ -2134,6 +2135,12 @@ class PopupMech(bpy.types.PropertyGroup):
                          "the card is shut (degrees), alternating mountain and valley, as if "
                          "pre-folded. They open out flat with the card. 0: they fold only as "
                          "far as they must")
+    box_reach: FloatProperty(name="Longer Sides", default=0.0, min=0.0, soft_max=100.0,
+                             precision=1, update=_changed,
+                             description="Box fold: make both sides this much longer than a "
+                             "plain box fold's (a quadrilateral): it still lies flat when the "
+                             "card shuts, and stands out on a point with the card open. "
+                             "0: a plain box fold")
     fan_angle: FloatProperty(name="Angled Glue Lines", default=0.0, min=-60.0, max=60.0,
                              precision=1, update=_changed,
                              description="Box fold: turn its glue lines (degrees), mirrored "
@@ -2575,6 +2582,8 @@ class PopupMech(bpy.types.PropertyGroup):
                      width=self.width, height=self.height,
                      depth=self.height if (self.strap and self.kind == "BOX") else self.depth,
                      slant=self.slant, fan_angle=self.fan_angle if self.kind == "BOX" else 0.0,
+                     box_reach=self.box_reach if self.kind == "BOX" and not self.strap
+                     else 0.0,
                      fan_creases=self.fan_creases, fan_crease=self.fan_crease,
                      peaks=self.peaks if self.kind == "BOX" else 1,
                      tab_side=self.tab_side, box_roll=self.box_roll,

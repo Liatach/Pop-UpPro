@@ -277,8 +277,9 @@ Sunflower is a good way to make them.
   the next, into scissor mechanisms.
 * **Arm behind a mask, continued**: a mask of its own shape cut from the
   page in front.
-* **Zig-zags and quadrilaterals, continued**: slanted fold lines, boxes
-  cut into the faces, and a quadrilateral lifted on a V-fold.
+* **Zig-zags and quadrilaterals, continued**: slanted fold lines and boxes
+  cut into the faces; pop-ups on a quadrilateral's folds, and a small
+  quadrilateral holding up a box lid.
 * **Flaps, continued**: flaps lifting in
   turn from one pull (a delayed double action); flaps that slide into view
   and then flip over; pop-ups cut from the paper in a flap's gully.
@@ -297,9 +298,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.20**: quadrilaterals: box folds that stand out on a point.
 * **0.99.19**: a page turn in the movement test.
 * **0.99.18**: windows at their own distances; a thumb notch.
-* **0.99.17**: windows round a wheel behind the page; a wavy edge.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

@@ -153,6 +153,7 @@ class POPUP_MT_add(bpy.types.Menu):
         self._adds(one, "Box folds:", (
             ("Box Fold / Strap (glued strip)", "BOX"),
             ("Box Fold (angled glue lines)", "BOX", "ANGLED"),
+            ("Quadrilateral (box fold, longer sides)", "BOX", "QUAD"),
             ("Turning Disc (on a box fold)", "BOX", "DISC"),
             ("Turning Wheels (on a box fold)", "BOX", "WHEELS"),
             ("Box Layer (cut in)", "BOXCUT"), ("Stand-up (parallelogram)", "STANDUP"),
@@ -1342,17 +1343,24 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         if tower:  # up a tube's inside corner
             _tower_top(col, m)
         angled = m.kind == "BOX" and not tower and not joint and abs(m.fan_angle) > 0.05
+        quad = m.kind == "BOX" and not tower and not angled and not m.strap \
+            and m.box_reach > 0.05
+        if m.kind == "BOX" and not tower and not angled and not m.strap:
+            col.prop(m, "box_reach")
+            if quad:
+                col.label(text=f"Sides: {m.depth + m.box_reach:.0f} left, "
+                          f"{m.height + m.box_reach:.0f} right (mm)")
         if m.kind == "BOX" and not tower and not joint:
             col.prop(m, "fan_angle")
             if angled:
                 col.prop(m, "fan_creases")
                 col.prop(m, "fan_crease")
-        if m.kind in ("BOX", "BOXCUT") and not tower and not angled:
+        if m.kind in ("BOX", "BOXCUT") and not tower and not angled and not quad:
             col.prop(m, "slant")
         if m.kind == "BOX" and not tower and not angled and not joint and m.peaks <= 1 \
-                and abs(m.slant) < 1e-6:
+                and abs(m.slant) < 1e-6 and not quad:
             col.prop(m, "box_roll")
-        if m.kind == "BOX" and not tower and not angled:
+        if m.kind == "BOX" and not tower and not angled and not quad:
             col.prop(m, "peaks")
             if m.peaks <= 1:
                 col.prop(m, "support")
@@ -1361,7 +1369,8 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
                 col.prop(m, "rail")
                 if m.rail > 0:
                     col.prop(m, "rail_open")
-        if m.kind in ("BOX", "BOXCUT") and not tower and not joint and not angled:
+        if m.kind in ("BOX", "BOXCUT") and not tower and not joint and not angled \
+                and not quad:
             col.prop(m, "tri45")
             if m.tri45 != "NONE":
                 col.prop(m, "tri_size")

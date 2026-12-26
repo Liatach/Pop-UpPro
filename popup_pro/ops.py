@@ -232,6 +232,8 @@ class POPUP_OT_add(bpy.types.Operator):
             return self.done(context, st, uid)
         if self.kind == "BOX" and self.variant == "ANGLED" and not self.host:
             _as_angled(st, m)
+        if self.kind == "BOX" and self.variant == "QUAD":
+            _as_quad(st, m)
         if self.kind == "BOX" and self.variant in ("DISC", "WHEELS"):
             _as_disc(st, m, self.variant == "WHEELS")
         if self.kind == "TUBE" and self.variant in ("LOOP", "FACE"):
@@ -377,6 +379,15 @@ def _as_angled(st, m):
     st["live"] = False
     m.fan_angle = 20.0
     m.label = unique_label(st.mechs, "Angled box fold", m)
+    st["live"] = was
+
+
+def _as_quad(st, m):
+    """A quadrilateral: a box fold with longer sides (Birmingham 54)."""
+    was = st.live
+    st["live"] = False
+    m.box_reach = 20.0
+    m.label = unique_label(st.mechs, "Quadrilateral", m)
     st["live"] = was
 
 
