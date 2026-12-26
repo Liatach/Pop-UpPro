@@ -1,9 +1,9 @@
 # Birmingham book: what's left, and an order to build it
 
-For review. Nothing here has been built yet. Numbers are the mechanism numbers
+Numbers are the mechanism numbers
 in Duncan Birmingham's *Pop-Up! A Manual of Paper Mechanisms*.
 
-**Where we are:** 62 of 120 covered, 58 left (some of those partly there).
+**Where we are:** 66 of 120 covered, 54 left (some of those partly there).
 Judged from the book's diagrams against the guide, the Add menu and the code.
 "Covered" means the add-on can make it, not that it has been tried in card.
 
@@ -14,27 +14,42 @@ solving, **L** a new mechanism with rig, export, checks and tests.
 
 | Step | What | Nos. | Size | Why here |
 |---|---|---|---|---|
-| 1 | Ready-made presets | 73, 11, 40, 30 | S | The parts already exist |
+| 1 | ~~Ready-made presets~~ dropped | 73, 11, 40, 30 | | Kim: the parts we have already make these |
 | 2 | Quadrilateral box | 54, 55, 56, 58, 69 | M | A basic building block, also needed by 72 |
-| 3 | Pull-strip slide (the base) | 84 | L | Everything in steps 4 to 7 builds on it |
+| 3 | Pull-strip slide (the base) | 84 | M | Everything in steps 4 to 7 builds on it |
 | 4 | More slides | 85, 88, 89, 90, 91, 87, then 86, 92, 93 | S to L | Biggest gap in the add-on |
 | 5 | More pull flaps | 94, 98, 101, 102 | M to L | Extends the Flap you have |
 | 6 | Strip-driven pivots and arms | 108, 105, 106, 107, 110, 109, 111, 112, 113 | M to L | Pivots plus the strip from step 3 |
-| 7 | Page-driven strips and layers | 116, 119, 120, 117 | M to L | 116 works from the page turn, with no pulling |
+| 7 | Page-driven strips and layers | 116, 119, 120, 117 | L | Needs a curved pull strip, with a fair bit of geometry to work cleanly (Kim) |
 | 8 | Slots | 61, 64, 62, 63 | M | Extends Slotted Piece and Flapping Arms |
 | 9 | V-fold and box fold extras | 12, 43, 44, 36, 47, 46, 48, 50, 51, 32, 33 | S to M | Small gains, any order |
 | 10 | Model templates | 70, 71, 72 | M | Combinations to show off, not new mechanisms |
 | 11 | Needs bending paper | 19, 78, 114, 115 | L | A different kind of solving, so leave until last |
 
-**For you to decide**
+**Agreed so far:** step 1 dropped; steps 2 and 4 to 8 as listed; step 3
+reviewed below. Step 9 is with Kim. Still open: whether to do the model
+templates (step 10) and whether bending paper (step 11) is worth attempting.
 
-1. Pull-strips early (as above) or the fold-only work (steps 8 and 9) first?
-   Fold-only is lower risk. Pull-strips add far more.
-2. Do you want the model templates (step 10) at all?
-3. Is step 11 worth attempting, or should it be dropped from the roadmap?
+### Step 3 review: what a slide can reuse
 
-Before step 4 goes far, I'd make 84 up in real card. Fit and friction decide
-whether a slide works, and the checks can't fully judge that.
+The 0.99 work covers most of the hardware of mechanism 84, but nothing yet
+slides on its own.
+
+| Part of mechanism 84 | Already have | Still to do |
+|---|---|---|
+| Strip running under the page, moved by a Pull slider and keyframes | Pull-tab Flap | A strip with no flap on it |
+| Sleeve holding the strip | Flap's guide strap | Place it for a slide |
+| Stop tab | Flap's ears | Set the travel directly |
+| Window cut in the page, three shapes | Pivot behind the page | Put it along a straight strip |
+| Thumb notch in the page edge | Pivot | Reuse |
+| Two pictures on the strip | Art on any piece | Mark on the print where each sits under the window |
+| Strip comes up through a slit near the edge | No: ours sticks out past the edge | Add as a choice |
+| Strip folded double so it won't buckle | No | Add to the layout and export |
+| Backing sheet to hide the works | No | Optional extra piece |
+
+So step 3 is medium, not large. I'd still make one up in real card before
+step 4: fit and friction decide whether a slide works, and the checks can't
+fully judge that.
 
 ## Left to do, by family
 
@@ -44,12 +59,9 @@ whether a slide works, and the checks can't fully judge that.
 
 | No. | p. | What it is | Type | Now |
 |---|---|---|---|---|
-| 11 | 19 | Jaw planes folding forwards (angle over 90°) | Variant: Jaw creases | By hand, preset is fixed |
 | 12 | 19 | A bite out of the jaw planes | Variant: Bite + Jaw | Missing |
-| 30 | 30 | Lopsided mouth from two pieces | Variant: asymmetric V-fold | Probably by hand, untried |
 | 32 | 32 | Swivelling muzzle with several creases | Variant: asymmetric V-fold + creases | Maybe by hand, untried |
 | 33 | 33 | The same taken to three tiers | Variant: as 32 | Maybe by hand, untried |
-| 40 | 39 | Very flat V-fold lifting others mid-page | Variant: V-fold in front of a half | Probably by hand, untried |
 | 43 | 41 | Arms on small parallelograms behind a figure | Variant: stand-up on a V-fold | Partly |
 | 44 | 41 | The same on an M-fold | Variant: as 43 | Partly |
 
@@ -98,12 +110,6 @@ out with the card flat open.
 | 70 | 56 | Aeroplane | Template | Needs building up |
 | 71 | 57 | Boat | Template | Needs building up |
 | 72 | 57 | Horse or other animal | Template | Needs step 2 |
-
-### Simple 45° arm
-
-| No. | p. | What it is | Type | Now |
-|---|---|---|---|---|
-| 73 | 58 | Picture swung by a small 45° double triangle | Variant: V-fold at 45° + paste-on | By hand |
 
 ### Pull-strip slides
 
@@ -166,8 +172,9 @@ stops, and the pivot's windows, are a start.
 
 ## Already covered (please shout if any of these is wrong)
 
-1–10, 13–18, 20–29, 31, 34, 35, 37–39, 41, 42, 45, 49, 52, 53, 57, 59, 60,
-65–68, 74–77, 79–83, 95–97, 99, 100, 103, 104, 118.
+1–11, 13–18, 20–31, 34, 35, 37–42, 45, 49, 52, 53, 57, 59, 60, 65–68, 73–77,
+79–83, 95–97, 99, 100, 103, 104, 118. (11, 30, 40 and 73 on Kim's say-so: made
+by hand from existing parts, not tried here.)
 
 Of these, 97 and 99 are made with a flap that lifts towards the pull. The
 book uses the flip-away flap (94) there.

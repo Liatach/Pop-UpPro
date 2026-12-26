@@ -62,7 +62,9 @@ look wrong.
   It's images only, and the PDF page is the printed page + 1. The Rotating
   Window is no. 104 (p. 84), the Hub no. 103.
 * `docs/birmingham_plan.md`: the 58 book mechanisms still to do, by family, with a
-  proposed order. Waiting for the user to review; build nothing from it before then.
+  proposed order. Reviewed by Kim: step 1 dropped, steps 2 and 4-8 agreed, step 3
+  reviewed in the doc, step 9 being checked by Kim, 10-11 not decided. Next:
+  step 2 (quadrilaterals).
 
 ## Found along the way (for Kim to decide)
 
