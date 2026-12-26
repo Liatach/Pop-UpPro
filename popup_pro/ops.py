@@ -212,6 +212,8 @@ class POPUP_OT_add(bpy.types.Operator):
             _flap_variant(st, m, self.variant)
         if self.kind == "VFOLD" and self.variant == "ASYM":
             _as_asymmetric(st, m)
+        if self.kind == "VFOLD" and self.variant == "PYRAMID":
+            m.shape = "PYRAMID"
         if self.kind == "BOX" and self.variant == "STRAP":
             _as_strap(st, m)
         if self.kind == "ROOF" and self.variant == "VALLEY":

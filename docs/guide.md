@@ -1128,6 +1128,14 @@ swings it from one side to the other, upright half way, and against the pull.
 how far below the slit the strip runs (nearer swings further). In card, cut a
 hole in a tongue on the strip and pass the arm's tabbed end through it.
 
+### Pyramid on a V
+
+**Add > Pyramid on a V** (or a V-fold's **Shape**: Pyramid) is Birmingham 50: a
+four-sided pyramid glued down by two neighbouring sides along a V. **Glue
+Length** is a side of its base, **Fold Length** an edge from base to tip: short
+edges give a squat pyramid, long ones a tall one. **Glue Angle** 45° keeps the
+base square. One tab at the back joins it up.
+
 ### Pivots
 
 A **Pivot** is a disc of card turning on a face: pick what it's **On** (the

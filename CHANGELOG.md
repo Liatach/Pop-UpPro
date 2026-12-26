@@ -3,6 +3,8 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.27**: **Pyramid on a V** (Birmingham 50): a four-sided pyramid glued by two
+  neighbouring sides.
 * **0.99.26**: **Waving Arm** (Birmingham 108): an arm pivoting at a slit, worked by the pull
   strip.
 * **0.99.25**: **Flip-over Flap** (Birmingham 94): a flap that swings right over, away from

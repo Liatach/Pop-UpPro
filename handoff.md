@@ -88,6 +88,8 @@ look wrong.
   same look already.
 * 0.99.26: plan step 6 started: slide style WAVE (`_wave`), test `tests/test_wave_v9926.py`.
   110 (rocking on a hub) moves the same way but is built with a hub: not done.
+* 0.99.27: plan step 9: V-fold shape PYRAMID (`_pyramid_back`), test
+  `tests/test_pyramid_v9927.py`.
 * Kim reviewed plan step 9 (notes in the plan). Found while checking it: the
   Zig-zag (and probably Quadrilaterals) show the extra-lines panel but their
   `to_dict` branch sends no `lines`. Not fixed.

@@ -213,6 +213,94 @@ class VFolds:
                                          other=other, uo=uo)),
                               label))
 
+    def _pyramid_back(self, base, piece, lab, GL, GR, Q, t_):
+        """The far two faces of a pyramid on a V (Birmingham 50). The V's two
+        triangles are the glued faces; a face hinges off the sloping edge of
+        each, and the two meet at the back, joined by a tab. Their shared
+        corner is free: it's where the two faces' edges can still meet."""
+        L, R = self.panels[f"{base}.HalfL"], self.panels[f"{base}.HalfR"]
+
+        def at(p, x):
+            return p @ Vector((x[0], x[1], 0.0))
+
+        def corners(t):
+            a, b = L.asm(t), R.asm(t)
+            return at(a, GL), at(b, GR), at(a, Q), at(a, (0.0, 0.0))
+
+        # as it stands at full opening: the fourth corner, on the page
+        P1, P3, A, P0 = corners(self.tmax)
+        P2 = P1 + P3 - P0
+        s1, s3, e = (P2 - P1).length, (P2 - P3).length, (P2 - A).length
+
+        def corner(t):
+            P1, P3, A, P0 = corners(max(t, 0.5))  # (P1 and P3 meet when shut)
+            d = (P3 - P1).length
+            ex = (P3 - P1) / d
+            i = ex.dot(A - P1)
+            ey = (A - P1 - i * ex).normalized()
+            ez = ex.cross(ey)
+            j = ey.dot(A - P1)
+            x = (s1 * s1 - s3 * s3 + d * d) / (2.0 * d)
+            y = (s1 * s1 - e * e + i * i + j * j) / (2.0 * j) - (i / j) * x
+            z = math.sqrt(max(0.0, s1 * s1 - x * x - y * y))
+            if ez.dot(P0 - P1) > 0:
+                z = -z
+            return P1 + x * ex + y * ey + z * ez, (P1, P3, A)
+
+        def net(G, far):
+            """The free corner in the pattern: e from the apex, far from the
+            glued edge's end, away from the V point."""
+            d = Vector((G[0] - Q[0], G[1] - Q[1]))
+            D = d.length
+            x = (e * e - far * far + D * D) / (2.0 * D)
+            h = math.sqrt(max(0.0, e * e - x * x))
+            u = d / D
+            n = Vector((-u.y, u.x))
+            if n.dot(Vector((-Q[0], -Q[1]))) > 0:
+                n = -n
+            p = Vector((Q[0], Q[1])) + x * u + h * n
+            return (p.x, p.y)
+
+        def flat(o, x, y):
+            """Frame of a flat triangle: at o, x along o to x, y towards y."""
+            return frame(o, x - o, y - o)
+
+        faces = {}
+        for side, G, far, half in (("L", GL, s1, L), ("R", GR, s3, R)):
+            F = net(G, far)
+            pat = flat(Vector((Q[0], Q[1], 0)), Vector((G[0], G[1], 0)),
+                       Vector((F[0], F[1], 0))).inverted()
+
+            def asm(t, pat=pat, left=side == "L"):
+                P2, (P1, P3, A) = corner(t)
+                return flat(A, P1 if left else P3, P2) @ pat
+
+            hf = hinge_frame_2d(G, (Q[0] - G[0], Q[1] - G[1]))
+            poly = ccw([G, Q, F])
+            faces[side] = (self.add(Panel(f"{base}.Back{side}", piece, "panel", [poly], asm,
+                                          half.name, Hinge(hf, hf, "TABLE"),
+                                          f"{lab}: back face")), F)
+        # a tab along the left back face's free edge, inside the right one
+        (bl, FL), (br, _FR) = faces["L"], faces["R"]
+        q, f = Vector((Q[0], Q[1], 0)), Vector((FL[0], FL[1], 0))
+        u = (f - q).normalized()
+        out = Vector((-u.y, u.x, 0))
+        if out.dot(Vector((GL[0], GL[1], 0)) - q) > 0:
+            out = -out
+        t_ = min(t_, 0.3 * (f - q).length)
+        a, b = q + u * t_, f - u * t_
+        poly = ccw([(q.x, q.y), (f.x, f.y), ((b + out * t_).x, (b + out * t_).y),
+                    ((a + out * t_).x, (a + out * t_).y)])
+        pat = flat(q, f, q + out).inverted()
+
+        def asm_tab(t):
+            P2, (P1, P3, A) = corner(t)
+            return flat(A, P2, P3) @ pat
+
+        self.add(Panel(f"{base}.BackTab", piece, "tab", [poly], asm_tab, br.name, None,
+                       f"{lab}: tab joining the back"))
+        self.soft.add(frozenset((bl.name, br.name)))
+
     def _vfold(self, m, host):
         uid = m["uid"]
         lab = m["label"]
@@ -223,6 +311,16 @@ class VFolds:
             lift = next((x for x in self.mechs if x["uid"] == m.get("host")), None)
             if lift is not None and lift.get("type") == "VFOLD":
                 yP = float(lift["height"])
+        if m.get("shape") == "PYRAMID":
+            # four equal triangles: the base side along each glue line, the
+            # edge up the crease; the piece's angle follows from the two
+            s_, l_ = float(m["glue"]), float(m["height"])
+            if s_ > 1.6 * l_:
+                self.warn(f"{lab}: a base {s_:.0f} mm a side needs edges longer than "
+                          f"{s_ / 1.6:.0f} mm")
+                l_ = s_ / 1.6
+            beta = math.degrees(math.acos(0.5 * s_ / l_))
+            m = dict(m, height=l_, alpha_l=beta, alpha_r=beta, glue_r=s_)
         phl, phr = math.radians(m["phi_l"]), math.radians(m["phi_r"])
         all_, alr = math.radians(m["alpha_l"]), math.radians(m["alpha_r"])
         g, Lc, t_ = float(m["glue"]), float(m["height"]), float(m["tab"])
@@ -262,11 +360,11 @@ class VFolds:
         if shape == "ZIGZAG":
             self._zigzag(m, host)
             return
-        if shape in ("TRI", "BEAK_L"):
+        if shape in ("TRI", "BEAK_L", "PYRAMID"):
             halfL = [(0, 0), Q, GL]
         else:
             halfL = [(0, 0), Q, (GL[0], GL[1] + Lc), GL]
-        if shape in ("TRI", "BEAK_R"):
+        if shape in ("TRI", "BEAK_R", "PYRAMID"):
             halfR = [(0, 0), GR, Q]
         else:
             halfR = [(0, 0), GR, (GR[0], GR[1] + Lc), Q]
@@ -362,6 +460,8 @@ class VFolds:
         self._half(f"{base}.HalfR", piece, halfR, (0, 0), uRp, (0, 1), "R", base,
                    f"{lab}: right half")
         self.match_lift(f"{base}.HalfL", f"{base}.HalfR")
+        if shape == "PYRAMID":
+            self._pyramid_back(base, piece, lab, GL, GR, Q, t_)
         on_top = bool(m.get("on_top"))
         for side, poly, T, _ in tabs:
             parent, Tp = (host.p1, host.T1) if side == "L" else (host.p2, host.T2)

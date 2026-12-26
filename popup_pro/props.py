@@ -1161,6 +1161,7 @@ def _round_changed(self, context):
 
 
 SHAPE_NAMES = {"QUAD": "V-fold", "TRI": "Beak", "BEAK_L": "Beak", "BEAK_R": "Beak",
+               "PYRAMID": "Pyramid on a V",
                "FAN": "Fan", "M": "M-fold", "ZIGZAG": "Zig-zag"}
 
 
@@ -1223,6 +1224,9 @@ def _shape_changed(self, context):
                 # standing well up, opening flat: A 80, B 60, C = D 120, E = F 60
                 self.m_d, self.m_e, self.m_free = 120.0, 60.0, False
                 _settle_m(self, st)
+            elif self.shape == "PYRAMID":
+                self.symmetric, self.phi_l = True, 45.0
+                self.glue = self.height = 40.0
             elif self.shape == "ZIGZAG":
                 # glue lines running down and out, the walls a way out on them
                 self.phi_l, self.symmetric = 120.0, True
@@ -1533,6 +1537,8 @@ class PopupMech(bpy.types.PropertyGroup):
         ("ZIGZAG", "Zig-zag", "Square creases instead of a V. The glue "
          "lines' walls stand up off the page and faces zig-zag in to a centre crease: one "
          "face each side juts like a V, more make a concertina"),
+        ("PYRAMID", "Pyramid", "A four-sided pyramid glued by two neighbouring sides: "
+         "Glue Length is the base's side, Fold Length its edges"),
         ("M", "M-fold", "The V-fold's halves go on past a crease into "
          "an outer panel each side. Only the outer panels are glued down; the halves "
          "between them ride up on their creases. The centre crease takes other "

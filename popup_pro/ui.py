@@ -147,6 +147,7 @@ class POPUP_MT_add(bpy.types.Menu):
         one.label(text="On the Card's Fold", icon="MOD_TRIANGULATE")
         self._adds(one, "V-folds:", (
             ("V-fold", "VFOLD"), ("V-fold (asymmetric)", "VFOLD", "ASYM"),
+            ("Pyramid on a V", "VFOLD", "PYRAMID"),
             ("V-fold Platform (stacks)", "VPLAT"),
             ("Mouth (cut in)", "MOUTH"), ("Jack in the Box (on a V-fold)", "JACK"),
             ("Multiple Quadrilaterals (angled strips)", "QUADS")))
@@ -1315,6 +1316,8 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
             d = m.to_dict()
             col.label(text=f"Piece angles {d['alpha_l']:.0f}° L, {d['alpha_r']:.0f}° R; "
                       f"leans {'right' if m.phi_r > m.phi_l else 'left'}", icon="INFO")
+        elif m.shape == "PYRAMID":
+            col.label(text="Glue Length: a base side. Fold Length: an edge", icon="INFO")
         else:
             col.prop(m, "alpha_l", text="Piece Angle" if m.symmetric else "Piece Angle L")
             if not m.symmetric:
