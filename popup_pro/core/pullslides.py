@@ -59,6 +59,9 @@ class PullSlides:
         if m.get("slide_style", "WINDOW") == "FLIP":
             self._flip(m)
             return
+        if m.get("slide_style", "WINDOW") == "WAVE":
+            self._wave(m)
+            return
         if m.get("slide_style", "WINDOW") != "WINDOW":
             self._slot_slide(m)
             return
@@ -633,6 +636,139 @@ class PullSlides:
                      lo, Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0)
         if notch:
             self._slide_notch(page, C + E * pdir, pdir, side, notch, lab)
+        self.slides[uid] = dict(label=lab, travel=travel)
+
+    def _wave(self, m):
+        """Birmingham 108: an arm that pivots where it comes through a slit,
+        its tail under the page caught on the strip, so it waves as the strip
+        is pulled: upright half way, and the other way to the pull."""
+        uid, lab = m["uid"], m["label"]
+        W, H = self.W, self.H
+        left = m.get("side", "R") == "L"
+        page = "Page.L" if left else "Page.R"
+        cx, cy = (-float(m["x"]) if left else float(m["x"])), float(m["y"])
+        way = m.get("slide_dir", "SIDE")
+        pdir = {"SIDE": Vector((-1.0 if left else 1.0, 0.0, 0.0)),
+                "TOP": Vector((0.0, 1.0, 0.0)), "BOTTOM": Vector((0.0, -1.0, 0.0))}[way]
+        side = Z.cross(pdir)
+        # the arm points up the page, or for a strip going up or down, out
+        u = Vector((0.0, 1.0, 0.0)) if way == "SIDE" else \
+            Vector((-1.0 if left else 1.0, 0.0, 0.0))
+        sign = 1.0 if u.dot(side) > 0.0 else -1.0
+        across = u.cross(Z)
+        w = max(6.0, float(m.get("slide_w", 30.0)))
+        length = max(10.0, float(m.get("slide_h", 30.0)))
+        d = max(8.0, float(m.get("slide_reach", 20.0)))  # (pivot to strip)
+        travel = float(m.get("slide_travel", 0.0) or 0.0) or d
+        C = Vector((cx, cy, 0.0))  # (the slit)
+        E, back = {"SIDE": (W - abs(cx), abs(cx)), "TOP": (H - cy, cy),
+                   "BOTTOM": (cy, H - cy)}[way]
+        x0, x1 = (-W, 0.0) if left else (0.0, W)
+
+        def on_page(p):
+            return x0 - 1e-6 <= p.x <= x1 + 1e-6 and -1e-6 <= p.y <= H + 1e-6
+
+        c = travel / d
+        th0 = math.atan(-0.5 * c)
+        thm = -th0
+
+        def angle(q):
+            return sign * math.atan(c * (q - 0.5))
+
+        half = max(5.0, min(8.0, d - 4.0))  # (the strip)
+        tail_w = min(w, 10.0)
+        reach = d / math.cos(thm) + 4.0  # (the tail, long enough to stay on the strip)
+        slot = 0.5 * w / math.cos(thm) + 1.0
+        if d < half + 3.0:
+            self.warn(f"{lab}: its strip is too near the slit")
+        tips = [C + length * (u * math.cos(a) + Z.cross(u) * math.sin(a)) + k * 0.5 * w * across
+                for a in (angle(0.0), angle(1.0)) for k in (-1.0, 1.0)]
+        if not all(on_page(p) for p in tips):
+            self.warn(f"{lab}: waving, the arm reaches off its page")
+        ends = [C - reach * u, C - (d + half + GLUE_END) * u]
+        if not all(on_page(p) for p in ends):
+            self.warn(f"{lab}: its works below the slit run off the page; move it in")
+        if not on_page(C + slot * across) or not on_page(C - slot * across):
+            self.warn(f"{lab}: its slit runs off the page; skipped")
+            return
+        S = C - d * u  # (the strip's middle, under the slit)
+        out = float(m.get("pull_out", 30.0))
+        lo = -0.5 * travel - 8.0
+        hi = E + out
+        if -lo > back + 1e-6:
+            self.warn(f"{lab}: the strip's tail doesn't fit; move it towards its exit")
+        notch = 0.5 * float(m.get("pivot_notch_size", 24.0)) if m.get("pivot_notch") else 0.0
+        if notch and notch < half + 2.0:
+            notch = half + 2.0
+        nearest = E - max(1.0, notch + 1.0) - STRAP - EAR_LONG
+        clear = max(0.5 * travel + 0.5 * tail_w + 4.0, lo + travel + EAR_LONG + 1.0)
+        s0 = min(nearest, max(clear, nearest - travel))
+        if s0 < clear:
+            self.warn(f"{lab}: no room for its guide strap near the edge "
+                      f"({clear - s0:.0f} mm more needed)")
+        if self.carve("Card", [tuple((C + a * across + b * u)[:2]) for a, b in
+                               ((-slot, -0.8), (slot, -0.8), (slot, 0.8), (-slot, 0.8))],
+                      {page}, lab) is None:
+            return
+
+        ps, arm = f"Slide{uid}", f"Arm{uid}"
+        self.pull.setdefault(uid, 0.0)
+        pa = self.panels[page].asm
+        th = float(self.card.get("thickness", 0.0) or 0.0)
+        low = 2 * TAB_LIFT + 2 * th
+
+        def at(q):
+            return travel * q
+
+        def arm_at(a, z):
+            return Matrix.Translation(C + z * Z) @ Matrix.Rotation(a, 4, "Z") @ \
+                frame(Vector((0.0, 0.0, 0.0)), across, u)
+
+        def turning(z):
+            return lambda t: pa(t) @ arm_at(angle(self.pull_q(uid, t)), z)
+
+        def rect(x, ya, yb):
+            return [(-x, ya), (x, ya), (x, yb), (-x, yb)]
+
+        K = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+        self.add_piece(Piece(arm, f"{lab} arm", 700 + uid, (0.0, 0.0)))
+        sgn = "" if sign > 0 else "-"
+        top = self.add(Panel(
+            f"{arm}.Up", arm, "panel", [rect(0.5 * w, 0.0, length)], turning(TAB_LIFT), page,
+            Hinge(arm_at(angle(0.0), TAB_LIFT) @ K, K.copy(), "PULL", dict(
+                var="p", uid=uid, fn=lambda q: angle(q) - angle(0.0),
+                expr=f"{sgn}(atan({c:.9g}*(p-0.5))-({th0:.9g}))")),
+            f"{lab}: waving arm"))
+        tail = self.add(Panel(f"{arm}.Tail", arm, "panel",
+                              [rect(0.5 * tail_w, -reach, 0.0)], turning(-(th + TAB_LIFT)),
+                              top.name, None, f"{lab}: the arm's tail, under the page"))
+        tail.outside = True
+        self.fold_kind[frozenset((top.name, tail.name))] = "skip"
+        self.soft.add(frozenset((top.name, tail.name)))
+        # the strip, below the slit
+        M0 = frame(S + lo * pdir - low * Z, pdir, side)
+        Fs = frame(Vector((0.0, 0.0, 0.0)), (0, -1, 0), (1, 0, 0))
+
+        def moving(t):
+            return pa(t) @ Matrix.Translation(at(self.pull_q(uid, t)) * pdir) @ M0
+
+        strip = [[(0.0, -half), (hi - lo, -half), (hi - lo, half), (0.0, half)]]
+        for s in (s0 - travel - EAR_LONG, s0 + STRAP):  # the stops
+            for y0, y1 in ((-half - EAR_REACH, -half), (half, half + EAR_REACH)):
+                strip.append([(s - lo, y0), (s - lo + EAR_LONG, y0),
+                              (s - lo + EAR_LONG, y1), (s - lo, y1)])
+        self.add_piece(Piece(ps, f"{lab} strip", 1 + uid, (-lo, 0.0)))
+        under = self.add(Panel(f"{ps}.Strip", ps, "panel", strip, moving, page,
+                               Hinge(M0 @ Fs, Fs, "SLIDE", dict(var="p", uid=uid, fn=at,
+                                                                expr=f"{travel:.9g}*p")),
+                               f"{lab}: pull strip, the arm's tail pinned to it"))
+        under.outside = True
+        self.soft.add(frozenset((tail.name, under.name)))
+        Ms = Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0
+        self._straps(uid, [(f"Strap{uid}", f"{lab} guide strap", s0, half + 0.5)], page, under,
+                     lo, Ms)
+        if notch:
+            self._slide_notch(page, S + E * pdir, pdir, side, notch, lab)
         self.slides[uid] = dict(label=lab, travel=travel)
 
     def _knee(self, m, rider, page, C, pdir, side, F, cross, travel, moving):

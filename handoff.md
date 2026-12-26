@@ -86,6 +86,8 @@ look wrong.
   (one flap then another: needs lost motion between strip and flap) and 102
   (slides out from a mask then flips: a multi-creased linking strip). 98 gives the
   same look already.
+* 0.99.26: plan step 6 started: slide style WAVE (`_wave`), test `tests/test_wave_v9926.py`.
+  110 (rocking on a hub) moves the same way but is built with a hub: not done.
 * Kim reviewed plan step 9 (notes in the plan). Found while checking it: the
   Zig-zag (and probably Quadrilaterals) show the extra-lines panel but their
   `to_dict` branch sends no `lines`. Not fixed.

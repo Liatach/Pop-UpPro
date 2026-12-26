@@ -3,7 +3,7 @@
 Numbers are the mechanism numbers
 in Duncan Birmingham's *Pop-Up! A Manual of Paper Mechanisms*.
 
-**Where we are:** 82 of 120 covered, 38 left (some of those partly there).
+**Where we are:** 83 of 120 covered, 37 left (some of those partly there).
 Judged from the book's diagrams against the guide, the Add menu and the code.
 "Covered" means the add-on can make it, not that it has been tried in card.
 
@@ -165,7 +165,6 @@ Mechanism 84 is now **Add > Slide**; these build on it.
 | 105 | Strip with a hole drives an arm on a hub | Variant: pivot | Missing |
 | 106 | Linked bar that changes the pull's direction | New | Missing |
 | 107 | Strip that draws something back in | New | Missing |
-| 108 | A slit as the pivot, for a waving arm | New (simplest of these) | Missing |
 | 109 | One turning disc moving several arms | New | Missing |
 | 110 | Rocking movement | Variant of 105 | Missing |
 | 111 | Jointed figure on a chain of hubs | New | Missing |
@@ -197,6 +196,7 @@ Mechanism 84 is now **Add > Slide**; these build on it.
 Since then: 89, 90 (0.99.23).
 Since then: 87, 88, 93 (0.99.24).
 Since then: 94 (0.99.25).
+Since then: 108 (0.99.26).
 (11, 30, 40 and 73 on Kim's say-so: made
 by hand from existing parts, not tried here.)
 

@@ -3,6 +3,8 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.26**: **Waving Arm** (Birmingham 108): an arm pivoting at a slit, worked by the pull
+  strip.
 * **0.99.25**: **Flip-over Flap** (Birmingham 94): a flap that swings right over, away from
   the pull, worked through a slot by a lever and link.
 * **0.99.24**: **Slides through slits**: **Growing Picture** (Birmingham 87), which can start
