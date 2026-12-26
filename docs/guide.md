@@ -11,6 +11,13 @@ start, see the [README](../README.md).
    keeps one page on the table while the other turns over. **Opens To** is
    how far it opens: 180° (flat on the table) unless it is a card that
    stands part open (below).
+
+   To turn through the card like a page in a book, set **Page Turn** in the
+   **Movement Test** and press **Open and Close**: *Turn to the Left* starts
+   shut with the right page on the table, opens, and shuts with the left
+   page on the table; *Turn to the Right* is the other way about. A card
+   that stands part open tips over while it is held open. Not for carousels
+   or stages.
 2. **Build Card**. The first build adds a cube to play with, sets the scene
    up (below), puts a camera past the bottom end of the spine, looking down
    along it so the whole card shows as it unfurls, and keys a movement test:

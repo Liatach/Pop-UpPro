@@ -370,6 +370,8 @@ def draw_anim(box, sc, st, to):
     col.use_property_split = True
     col.use_property_decorate = False
     col.prop(st, to)
+    if to == "anim_to" and st.stage_master is None:
+        col.prop(st, "anim_turn")
     col.prop(st, "anim_open")
     col.prop(st, "anim_hold")
     col.prop(st, "anim_close")

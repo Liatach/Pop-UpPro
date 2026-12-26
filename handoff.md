@@ -54,6 +54,9 @@ look wrong.
   `tests/test_windows_v9917.py`.
 * 0.99.18 (Kim's request): window distances (same / stepped / each) and the
   thumb notch (`_pivot_notch`), test `tests/test_notch_v9918.py`.
+* 0.99.19 (a user's request from Blender Extensions, passed on by Kim):
+  Page Turn in the movement test (`build.turn_rig`: a root bone `pop_turn`,
+  only when on), test `tests/test_turn_v9919.py`.
 * The Birmingham book isn't in the repo (don't add it: it's in copyright).
   Kim attached a scan to this session; a later one needs it attached again.
   It's images only, and the PDF page is the printed page + 1. The Rotating

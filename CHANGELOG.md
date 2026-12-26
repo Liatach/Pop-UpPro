@@ -3,6 +3,9 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.19**: **Page Turn** in the Movement Test: the card starts shut with
+  one page on the table, opens, and shuts with the other, like turning a
+  page.
 * **0.99.18**: a disc behind the page: windows **stepped out** or each at its
   **own distance** from the axle, and a **Thumb Notch** in the page edge.
 * **0.99.17**: pivots: up to five **windows** round the axle over a disc

@@ -3049,6 +3049,14 @@ class PopupSettings(bpy.types.PropertyGroup):
     anim_to_carousel: FloatProperty(name="Open To", description="How far the movement test "
                                     "opens the carousel (degrees)", default=360.0, min=1.0,
                                     max=360.0)
+    anim_turn: EnumProperty(name="Page Turn", default="NONE", items=[
+        ("NONE", "Off", "Shuts the way it opened (as the card's Opens says)"),
+        ("LEFT", "Turn to the Left", "Starts shut with the right page on the table, opens, "
+         "and shuts with the left page on the table"),
+        ("RIGHT", "Turn to the Right", "Starts shut with the left page on the table, opens, "
+         "and shuts with the right page on the table")],
+        description="Turn through the card like a page in a book (press Open and Close to "
+                    "key it)")
     anim_open: FloatProperty(name="Opening", description="Seconds to open", default=2.0,
                              min=0.05, soft_max=20.0, unit="TIME_ABSOLUTE")
     anim_hold: FloatProperty(name="Hold Open", description="Seconds it stays open before "

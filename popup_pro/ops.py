@@ -990,6 +990,13 @@ class POPUP_OT_animate(bpy.types.Operator):
             sorted(k for k in rig.keys() if k.startswith("pop_pull_"))
         if pulls:
             n_hold = max(n_hold, n_open)
+        # a page turn: flat on one page to start, on the other to finish
+        turn = "NONE"
+        if not st.is_carousel and st.stage_master is None:
+            turn = st.anim_turn
+            _clear_keys(rig, '["pop_flat"]')
+            if turn != "NONE" and self.mode == "CYCLE" and top < 179.5 and not n_hold:
+                n_hold = max(1, n_close // 2)  # (time to tip over, held open)
         keys = [(f0, 0.0), (f0 + n_open, top)]
         f = f0 + n_open
         if n_hold and (self.mode == "CYCLE" or pulls):
@@ -1007,6 +1014,23 @@ class POPUP_OT_animate(bpy.types.Operator):
                 rig[name] = v
                 rig.keyframe_insert(f'["{name}"]', frame=fh + round(k * n_hold))
             rig[name] = 0.0
+        if turn != "NONE":
+            start = 0.5 if turn == "LEFT" else -0.5  # (turning left: right page flat)
+            flats = [(f0, start), (f0 + n_open, start)]
+            if self.mode == "CYCLE":
+                # (tipped over while held open; flat open, it doesn't show)
+                flats.append((f0 + n_open + max(1, n_hold), -start))
+            for f_, v in flats:
+                rig["pop_flat"] = v
+                rig.keyframe_insert('["pop_flat"]', frame=f_)
+            rig.id_properties_ui("pop_flat").update(min=-0.5, max=0.5, description="Which "
+                                                    "page is on the table: 0.5 right, -0.5 "
+                                                    "left")
+        elif "pop_flat" in rig:
+            del rig["pop_flat"]
+        if not st.is_carousel and st.stage_master is None:
+            from .build import turn_rig
+            turn_rig(sc)
         sc.frame_end = keys[-1][0]
         sc.frame_set(f0)
         self.report({"INFO"}, f"Movement test: frames {f0} to {keys[-1][0]}, open to {top:g}°")

@@ -674,6 +674,70 @@ def build_rig(scene, rig, model, layout, s, t0=0.0):
                 pass
 
 
+TURN_BONE = "pop_turn"  # the root the whole card tilts on, for a page turn
+TURN_FLAT = {"RIGHT": 0.5, "SYM": 0.0, "LEFT": -0.5}  # which page is on the table
+
+
+def turn_rig(scene):
+    """A page turn: the card opens with one page on the table and shuts with
+    the other. Which page is flat only tilts the whole card about its spine,
+    so a root bone does it: by (flat - the built card's) x how far shut.
+    The rig's "pop_flat" (keyed by the movement test) says which; without it
+    there is no root bone at all."""
+    st = scene.popup
+    rig = st.rig
+    want = "pop_flat" in rig
+    if not want and TURN_BONE not in rig.data.bones:
+        return
+    if want:
+        rig["pop_hold"] = TURN_FLAT[st.hold]
+    view_layer = bpy.context.view_layer
+    prev_active = view_layer.objects.active
+    prev_mode = prev_active.mode if prev_active is not None else "OBJECT"
+    if prev_mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+    hidden = rig.hide_get()
+    rig.hide_set(False)
+    view_layer.objects.active = rig
+    if rig.animation_data:
+        for fc in list(rig.animation_data.drivers):
+            if fc.data_path.startswith(f'pose.bones["{TURN_BONE}"]'):
+                rig.animation_data.drivers.remove(fc)
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = rig.data.edit_bones
+    if want:
+        root = eb.get(TURN_BONE) or eb.new(TURN_BONE)
+        root.head = (0, 0, 0)
+        root.tail = (0, BONE_MM / st.mm_per_unit, 0)  # (along the spine)
+        root.roll = 0.0
+        root.use_deform = False
+        for b in eb:
+            if b != root and b.parent is None:
+                b.parent = root
+    elif TURN_BONE in eb:
+        eb.remove(eb[TURN_BONE])
+    bpy.ops.object.mode_set(mode="OBJECT")
+    if want:
+        pb = rig.pose.bones[TURN_BONE]
+        pb.rotation_mode = "XYZ"
+        d = _fresh(pb.driver_add("rotation_euler", 1))
+        for name, prop in (("t", "pop_open"), ("s", "pop_flat"), ("h", "pop_hold")):
+            _var(d, name, "OBJECT", rig, f'["{prop}"]')
+        d.expression = "radians((s - h) * (180 - t))"
+    rig.hide_set(hidden)
+    if prev_active is not None and prev_active.name in view_layer.objects:
+        view_layer.objects.active = prev_active
+    if prev_mode != "OBJECT":
+        mode = {"POSE": "POSE", "PAINT_TEXTURE": "TEXTURE_PAINT", "EDIT_ARMATURE": "EDIT",
+                "PAINT_GREASE_PENCIL": "PAINT_GREASE_PENCIL",
+                "EDIT_MESH": "EDIT"}.get(prev_mode)
+        if mode:
+            try:
+                bpy.ops.object.mode_set(mode=mode)
+            except (RuntimeError, TypeError):
+                pass
+
+
 def _piece_bounds(model, piece):
     """The piece's face (tabs left out) in its own pattern: x0, y0, x1, y1."""
     pts = [q for n in model.pieces[piece].panels if model.panels[n].kind != "tab"
@@ -757,6 +821,7 @@ def rebuild(scene, force=False):
                                           description="Pull the flap's tab, or turn the "
                                           "pivot (0 to 1: as far as it goes)")
     build_rig(scene, rig, model, layout, s, t0)
+    turn_rig(scene)
     ensure_solid(card, st)
     write_meta(rig, model, layout, s)
     from . import materials
