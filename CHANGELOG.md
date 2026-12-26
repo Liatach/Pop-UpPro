@@ -3,6 +3,8 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.24**: **Slides through slits**: **Growing Picture** (Birmingham 87), which can start
+  out of sight and appear (88), and **Venetian Blind** (93).
 * **0.99.23**: **Slide styles**: **Riding on Top** (Birmingham 89), a picture pulled along a
   slot by tongues cut in the strip, and **Knee** (90), which rises into a ridge.
 * **0.99.22**: **Slide: several windows** (Birmingham 85): up to 4 x 4, changing together,

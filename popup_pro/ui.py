@@ -812,12 +812,21 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
             col.prop(m, "slide_rows")
             if m.slide_cols * m.slide_rows > 1:
                 col.prop(m, "slide_gap")
+        elif style == "EXTEND":
+            side_ = m.slide_dir == "SIDE"
+            col.prop(m, "slide_h" if side_ else "slide_w", text="Width")
+            col.prop(m, "slide_show")
+        elif style == "BLINDS":
+            col.prop(m, "slide_w", text="Picture Width")
+            col.prop(m, "slide_h", text="Picture Height")
+            col.prop(m, "slide_bands")
         else:
             col.prop(m, "slide_w", text="Knee Length" if style == "KNEE" else "Picture Width")
             col.prop(m, "slide_h", text="Knee Width" if style == "KNEE" else "Picture Height")
         col.separator()
         col.prop(m, "slide_dir")
-        col.prop(m, "slide_travel")
+        if style != "BLINDS":  # (a blind's slats go their own width)
+            col.prop(m, "slide_travel")
         col.prop(m, "pull_out")
         col.prop(m, "pivot_notch")
         if m.pivot_notch:

@@ -76,6 +76,12 @@ look wrong.
   test `tests/test_slides_v9922.py`.
 * 0.99.23: slide styles SLOT and KNEE (`_slot_slide`, `_knee`), test `tests/test_slot_v9923.py`.
   91 needs a picture that stands on the tongues and can fold flat when shut: not done.
+* 0.99.24: slide styles EXTEND and BLINDS (`_slit_slide`: each piece in a plane tilted to
+  cross the page at its slit), test `tests/test_slits_v9924.py`. Not modelled: 88's
+  guide piece that leads a hidden tip into its slit; 93 is made with slits for
+  every band, not the book's stuck-on panels. Left in step 4: 86 (woven through,
+  a different way of guiding 84), 91 (standing picture) and 92 (woven dissolve;
+  the blind pulled sideways gives a similar effect).
 * Kim reviewed plan step 9 (notes in the plan). Found while checking it: the
   Zig-zag (and probably Quadrilaterals) show the extra-lines panel but their
   `to_dict` branch sends no `lines`. Not fixed.

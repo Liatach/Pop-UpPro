@@ -3,7 +3,7 @@
 Numbers are the mechanism numbers
 in Duncan Birmingham's *Pop-Up! A Manual of Paper Mechanisms*.
 
-**Where we are:** 78 of 120 covered, 42 left (some of those partly there).
+**Where we are:** 81 of 120 covered, 39 left (some of those partly there).
 Judged from the book's diagrams against the guide, the Add menu and the code.
 "Covered" means the add-on can make it, not that it has been tried in card.
 
@@ -81,6 +81,13 @@ fully judge that.
   complexity** of the spiral or arms, and **how much geometry** is used: from a
   low-poly proof of concept up to smooth animation quality.
 
+### Step 4 progress
+
+Built as styles of **Add > Slide**: 85, 87, 88, 89, 90, 93. Not yet: **86**
+(the woven way of guiding the strip), **91** (needs a picture standing on the
+tongues that can still fold flat), **92** (the woven dissolve; an upright-slat
+Venetian Blind gives a similar effect).
+
 ## Left to do, by family
 
 "Variant" extends something the add-on has. "New" needs its own mechanism.
@@ -140,11 +147,8 @@ Mechanism 84 is now **Add > Slide**; these build on it.
 | No. | p. | What it is | Type | Now |
 |---|---|---|---|---|
 | 86 | 72–75 | Slide woven through to the front of the page | Variant of 84 | Missing |
-| 87 | 72–75 | Picture that grows longer as you pull | Variant of 84 | Missing |
-| 88 | 72–75 | Hidden guide, picture revealed late | Variant of 84 | Missing |
 | 91 | 72–75 | A picture moving behind a V-fold | Variant of 84 | Missing |
 | 92 | 76 | Woven dissolve from one picture to another | New | Missing |
-| 93 | 77 | Venetian-blind dissolve | New | Missing |
 
 ### Pull flaps
 
@@ -192,6 +196,7 @@ Mechanism 84 is now **Add > Slide**; these build on it.
 1–18, 20–31, 34–43, 45, 46, 48, 49, 52–57, 59, 60, 65–68, 73–77, 79–84,
 95–97, 99, 100, 103, 104, 118. Since then: 85 (0.99.22).
 Since then: 89, 90 (0.99.23).
+Since then: 87, 88, 93 (0.99.24).
 (11, 30, 40 and 73 on Kim's say-so: made
 by hand from existing parts, not tried here.)
 

@@ -301,9 +301,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.24**: growing, appearing and venetian-blind slides.
 * **0.99.23**: slides through a slot: a riding picture and a knee.
 * **0.99.22**: several windows on one slide.
-* **0.99.21**: a pull-strip slide behind a window.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

@@ -53,6 +53,9 @@ class PullSlides:
         page = "Page.L" if left else "Page.R"
         cx = -float(m["x"]) if left else float(m["x"])
         cy = float(m["y"])
+        if m.get("slide_style", "WINDOW") in ("EXTEND", "BLINDS"):
+            self._slit_slide(m)
+            return
         if m.get("slide_style", "WINDOW") != "WINDOW":
             self._slot_slide(m)
             return
@@ -323,6 +326,160 @@ class PullSlides:
                                   f"{lab}: tongue through the slot"))
             self.fold_kind[frozenset((under.name, foot.name))] = "mountain"
             self.soft.add(frozenset((under.name, foot.name)))
+        self._straps(uid, [(f"Strap{uid}", f"{lab} guide strap", s0, half + 0.5)], page, under,
+                     lo, Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0)
+        if notch:
+            self._slide_notch(page, C + E * pdir, pdir, side, notch, lab)
+        self.slides[uid] = dict(label=lab, travel=travel)
+
+    def _slit_slide(self, m):
+        """Birmingham 87, 88 and 93: card that comes out on to the page
+        through slits as the strip is pulled. Each such piece lies in a plane
+        tilted very slightly, crossing the page at its slit, and slides along
+        that plane, so what's past the slit shows and the rest is under.
+
+        EXTEND: one long piece from a slit, so the picture grows (87); set to
+        start short of the slit, it appears out of nowhere (88).
+        BLINDS: a slat for each band of a picture, each coming out of its own
+        slit to cover its band with the next picture (93)."""
+        uid, lab = m["uid"], m["label"]
+        W, H = self.W, self.H
+        blinds = m.get("slide_style") == "BLINDS"
+        left = m.get("side", "R") == "L"
+        page = "Page.L" if left else "Page.R"
+        cx, cy = (-float(m["x"]) if left else float(m["x"])), float(m["y"])
+        way = m.get("slide_dir", "SIDE")
+        pdir = {"SIDE": Vector((-1.0 if left else 1.0, 0.0, 0.0)),
+                "TOP": Vector((0.0, 1.0, 0.0)), "BOTTOM": Vector((0.0, -1.0, 0.0))}[way]
+        side = Z.cross(pdir)
+        ww = max(4.0, float(m.get("slide_w", 30.0)))
+        wh = max(4.0, float(m.get("slide_h", 30.0)))
+        C = Vector((cx, cy, 0.0))
+        E, back = {"SIDE": (W - abs(cx), abs(cx)), "TOP": (H - cy, cy),
+                   "BOTTOM": (cy, H - cy)}[way]
+        x0, x1 = (-W, 0.0) if left else (0.0, W)
+
+        def on_page(s, y):
+            p = C + s * pdir + y * side
+            return x0 - 1e-6 <= p.x <= x1 + 1e-6 and -1e-6 <= p.y <= H + 1e-6
+
+        th = float(self.card.get("thickness", 0.0) or 0.0)
+        low = 2 * TAB_LIFT + 2 * th
+        g = 8.0  # (glued on the strip)
+        if blinds:
+            along, cross = (ww, wh) if way == "SIDE" else (wh, ww)
+            n = max(2, min(8, int(m.get("slide_bands", 4))))
+            band = along / n
+            travel = band
+            slits = [-0.5 * along + k * band for k in range(n)]
+            # each slat: under the band before its own, out through its slit
+            slats = [(s - band - 1.0, s) for s in slits]
+            tail = slats[0][0] - g
+            half = max(4.0, min(8.0, 0.5 * cross - 2.0))
+            if band < 6.0:
+                self.warn(f"{lab}: its bands are only {band:.1f} mm; use fewer")
+            if not all(on_page(s, k * 0.5 * cross) for s in (-0.5 * along, 0.5 * along)
+                       for k in (-1.0, 1.0)):
+                self.warn(f"{lab}: its picture runs off the page; skipped")
+                return
+        else:
+            cross = wh if way == "SIDE" else ww
+            travel = float(m.get("slide_travel", 0.0) or 0.0) or 40.0
+            show = float(m.get("slide_show", 10.0))  # (out of the slit at rest)
+            slits = [0.0]
+            # from where it's glued on the strip, always under, to its tip
+            slats = [(min(show, 0.0) - travel - 4.0, show)]
+            tail = slats[0][0] - g
+            half = max(5.0, 0.5 * cross)
+            if show + travel <= 0.0:
+                self.warn(f"{lab}: it starts too far back to come out of its slit (Travel "
+                          f"more than {-show:.0f} mm)")
+            if show + travel > E + 1e-6:
+                self.warn(f"{lab}: pulled out it runs past the page's edge; less Travel, "
+                          f"or move the slit from its exit")
+            if not all(on_page(0.0, k * (0.5 * cross + 1.0)) for k in (-1.0, 1.0)):
+                self.warn(f"{lab}: its slit runs off the page; skipped")
+                return
+        if -tail > back + 1e-6:
+            self.warn(f"{lab}: the strip's tail doesn't fit ({-tail:.0f} mm needed behind, "
+                      f"{back:.0f} there); move it towards its exit or pull less")
+        out = float(m.get("pull_out", 30.0))
+        hi = E + out
+        notch = 0.5 * float(m.get("pivot_notch_size", 24.0)) if m.get("pivot_notch") else 0.0
+        if notch and notch < half + 2.0:
+            notch = half + 2.0
+        nearest = E - max(1.0, notch + 1.0) - STRAP - EAR_LONG
+        clear = max(tail + travel + EAR_LONG + 1.0, max(slits) + 2.0)
+        s0 = min(nearest, max(clear, nearest - travel))
+        if s0 < clear:
+            self.warn(f"{lab}: no room for its guide strap near the edge "
+                      f"({clear - s0:.0f} mm more needed)")
+        if not all(on_page(s0, k * (half + 0.5 + GLUE_END)) for k in (-1.0, 1.0)):
+            self.warn(f"{lab}: its guide strap runs off the page; move it in")
+        v = 0.5 * cross
+        for s in slits:
+            if self.carve("Card", [tuple((C + a * pdir + b * side)[:2]) for a, b in
+                                   ((s - 0.5, -v - 0.5), (s + 0.5, -v - 0.5),
+                                    (s + 0.5, v + 0.5), (s - 0.5, v + 0.5))],
+                          {page}, lab) is None:
+                return
+
+        ps = f"Slide{uid}"
+        lo = tail
+        self.pull.setdefault(uid, 0.0)
+        pa = self.panels[page].asm
+
+        def at(q):
+            return travel * q
+
+        def moving(M, d, k=1.0):
+            return lambda t: pa(t) @ Matrix.Translation(k * at(self.pull_q(uid, t)) * d) @ M
+
+        def rect(a, b, y, base):
+            return [(a - base, -y), (b - base, -y), (b - base, y), (a - base, y)]
+
+        def slide(k=1.0):
+            return dict(var="p", uid=uid, fn=lambda q: k * travel * q,
+                        expr=f"{k * travel:.9g}*p")
+
+        Fs = frame(Vector((0.0, 0.0, 0.0)), (0, -1, 0), (1, 0, 0))
+        M0 = frame(C + lo * pdir - low * Z, pdir, side)
+        strip = [rect(lo, hi, half, lo)]
+        for s in (s0 - travel - EAR_LONG, s0 + STRAP):  # the stops
+            for y0, y1 in ((-half - EAR_REACH, -half), (half, half + EAR_REACH)):
+                strip.append([(s - lo, y0), (s - lo + EAR_LONG, y0),
+                              (s - lo + EAR_LONG, y1), (s - lo, y1)])
+        self.add_piece(Piece(ps, f"{lab} strip", 1 + uid, (-lo, 0.0)))
+        under = self.add(Panel(f"{ps}.Strip", ps, "panel", strip, moving(M0, pdir), page,
+                               Hinge(M0 @ Fs, Fs, "SLIDE", slide()), f"{lab}: pull strip"))
+        under.outside = True
+        # the slats, each tilted a little through its slit
+        deepest = max(s - a for (a, _b), s in zip(slats, slits)) + g
+        slope = 0.7 * low / max(deepest, 1.0)
+        tilt = math.hypot(1.0, slope)
+        d = (pdir + slope * Z) / tilt
+        for k, ((a, b), s) in enumerate(zip(slats, slits)):
+            piece = f"Slat{uid}_{k + 1}" if blinds else f"Grow{uid}"
+            name = f"{lab} slat {k + 1}" if blinds else f"{lab} growing piece"
+            self.add_piece(Piece(piece, name, 700 + 8 * uid + k, (0.0, 0.0)))
+            origin = C + s * pdir
+            Ms = frame(origin, d, side)  # (pattern x: along the slope from the slit)
+            u0, u1 = (a - s) * tilt, (b - s) * tilt
+            slat = self.add(Panel(f"{piece}.Art", piece, "panel",
+                                  [[(u0, -v), (u1, -v), (u1, v), (u0, v)]],
+                                  moving(Ms, d, tilt), page,
+                                  Hinge(Ms @ Fs, Fs, "SLIDE", slide(tilt)),
+                                  f"{name}"))
+            slat.outside = True  # (mostly under the page)
+            Mg = frame(origin - (low - TAB_LIFT) * Z, pdir, side)
+            glue = self.add(Panel(f"{piece}.Glue", piece, "tab",
+                                  [[(u0 - g, -half), (u0, -half), (u0, half), (u0 - g, half)]],
+                                  moving(Mg, pdir), under.name, None,
+                                  f"{name}: glued on the strip"))
+            glue.outside = True
+            self.soft.add(frozenset((slat.name, under.name)))
+            self.soft.add(frozenset((slat.name, glue.name)))
+            self.fold_kind[frozenset((slat.name, glue.name))] = "skip"
         self._straps(uid, [(f"Strap{uid}", f"{lab} guide strap", s0, half + 0.5)], page, under,
                      lo, Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0)
         if notch:

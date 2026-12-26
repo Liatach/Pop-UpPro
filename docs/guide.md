@@ -1052,8 +1052,8 @@ full](images/flap_gully.jpg)
 
 ### Slide (pull strip behind a window)
 
-**Style** picks what the strip moves: **Behind a Window** (below), **Riding on
-Top** or **Knee** (at the end).
+**Style** picks what the strip moves: **Behind a Window** (below), or **Riding
+on Top**, **Knee**, **Growing Picture** or **Venetian Blind** (at the end).
 
 Birmingham 84. **Add > Slide** cuts a window in a page and runs a strip under
 it. The strip carries two pictures side by side: pulling it slides the second
@@ -1099,6 +1099,20 @@ other on the tongues. It lies flat until pulled, then rises into a ridge.
 
 For both, **From Spine** and **Up the Page** place the picture, or the knee's
 moving end, before pulling.
+
+**Growing Picture** (Birmingham 87) cuts a slit at **From Spine**, **Up the
+Page** and feeds a second piece through it, glued on the pull strip
+underneath. Pulling brings more of it out on to the page, so whatever you paint
+on it grows. **Width** is across the piece, **Out at Rest** how much shows
+before pulling. Set it below 0 and the piece starts out of sight and appears
+part way through the pull (88). In card, a piece that starts hidden also needs
+a small guide glued on the page and tucked into the slit, or its tip won't find
+the way out; the add-on doesn't make one.
+
+**Venetian Blind** (Birmingham 93) divides a picture into **Bands**, each with
+a slit. Paint the first picture on the page. Pulling brings a slat out of every
+slit at once to cover its band: paint the second picture across the slats.
+**Pull** Up or Down gives level slats, Out to the Side upright ones.
 
 ### Pivots
 
