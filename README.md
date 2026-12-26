@@ -297,9 +297,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.18**: windows at their own distances; a thumb notch.
 * **0.99.17**: windows round a wheel behind the page; a wavy edge.
 * **0.99.16**: eaves on a tube's pointed roof.
-* **0.99.15**: a pivot disc behind the page, seen through a window.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

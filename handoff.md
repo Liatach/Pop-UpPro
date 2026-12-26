@@ -52,6 +52,8 @@ look wrong.
   page (`core/pivots.py` `_pivot_windows`), wavy disc edge, and two export
   fixes (handle's foot, specks: `export_svg.SPECK`), test
   `tests/test_windows_v9917.py`.
+* 0.99.18 (Kim's request): window distances (same / stepped / each) and the
+  thumb notch (`_pivot_notch`), test `tests/test_notch_v9918.py`.
 * The Birmingham book isn't in the repo (don't add it: it's in copyright).
   Kim attached a scan to this session; a later one needs it attached again.
   It's images only, and the PDF page is the printed page + 1. The Rotating

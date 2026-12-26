@@ -1,5 +1,6 @@
 """Pivot hinges: a disc of card turning on a face, held by a paper hub
 through a hole in it. Mixed into Model (model.py)."""
+import itertools
 import math
 
 from mathutils import Matrix, Vector
@@ -57,6 +58,20 @@ def _edge_distance(p, poly):
     return best
 
 
+def _crowded(a, b):
+    """Two shapes (lists of convex cells) overlapping, or under 2 mm apart."""
+    gap = min(_edge_distance(p, d) for x, y in ((a, b), (b, a))
+              for c in x for p in c for d in y)
+    for c in a:
+        for d in b:
+            cut = c
+            for n_, c_ in halfplanes(ccw(d)):
+                cut = clip_halfplane(cut, n_, c_) if len(cut) >= 3 else cut
+            if len(cut) >= 3 and abs(poly_area(cut)) > 0.1:
+                return True
+    return gap < 2.0
+
+
 class Pivots:
     """A pivot hinge. The turning disc (Size across, with a handle and a
     window if wanted) sits on a face, held by a hub through a hole at its
@@ -77,6 +92,35 @@ class Pivots:
     Behind (a disc on one of the card's pages only): the same, under the
     page, with a window cut in the page to see the disc through."""
 
+    def _pivot_notch(self, m, face, B, R, hub, wins):
+        """A half-round bite out of the page's nearest open edge, to get a
+        thumb to the rim of the disc behind it."""
+        lab = m["label"]
+        rn = 0.5 * max(8.0, float(m.get("pivot_notch_size", 24.0)))
+        x, y = B.col[3][0], B.col[3][1]  # (the axle, on the page)
+        side = -1.0 if face == "Page.L" else 1.0
+        # (how far, the notch's middle, the way into the page)
+        d, c, inward = min((self.W - side * x, (side * self.W, y), (-side, 0.0)),
+                           (y, (x, 0.0), (0.0, 1.0)),
+                           (self.H - y, (x, self.H), (0.0, -1.0)))
+        along = (-inward[1], inward[0])
+        half = [(c[0] + rn * (math.cos(a) * along[0] + math.sin(a) * inward[0]),
+                 c[1] + rn * (math.cos(a) * along[1] + math.sin(a) * inward[1]))
+                for a in (math.pi * k / 16 for k in range(17))]
+        if R - (d - rn) < 3.0:
+            self.warn(f"{lab}: its disc doesn't reach the thumb notch (make it at least "
+                      f"{2.0 * (d - rn + 3.0):.0f} mm across, or move it nearer the edge)")
+        if d - rn < hub + 1.0:
+            self.warn(f"{lab}: the thumb notch uncovers the hub (make the notch smaller "
+                      f"or move the disc in from the edge)")
+        # (the notch as the windows see it: about the axle, in the disc's frame)
+        Bi = B.inverted()
+        local = [(Bi @ Vector((u, v, 0.0))).to_2d()[:] for u, v in half]
+        if any(_crowded([ccw(local)], w) for w in wins):
+            self.warn(f"{lab}: a window runs into the thumb notch (turn the windows round "
+                      f"the axle, or move them in)")
+        self.carve("Card", half, {face}, lab)
+
     def _pivot_windows(self, m, face, B, R, Ri, hub):
         """The windows cut in the page over a disc behind it: one to five,
         evenly round the axle."""
@@ -86,12 +130,25 @@ class Pivots:
         w = max(2.0, float(m.get("pivot_win_w", 12.0)))
         h = w if shape == "CIRCLE" else max(2.0, float(m.get("pivot_win_h", 10.0)))
         r = float(m.get("pivot_win_r", 0.0)) or 0.62 * R
+        place = m.get("pivot_win_place", "EVEN")
+        if place == "STEP":  # each window a step further out than the one before
+            step = float(m.get("pivot_win_step", 3.0))
+            if not float(m.get("pivot_win_r", 0.0)):
+                r -= 0.5 * step * (n - 1)  # (spread about the usual distance)
+            radii = [max(1.0, r + step * k) for k in range(n)]
+        elif place == "EACH":
+            radii = [float(m.get(f"pivot_win_r{k + 1}", 0.0)) or r for k in range(n)]
+        else:
+            radii = [r] * n
         first = math.radians(float(m.get("pivot_win_at", 0.0)))
-        if shape == "ARC" and w / r > 2.0 * math.pi / n - 0.1:
-            w = (2.0 * math.pi / n - 0.1) * r
-            self.warn(f"{lab}: {n} windows that long don't fit round the axle; made "
-                      f"{w:.0f} mm long")
-        wins = [_window(shape, w, h, r, first + 2.0 * math.pi * k / n) for k in range(n)]
+        wins = []
+        for k, rk in enumerate(radii):
+            wk = w
+            if shape == "ARC" and w / rk > 2.0 * math.pi / n - 0.1:
+                wk = (2.0 * math.pi / n - 0.1) * rk
+                self.warn(f"{lab}: {n} windows that long don't fit round the axle; made "
+                          f"{wk:.0f} mm long")
+            wins.append(_window(shape, wk, h, rk, first + 2.0 * math.pi * k / n))
         pts = [q for cells in wins for c in cells for q in c]
         if max(math.hypot(*q) for q in pts) > Ri - 1.0:
             self.warn(f"{lab}: a window reaches past the disc's edge (make the windows "
@@ -99,22 +156,13 @@ class Pivots:
         if min(_edge_distance((0.0, 0.0), c) for cells in wins for c in cells) < hub + 1.0:
             self.warn(f"{lab}: a window uncovers the hub (move the windows further out "
                       f"or make them smaller)")
-        # (card left between neighbours)
-        for k in range(n if n > 2 else n - 1):
-            a, b = wins[k], wins[(k + 1) % n]
-            gap = min(min(_edge_distance(p, d) for c in x for p in c for d in y)
-                      for x, y in ((a, b), (b, a)))
-            over = False
-            for c in a:
-                for d in b:
-                    cut = c
-                    for n_, c_ in halfplanes(ccw(d)):
-                        cut = clip_halfplane(cut, n_, c_) if len(cut) >= 3 else cut
-                    over = over or (len(cut) >= 3 and abs(poly_area(cut)) > 0.1)
-            if over or gap < 2.0:
+        for a, b in itertools.combinations(wins, 2):  # (card left between them)
+            if _crowded(a, b):
                 self.warn(f"{lab}: its windows run into each other (fewer or smaller, "
                           f"or further out)")
                 break
+        if m.get("pivot_notch"):
+            self._pivot_notch(m, face, B, R, hub, wins)
         for cells in wins:
             for c in cells:
                 page = [(B @ Vector((u, v, 0.0))).to_2d()[:] for u, v in c]

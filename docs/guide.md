@@ -1084,6 +1084,14 @@ there.
   way to the edge). **Rotate Around Axle** turns them all together, in degrees
   from up.
 
+* **Distances** (two windows or more): **All the Same**; **Stepped Out**, each
+  window a **Step** further out than the one before (negative: nearer), so
+  each shows its own ring of the disc; or **Set Each**, a distance for every
+  window (0: Out From Axle).
+* **Thumb Notch**: a half-round bite, **Notch Width** across, out of the
+  page's nearest open edge, to turn the disc with a thumb. The disc must
+  reach at least 3 mm into it.
+
 Checks says when windows run into each other, uncover the hub or reach past
 the disc.
 

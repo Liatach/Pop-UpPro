@@ -816,7 +816,17 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
             if m.pivot_win_shape != "CIRCLE":
                 col.prop(m, "pivot_win_h")
             col.prop(m, "pivot_win_r")
+            if m.pivot_windows > 1:
+                col.prop(m, "pivot_win_place")
+                if m.pivot_win_place == "STEP":
+                    col.prop(m, "pivot_win_step")
+                elif m.pivot_win_place == "EACH":
+                    for k in range(m.pivot_windows):
+                        col.prop(m, f"pivot_win_r{k + 1}")
             col.prop(m, "pivot_win_at")
+            col.prop(m, "pivot_notch")
+            if m.pivot_notch:
+                col.prop(m, "pivot_notch_size")
         _pull_box(context, col, m, "Turn")
         col.label(text="Glue things on its disc (they turn) or hub (they don't)",
                   icon="INFO")

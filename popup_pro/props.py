@@ -1385,6 +1385,30 @@ class PopupMech(bpy.types.PropertyGroup):
     pivot_win_r: FloatProperty(name="Out From Axle", default=0.0, min=0.0, soft_max=100.0,
                                update=_changed, description="From the axle to each window's "
                                "middle (mm); 0: a bit over half way to the disc's edge")
+    pivot_win_place: EnumProperty(name="Distances", default="EVEN", update=_changed, items=[
+        ("EVEN", "All the Same", "Every window as far from the axle"),
+        ("STEP", "Stepped Out", "Each window a step further out than the one before"),
+        ("EACH", "Set Each", "Give each window its own distance")])
+    pivot_win_step: FloatProperty(name="Step", default=3.0, soft_min=-20.0, soft_max=20.0,
+                                  update=_changed, description="How much further from the "
+                                  "axle each window is than the one before (mm; negative: "
+                                  "nearer)")
+    pivot_win_r1: FloatProperty(name="Window 1", min=0.0, soft_max=100.0, update=_changed,
+                                description="From the axle to its middle (mm); 0: Out From Axle")
+    pivot_win_r2: FloatProperty(name="Window 2", min=0.0, soft_max=100.0, update=_changed,
+                                description="From the axle to its middle (mm); 0: Out From Axle")
+    pivot_win_r3: FloatProperty(name="Window 3", min=0.0, soft_max=100.0, update=_changed,
+                                description="From the axle to its middle (mm); 0: Out From Axle")
+    pivot_win_r4: FloatProperty(name="Window 4", min=0.0, soft_max=100.0, update=_changed,
+                                description="From the axle to its middle (mm); 0: Out From Axle")
+    pivot_win_r5: FloatProperty(name="Window 5", min=0.0, soft_max=100.0, update=_changed,
+                                description="From the axle to its middle (mm); 0: Out From Axle")
+    pivot_notch: BoolProperty(name="Thumb Notch", default=False, update=_changed,
+                              description="A half-round bite out of the page's nearest edge, "
+                              "to turn the disc behind it with a thumb")
+    pivot_notch_size: FloatProperty(name="Notch Width", default=24.0, min=8.0, soft_max=50.0,
+                                    update=_changed, description="Across the bite, on the "
+                                    "page's edge (mm)")
     pivot_win_at: FloatProperty(name="Rotate Around Axle", default=0.0, min=-180.0, max=180.0,
                                 update=_changed, description="Turns the windows together round "
                                 "the axle: degrees from up, anticlockwise")
@@ -2417,7 +2441,12 @@ class PopupMech(bpy.types.PropertyGroup):
                      pivot_windows=self.pivot_windows,
                      pivot_win_shape=self.pivot_win_shape, pivot_win_w=self.pivot_win_w,
                      pivot_win_h=self.pivot_win_h, pivot_win_r=self.pivot_win_r,
-                     pivot_win_at=self.pivot_win_at)
+                     pivot_win_at=self.pivot_win_at, pivot_win_place=self.pivot_win_place,
+                     pivot_win_step=self.pivot_win_step, pivot_notch=self.pivot_notch,
+                     pivot_notch_size=self.pivot_notch_size,
+                     pivot_win_r1=self.pivot_win_r1, pivot_win_r2=self.pivot_win_r2,
+                     pivot_win_r3=self.pivot_win_r3, pivot_win_r4=self.pivot_win_r4,
+                     pivot_win_r5=self.pivot_win_r5)
         elif self.kind == "PICTURE":
             d.update(type="PICTURE", face=self.face, x=self.pic_x, y=self.pic_y, img_w=self.img_w,
                      img_h=self.img_h, turn=self.pic_turn, pic_side=self.pic_side)

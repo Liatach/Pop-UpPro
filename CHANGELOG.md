@@ -3,6 +3,8 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.18**: a disc behind the page: windows **stepped out** or each at its
+  **own distance** from the axle, and a **Thumb Notch** in the page edge.
 * **0.99.17**: pivots: up to five **windows** round the axle over a disc
   behind the page (rectangles, arched rectangles or circles, any size), and a
   **Wavy Edge** for the disc. Print sheets: no more cut line across a
