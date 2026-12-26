@@ -11,7 +11,8 @@ KIND_ICON = {"VFOLD": "MOD_TRIANGULATE", "BOX": "MESH_CUBE", "BOXCUT": "SNAP_FAC
              "RISER": "OUTLINER_OB_FORCE_FIELD", "BOXEND": "MESH_CUBE", "CROSS": "SNAP_PERPENDICULAR", "ARMS": "MOD_ARMATURE", "SWING": "DRIVER_ROTATIONAL_DIFFERENCE", "DOUBLE45": "ORIENTATION_GIMBAL",
              "ZIGZAG": "MOD_SCREW", "QUADS": "MOD_LATTICE",
              "JACK": "OUTLINER_OB_ARMATURE", "VPLAT": "MOD_ARRAY", "XFOLD": "MOD_TRIANGULATE", "BOUQUET": "OUTLINER_OB_POINTCLOUD", "FORCEFIELD": "MESH_ICOSPHERE", "PICTURE": "IMAGE_DATA", "SLOT": "SNAP_EDGE",
-             "PIVOT": "DRIVER_ROTATIONAL_DIFFERENCE"}
+             "PIVOT": "DRIVER_ROTATIONAL_DIFFERENCE",
+             "PULLSLIDE": "CON_FOLLOWPATH"}
 
 
 def draw_export(layout, st):
@@ -188,6 +189,7 @@ class POPUP_MT_add(bpy.types.Menu):
             ("Deck Chair Flap (two planes)", "FLAP", "DECK"),
             ("Paste-on (card glued on a face)", "PICTURE"),
             ("Pivot (a disc turning on a hub)", "PIVOT"),
+            ("Slide (pull strip behind a window)", "PULLSLIDE"),
             ("Slotted Piece (juts through a face)", "SLOT")))
 
     def draw_stage(self, lay, st):
@@ -641,7 +643,7 @@ def _align(lay, st):
 
 
 # the Mechanisms panel: kinds with a layout all their own (methods of the panel)
-_OWN_PANELS = {"TUBE": "draw_tube", "PICTURE": "draw_picture", "PIVOT": "draw_pivot", "SLOT": "draw_slot", "STAGE": "draw_stage",
+_OWN_PANELS = {"PULLSLIDE": "draw_pull_slide", "TUBE": "draw_tube", "PICTURE": "draw_picture", "PIVOT": "draw_pivot", "SLOT": "draw_slot", "STAGE": "draw_stage",
                "FRAME": "draw_frame", "FLOOR": "draw_floor", "CEILING": "draw_floor",
                "PYRAMID": "draw_pyramid", "HEAD": "draw_head", "ROOF": "draw_roof", "TETHER": "draw_tether",
                "CROSS": "draw_cross", "ARMS": "draw_arms"}
@@ -790,6 +792,26 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         col.prop(m, "img_h", text="Height")
         col.prop(m, "pic_turn")
         col.label(text="Draw on it, or erase its art to shape it", icon="INFO")
+        self.draw_warnings(context, m)
+
+    def draw_pull_slide(self, context, st, col, m):
+        """A window in a page and the strip that slides behind it."""
+        col.prop(m, "side", text="Page")
+        col.prop(m, "x", text="From Spine")
+        col.prop(m, "y", text="Up the Page")
+        col.separator()
+        col.prop(m, "slide_shape")
+        col.prop(m, "slide_w", text="Diameter" if m.slide_shape == "CIRCLE" else "Window Width")
+        if m.slide_shape != "CIRCLE":
+            col.prop(m, "slide_h")
+        col.separator()
+        col.prop(m, "slide_dir")
+        col.prop(m, "slide_travel")
+        col.prop(m, "pull_out")
+        col.prop(m, "pivot_notch")
+        if m.pivot_notch:
+            col.prop(m, "pivot_notch_size")
+        _pull_box(context, col, m, "Pull")
         self.draw_warnings(context, m)
 
     def draw_pivot(self, context, st, col, m):

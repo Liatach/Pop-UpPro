@@ -3,6 +3,9 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.21**: **Slide** (Birmingham 84): a window cut in a page with a pull
+  strip under it; pulling swaps one picture for another. With a guide strap
+  and stops, a thumb notch, and both pictures' places printed on the strip.
 * **0.99.20**: **Quadrilaterals** (Birmingham 54-56): a box fold with
   **Longer Sides** lies flat when the card shuts and stands out on a point
   with it open flat.

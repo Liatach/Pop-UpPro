@@ -1050,6 +1050,35 @@ and a deck chair flap](images/flaps.jpg)
 ![A V-fold and a stand-up in a flap's gully, pull at 0, half and
 full](images/flap_gully.jpg)
 
+### Slide (pull strip behind a window)
+
+Birmingham 84. **Add > Slide** cuts a window in a page and runs a strip under
+it. The strip carries two pictures side by side: pulling it slides the second
+into the window in place of the first.
+
+* **Page**, **From Spine** and **Up the Page** place the middle of the window.
+* **Window Shape**: Rectangle or Circle, sized by **Window Width** and
+  **Window Height** (a circle's **Diameter**).
+* **Pull**: the strip leaves by the page's outer edge, its top or its bottom.
+* **Travel**: how far it slides. 0 is just past the window, so one picture
+  changes right over to the other.
+* **Pull Tab**: how much strip sticks out past the edge when pushed home.
+* **Thumb Notch**: a half-round bite in the page edge to get hold of it.
+* A **guide strap**, glued under the page either side of the strip, holds it
+  up to the page. Ears on the strip meet the strap at each end of the travel.
+  Lay the strip in place, then glue the strap over it (the reverse sheet
+  shows where).
+* **The pictures**: paint on the strip. The print sheet outlines where each
+  picture goes: the one by the pull end shows first. Use the **Pull** slider
+  to see each in the window.
+* It works with the spread open, like a flap. **Checks** says if the strip's
+  tail would reach the spine or if there's no room for the strap.
+
+Make the strip from card, not paper, so it doesn't buckle when pushed. The
+book folds it double: cut two and glue them back to back if yours is weak.
+No backing sheet is made: glue a sheet behind the page, round its edges, to
+hide the works.
+
 ### Pivots
 
 A **Pivot** is a disc of card turning on a face: pick what it's **On** (the

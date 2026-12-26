@@ -68,7 +68,15 @@ look wrong.
   `core/boxes.py`, test `tests/test_quad_v9920.py`. Left in step 2: 69 (a
   small quadrilateral as a tube lid's support) and building 58's boat to
   check the parts suffice. Nothing stands on a quadrilateral's folds yet.
-  Next after that: step 3 (the slide, see the plan's review).
+* 0.99.21 (plan step 3): the slide, kind `PULLSLIDE` (`core/pullslides.py`),
+  `model.slides` and `model.marks` (outlines printed on a piece), test
+  `tests/test_slide_v9921.py`. Not done: the slit near the edge, a folded
+  double strip, a backing sheet. Kim should make one in card before step 4.
+* Kim reviewed plan step 9 (notes in the plan). Found while checking it: the
+  Zig-zag (and probably Quadrilaterals) show the extra-lines panel but their
+  `to_dict` branch sends no `lines`. Not fixed.
+* Kim reviewed step 10: templates for 70, 71, 72 (and 43), each with lots of
+  adjustable choices, not fixed designs. Agree the choices with Kim first.
 
 ## Found along the way (for Kim to decide)
 

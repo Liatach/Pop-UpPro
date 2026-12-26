@@ -17,6 +17,8 @@ from xml.sax.saxutils import escape
 import bpy
 from mathutils import Vector
 
+from .core.geom import v3
+
 from . import live
 from .naming import N
 from .art import ART_IMAGE, INK_OVER, PRINT_IMAGE, SKETCH
@@ -570,6 +572,10 @@ def export(scene, filepath, include_art=True, include_sketch=True, include_guide
                                    f'font-family="sans-serif" fill="#8a8a8a">'
                                    f'{escape(info["label"] + note)}</text>')
         for piece in pieces:
+            # (where the pictures go on a slide's strip)
+            for g in (model.marks.get(piece, []) if include_guides else []):
+                pts = [_fmt(P((prints[piece] @ v3(q)).to_2d())) for q in g]
+                L["guides"].append(f'<path d="M{" L".join(pts)} Z" {GUIDE}/>')
             for g, _src in (guides.get(piece, []) if include_guides else []):
                 L["guides"].append(f'<path d="M{" L".join(_fmt(P(q)) for q in g)} Z" '
                                    f'{GUIDE}/>')

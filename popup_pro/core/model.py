@@ -36,6 +36,7 @@ from .cubes import Cubes
 from .faces import Faces
 from .flaps import Flaps
 from .pivots import Pivots
+from .pullslides import PullSlides
 from .bouquets import Bouquets
 from .forcefield import ForceFields
 from .folds45 import Folds45
@@ -61,7 +62,7 @@ from .base import (arcade, _card, CARD_PRESETS, CORNERS, halfplanes, Hinge, Host
 
 class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandUps, VFolds,
             VPlatforms, ZigZags, Cubes, Tubes, Towers, Collars,
-            Roofs, Stages, Tethers, Flaps, Pivots, Bouquets, ForceFields, Solver):
+            Roofs, Stages, Tethers, Flaps, Pivots, PullSlides, Bouquets, ForceFields, Solver):
     def __init__(self, card, mechs):
         self.card = dict(card)
         self.W = float(card["W"])
@@ -88,6 +89,8 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
         self._rail_len = {}  # collar railing -> its length along its floor
         self.flaps = {}  # flap uid -> info for the UI and checks
         self.pivots = {}  # pivot uid -> info for the UI
+        self.slides = {}  # pull-strip slide uid -> info
+        self.marks = {}  # piece -> outlines printed on it to draw inside
         self.bouquets = {}  # bouquet uid -> its solved movement
         self.forcefields = {}  # force field uid -> its solved movement
         self.vpleat_parts = {}  # V-fold uid -> its pleats' parts: (pleat, band 0/above 1, y, L, R)
@@ -350,6 +353,9 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                 continue
             if m["type"] == "PIVOT":
                 self._pivot(m)
+                continue
+            if m["type"] == "PULLSLIDE":
+                self._pull_slide(m)
                 continue
             if m["type"] == "ARMS":
                 self._arms(m)

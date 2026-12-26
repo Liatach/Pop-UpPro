@@ -143,6 +143,9 @@ KINDS = [
      "through a hole at its centre: a hub with arms and a cap, or a four pac-man paper "
      "fastener. It turns with its Turn slider, with the spread open", "DRIVER_ROTATIONAL_DIFFERENCE",
      29),
+    ("PULLSLIDE", "Slide", "A window in a page with a pull strip under it: pulling slides "
+     "a second picture into the window in place of the first. With its own Pull control",
+     "CON_FOLLOWPATH", 33),
     ("VPLAT", "V-fold Platform", "Two matching V-folds, one behind the other, carrying "
      "a platform on their halves' top edges: the platform stays parallel to the pages, a "
      "raised copy of the card, and another platform can stand on its centre crease",
@@ -263,7 +266,8 @@ def host_items(self, context):
         bad = _descendants(st.mechs, self.uid) | {self.uid}
         cut_in = self.kind in ("BOXCUT", "MOUTH")  # (cut across a fold of one piece of paper)
         for m in st.mechs:
-            if self.kind in ("FLAP", "TETHER", "ROOF", "PICTURE", "SLOT", "PIVOT", "XFOLD", "BOUQUET", "FORCEFIELD") or \
+            if self.kind in ("FLAP", "TETHER", "ROOF", "PICTURE", "SLOT", "PIVOT", "XFOLD", "BOUQUET", "FORCEFIELD",
+                             "PULLSLIDE") or \
                     m.uid in bad:
                 continue
             if self.kind == "ARMS":  # (on a V-fold or a box fold)
@@ -2141,6 +2145,20 @@ class PopupMech(bpy.types.PropertyGroup):
                              "plain box fold's (a quadrilateral): it still lies flat when the "
                              "card shuts, and stands out on a point with the card open. "
                              "0: a plain box fold")
+    slide_shape: EnumProperty(name="Window Shape", update=_changed, items=[
+        ("RECT", "Rectangle", ""), ("CIRCLE", "Circle", "")], default="RECT")
+    slide_w: FloatProperty(name="Window Width", default=30.0, min=4.0, soft_max=150.0,
+                           update=_changed, description="Across the page (a circle's diameter)")
+    slide_h: FloatProperty(name="Window Height", default=30.0, min=4.0, soft_max=150.0,
+                           update=_changed, description="Up the page")
+    slide_dir: EnumProperty(name="Pull", update=_changed, items=[
+        ("SIDE", "Out to the Side", "The strip leaves by the page's outer edge"),
+        ("TOP", "Up", "It leaves by the top edge"),
+        ("BOTTOM", "Down", "It leaves by the bottom edge")], default="SIDE")
+    slide_travel: FloatProperty(name="Travel", default=0.0, min=0.0, soft_max=150.0,
+                                update=_changed,
+                                description="How far the strip slides (0: just past the "
+                                "window, so one picture changes right over to the other)")
     fan_angle: FloatProperty(name="Angled Glue Lines", default=0.0, min=-60.0, max=60.0,
                              precision=1, update=_changed,
                              description="Box fold: turn its glue lines (degrees), mirrored "
@@ -2515,6 +2533,11 @@ class PopupMech(bpy.types.PropertyGroup):
                      collar_dir=self.collar_dir, collar_rail=self.collar_rail,
                      collar_crenels=self.collar_crenels, collar_tiers=self.collar_tiers,
                      collar_alternate=self.collar_alternate)
+        elif self.kind == "PULLSLIDE":
+            d.update(type="PULLSLIDE", side=self.side, x=self.x, slide_shape=self.slide_shape,
+                     slide_w=self.slide_w, slide_h=self.slide_h, slide_dir=self.slide_dir,
+                     slide_travel=self.slide_travel, pull_out=self.pull_out,
+                     pivot_notch=self.pivot_notch, pivot_notch_size=self.pivot_notch_size)
         elif self.kind == "FLAP":
             d.update(type="FLAP", side=self.side, x=self.x, hinge=self.hinge,
                      width=self.width, length=self.length, angle=self.angle,
