@@ -58,11 +58,11 @@ look wrong.
   Page Turn in the movement test (`build.turn_rig`: a root bone `pop_turn`,
   only when on), test `tests/test_turn_v9919.py`.
 * The Birmingham book isn't in the repo (don't add it: it's in copyright).
-* `docs/birmingham_plan.md`: the 58 book mechanisms still to do, by family, with a
-  proposed order. Waiting for the user to review; build nothing from it before then.
   Kim attached a scan to this session; a later one needs it attached again.
   It's images only, and the PDF page is the printed page + 1. The Rotating
   Window is no. 104 (p. 84), the Hub no. 103.
+* `docs/birmingham_plan.md`: the 58 book mechanisms still to do, by family, with a
+  proposed order. Waiting for the user to review; build nothing from it before then.
 
 ## Found along the way (for Kim to decide)
 
