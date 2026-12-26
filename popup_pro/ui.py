@@ -804,6 +804,10 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         col.prop(m, "slide_w", text="Diameter" if m.slide_shape == "CIRCLE" else "Window Width")
         if m.slide_shape != "CIRCLE":
             col.prop(m, "slide_h")
+        col.prop(m, "slide_cols")
+        col.prop(m, "slide_rows")
+        if m.slide_cols * m.slide_rows > 1:
+            col.prop(m, "slide_gap")
         col.separator()
         col.prop(m, "slide_dir")
         col.prop(m, "slide_travel")

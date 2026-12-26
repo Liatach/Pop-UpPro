@@ -2151,6 +2151,11 @@ class PopupMech(bpy.types.PropertyGroup):
                            update=_changed, description="Across the page (a circle's diameter)")
     slide_h: FloatProperty(name="Window Height", default=30.0, min=4.0, soft_max=150.0,
                            update=_changed, description="Up the page")
+    slide_cols: IntProperty(name="Windows Across", default=1, min=1, max=4, update=_changed)
+    slide_rows: IntProperty(name="Windows Up", default=1, min=1, max=4, update=_changed)
+    slide_gap: FloatProperty(name="Gap", default=0.0, min=0.0, soft_max=100.0,
+                             update=_changed, description="Between windows (0: just enough "
+                             "for both pictures)")
     slide_dir: EnumProperty(name="Pull", update=_changed, items=[
         ("SIDE", "Out to the Side", "The strip leaves by the page's outer edge"),
         ("TOP", "Up", "It leaves by the top edge"),
@@ -2536,7 +2541,8 @@ class PopupMech(bpy.types.PropertyGroup):
         elif self.kind == "PULLSLIDE":
             d.update(type="PULLSLIDE", side=self.side, x=self.x, slide_shape=self.slide_shape,
                      slide_w=self.slide_w, slide_h=self.slide_h, slide_dir=self.slide_dir,
-                     slide_travel=self.slide_travel, pull_out=self.pull_out,
+                     slide_travel=self.slide_travel, slide_cols=self.slide_cols,
+                     slide_rows=self.slide_rows, slide_gap=self.slide_gap, pull_out=self.pull_out,
                      pivot_notch=self.pivot_notch, pivot_notch_size=self.pivot_notch_size)
         elif self.kind == "FLAP":
             d.update(type="FLAP", side=self.side, x=self.x, hinge=self.hinge,

@@ -72,6 +72,8 @@ look wrong.
   `model.slides` and `model.marks` (outlines printed on a piece), test
   `tests/test_slide_v9921.py`. Not done: the slit near the edge, a folded
   double strip, a backing sheet. Kim should make one in card before step 4.
+* 0.99.22: plan step 4 started: windows in rows and columns (no. 85), in `pullslides.py`,
+  test `tests/test_slides_v9922.py`.
 * Kim reviewed plan step 9 (notes in the plan). Found while checking it: the
   Zig-zag (and probably Quadrilaterals) show the extra-lines panel but their
   `to_dict` branch sends no `lines`. Not fixed.

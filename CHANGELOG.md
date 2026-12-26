@@ -3,6 +3,8 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.22**: **Slide: several windows** (Birmingham 85): up to 4 x 4, changing together,
+  on a sheet that narrows to the pull strip, with a second strap across it.
 * **0.99.21**: **Slide** (Birmingham 84): a window cut in a page with a pull
   strip under it; pulling swaps one picture for another. With a guide strap
   and stops, a thumb notch, and both pictures' places printed on the strip.

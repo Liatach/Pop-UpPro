@@ -3,7 +3,7 @@
 Numbers are the mechanism numbers
 in Duncan Birmingham's *Pop-Up! A Manual of Paper Mechanisms*.
 
-**Where we are:** 75 of 120 covered, 45 left (some of those partly there).
+**Where we are:** 76 of 120 covered, 44 left (some of those partly there).
 Judged from the book's diagrams against the guide, the Add menu and the code.
 "Covered" means the add-on can make it, not that it has been tried in card.
 
@@ -139,7 +139,6 @@ Mechanism 84 is now **Add > Slide**; these build on it.
 
 | No. | p. | What it is | Type | Now |
 |---|---|---|---|---|
-| 85 | 71 | A whole sheet slides behind several windows | Variant of 84 | Missing |
 | 86 | 72–75 | Slide woven through to the front of the page | Variant of 84 | Missing |
 | 87 | 72–75 | Picture that grows longer as you pull | Variant of 84 | Missing |
 | 88 | 72–75 | Hidden guide, picture revealed late | Variant of 84 | Missing |
@@ -193,7 +192,8 @@ Mechanism 84 is now **Add > Slide**; these build on it.
 ## Already covered (please shout if any of these is wrong)
 
 1–18, 20–31, 34–43, 45, 46, 48, 49, 52–57, 59, 60, 65–68, 73–77, 79–84,
-95–97, 99, 100, 103, 104, 118. (11, 30, 40 and 73 on Kim's say-so: made
+95–97, 99, 100, 103, 104, 118. Since then: 85 (0.99.22).
+(11, 30, 40 and 73 on Kim's say-so: made
 by hand from existing parts, not tried here.)
 
 Of these, 97 and 99 are made with a flap that lifts towards the pull. The

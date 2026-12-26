@@ -301,9 +301,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.22**: several windows on one slide.
 * **0.99.21**: a pull-strip slide behind a window.
 * **0.99.20**: quadrilaterals: box folds that stand out on a point.
-* **0.99.19**: a page turn in the movement test.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

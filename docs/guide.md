@@ -1059,6 +1059,10 @@ into the window in place of the first.
 * **Page**, **From Spine** and **Up the Page** place the middle of the window.
 * **Window Shape**: Rectangle or Circle, sized by **Window Width** and
   **Window Height** (a circle's **Diameter**).
+* **Windows Across** and **Windows Up** (Birmingham 85): up to 4 x 4 windows
+  that change together. The sheet behind them narrows to the strip that pulls
+  it, with a second strap across its far end. **Gap** is the space between
+  windows (0 leaves just enough for both pictures).
 * **Pull**: the strip leaves by the page's outer edge, its top or its bottom.
 * **Travel**: how far it slides. 0 is just past the window, so one picture
   changes right over to the other.
