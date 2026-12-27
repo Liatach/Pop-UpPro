@@ -236,7 +236,7 @@ for top in (14.0, 34.0, 4.0):
 print("cone loops, narrowing and flaring")
 lp.front_style = "OUT"
 build.rebuild(sc, force=True)
-assert any("top radius needs a round front and back" in w for w in warns()), warns()
+assert any("needs walls all round or all straight" in w for w in warns()), warns()
 
 # ---- tower roofs and collars on cubes
 for roof, collar, d_ in (("POINTED", False, "OUT"), ("FLAT", False, "OUT"),

@@ -254,6 +254,13 @@ the card shuts, **Dip** tucks it down inside (the walls must be at least as
 tall as Top Radius), and **Eave** lets a peaked lid overhang. No other roof
 on a cone.
 
+With walls **all straight** (Out or In, no roof), **Top Radius** makes
+mechanism 51's shapes: a faceted funnel that narrows to the top, or a bowl
+that flares. The side walls' tops sit Top Radius from the middle; the front
+and back walls are as wide at the foot as you set them and scale with the top.
+Every wall is flat and it folds completely flat. A flared one unrolls long:
+use **Strips: 2** to cut it in two.
+
 ![A loop, and behind it a cone (a loop with a smaller Top Radius), at 175,
 115 and 55 degrees](images/loop_cone.jpg)
 

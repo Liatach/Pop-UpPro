@@ -104,7 +104,7 @@ assert not missing, missing
 # other roofs still need a straight tube
 m.cone_lean, m.roof = 20.0, "POINTED"
 model = build.make_model(sc)[0]
-assert any("no roof or a flat one (a lid)" in w for w in model.warnings), model.warnings
+assert any("round ones take a flat lid" in w for w in model.warnings), model.warnings
 m.roof = "NONE"
 print("a cone's lid: flat open, peaked or dipped, its halves together on the walls' tops")
 

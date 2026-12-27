@@ -253,7 +253,7 @@ class Tubes:
 
         return asm
 
-    def _cone(self, m, host, rt):
+    def _cone(self, m, host, rt, straight=False):
         """A round tube whose walls lean in (or out) toward the top: a slice of
         a cone, its top Top Radius across where its bottom is the strip
         distance (the loop narrowed or flared). Its side walls are glued to the
@@ -261,12 +261,16 @@ class Tubes:
         rides up and down the mirror plane as the card opens (like a pyramid's
         apex), so it folds flat. The round ends are facets whose turns between
         them grow or shrink together, keeping the crease on the mirror plane.
-        Cut as one curved band (two if it wraps too far round)."""
+        Cut as one curved band (two if it wraps too far round).
+
+        Straight (Birmingham 51): one flat wall a quarter instead of facets,
+        each end a pair pointing out or in as a straight tube's, so every
+        wall is exactly rigid."""
         uid, lab = m["uid"], m["label"]
         a, y0 = float(m["x"]), float(m["y"])
         D, hb = max(2.0, float(m["depth"])), float(m["height"])
-        n = ROUND_FACETS
-        if m.get("face"):
+        n = 1 if straight else ROUND_FACETS
+        if m.get("face") and not straight:
             # a face's round ends in fewer, regular facets, the one each side
             # of C as wide at the top as Muzzle Width: the muzzle is creased
             # off that facet's top edge, and the forehead across it, so both
@@ -292,6 +296,20 @@ class Tubes:
         ph = [0.5 * math.pi * k / n for k in range(n + 1)]
         frontL = [at180(-a * math.cos(p_), y0 - a * math.sin(p_)) for p_ in ph]  # CL .. F
         backL = [at180(-a * math.cos(p_), y0 + D + a * math.sin(p_)) for p_ in ph]  # C0L .. B
+        widths = [0.5 * math.pi * a] * 2
+        if straight:
+            juts = []
+            for i_, key in enumerate(("front", "back")):
+                w_ = float(m[key])
+                if w_ < a - 1e-6:
+                    self.warn(f"{lab}: front and back walls must be at least as wide as the "
+                              f"strip distance; widened to {a:.0f} mm")
+                    w_ = a
+                widths[i_] = w_
+                sign = -1.0 if m.get(f"{key}_style", "OUT") == "IN" else 1.0
+                juts.append(sign * math.sqrt(w_ * w_ - a * a))
+            frontL = [at180(-a, y0), at180(0.0, y0 - juts[0])]
+            backL = [at180(-a, y0 + D), at180(0.0, y0 + D + juts[1])]
         CL0, C0L0 = frontL[0], backL[0]
 
         def dirs(pts, Q):
@@ -406,7 +424,8 @@ class Tubes:
         th0 = [0.0]
         for i in range(1, len(U)):
             th0.append(th0[-1] + math.acos(max(-1.0, min(1.0, U[i - 1].dot(U[i])))))
-        two = th0[-1] > math.radians(300.0)
+        two = th0[-1] > math.radians(300.0) or \
+            (int(m.get("strips", 1) or 1) >= 2 and not m.get("face"))
         i_split = 2 * n + 2  # (the back starts at the right side's back line)
         piece = f"Tube{uid}"
         pB = f"{piece}b" if two else piece
@@ -414,9 +433,9 @@ class Tubes:
                              (0.0, 0.0)))
         if two:
             self.add_piece(Piece(pB, f"{lab} (back)", 350 + uid, (0.0, 0.0)))
-        self.tubes[uid] = dict(host=host, a=a, y0=y0, D=D, wf=0.5 * math.pi * a,
-                               wb=0.5 * math.pi * a, sf=1.0, sb=1.0, h=hb, label=lab,
-                               rf=True, rb=True, nf=n, nb=n, cone=True, walls={})
+        self.tubes[uid] = dict(host=host, a=a, y0=y0, D=D, wf=widths[0], wb=widths[1],
+                               sf=1.0, sb=1.0, h=hb, label=lab, rf=not straight,
+                               rb=not straight, nf=n, nb=n, cone=True, walls={})
         flip = [1.0]
 
         face = bool(m.get("face"))
@@ -499,7 +518,7 @@ class Tubes:
                 pair = frozenset((P[names[i - 1][0]].name, P[nm].name))
                 self.fold_kind[pair] = "skip"
                 self.facets.add(pair)
-            if nm.startswith("G"):
+            if nm.startswith("G") and not straight:
                 self.smooth_panels.add(P[nm].name)
         tb = float(m.get("tab", 10.0))
         ch = min(0.3 * tb, 0.2 * abs(hb))
@@ -934,8 +953,11 @@ class Tubes:
             if rf and rb and m.get("roof", "NONE") in ("NONE", "FLAT"):
                 self._cone(m, host, rt)
                 return
-            self.warn(f"{lab}: a different top radius needs a round front and back, and "
-                      f"no roof or a flat one (a lid); made straight up")
+            if not (rf or rb) and m.get("roof", "NONE") == "NONE":
+                self._cone(m, host, rt, straight=True)
+                return
+            self.warn(f"{lab}: a different top width needs walls all round or all straight "
+                      f"(no roof; round ones take a flat lid); made straight up")
         wf, wb = max(float(m["front"]), a), max(float(m["back"]), a)
         if float(m["front"]) < a - 1e-6 or float(m["back"]) < a - 1e-6:
             self.warn(f"{lab}: front and back walls must be at least as wide as the strip "

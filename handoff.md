@@ -98,6 +98,9 @@ look wrong.
   (a four-crease point per tier, solved as two cones meeting; no tables), test
   `tests/test_tiers_v9929.py`. Not yet: nothing can be hosted on a tier, and tiers don't
   mix with bite, drawn lines or 45° pleats. Kim hadn't commented on 32; built with 33.
+* 0.99.30: plan step 9: `_cone(..., straight=True)` in `core/tubes.py` (one wall a quarter),
+  test `tests/test_frustum_v9930.py`. Cones now honour Strips: 2. Step 9 is done bar 44
+  (needs Kim's taken-apart prototype). Next: step 8 slots (61, 62, 63, 64).
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).

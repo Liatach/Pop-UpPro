@@ -1966,12 +1966,13 @@ class PopupMech(bpy.types.PropertyGroup):
     collar_crenels: BoolProperty(name="Battlements", description="Collar railing: "
                                  "notches cut along its top", default=False,
                                  update=_changed)
-    cone_top: FloatProperty(name="Top Radius", description="Round tube (a loop or "
-                            "cylinder, round front and back): how far its top is from the "
-                            "middle, where its bottom is the strip distance; smaller leans "
-                            "the walls in (a cone), bigger flares them out. 0: straight up",
+    cone_top: FloatProperty(name="Top Radius", description="Tube with walls all round or "
+                            "all straight: how far its side walls' tops are from the "
+                            "middle, where their bottoms are the strip distance; smaller "
+                            "leans the walls in (a cone or faceted frustum), bigger flares "
+                            "them out (a bowl). 0: straight up",
                             default=0.0, min=0.0, soft_max=80.0, update=_changed)
-    cone_lean: FloatProperty(name="Lean", description="Round tube: how far its walls lean "
+    cone_lean: FloatProperty(name="Lean", description="Tube: how far its side walls lean "
                              "in from upright (a cone), in degrees; less than 0 flares "
                              "them out. Another way to set Top Radius (they change "
                              "together): Top Radius = Strip Distance - Height x tan(Lean)",

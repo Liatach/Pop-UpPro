@@ -754,7 +754,7 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
             import math as _m
             col.label(text=f"Round: {0.5 * _m.pi * m.x:.1f} mm makes a half circle",
                       icon="INFO")
-        if m.kind == "TUBE" and m.front_style == "ROUND" and m.back_style == "ROUND":
+        if m.kind == "TUBE" and (m.front_style == "ROUND") == (m.back_style == "ROUND"):
             col.prop(m, "cone_top")
             col.prop(m, "cone_lean")  # (the same thing, as an angle)
         if m.kind == "TUBE":
