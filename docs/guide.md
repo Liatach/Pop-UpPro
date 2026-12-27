@@ -934,6 +934,27 @@ point.
 ![A beak with a bite in three steps, at 170, 125 and 100
 degrees](images/beak_bite.jpg)
 
+### Reverse-fold tiers up a V-fold
+
+Birmingham 32 and 33. **Reverse Tiers** (a plain V-fold, panels or beak)
+turns the end of the piece back on itself: a muzzle that swings as the card
+opens, a jaw, a long crooked neck. Each tier has:
+
+* **At**: how far up the centre crease the tier's point sits (the first from
+  the V point, later ones from the point before), in mm.
+* **Left**, **Right**: the angle of the crease that runs out across each half,
+  measured from the centre crease as it goes on up.
+
+Past the point, the centre crease carries on bent by the difference between
+Left and Right (equal angles leave it straight), and folds the other way.
+That bend is worked out for you, so the piece still folds flat. One tier is
+mechanism 32; two are mechanism 33's three tiers, and a third is allowed.
+
+For the book's muzzle (32): Symmetric off, **Glue Angle** 70 left and 45
+right, **Lean** 10, Fold Length 80, one tier at 40 with Left 90, Right 30.
+Long tiers past the point can end up hanging below the page with the card
+flat; the Checks panel says so, and shorter tiers or a bigger Lean cure it.
+
 ### 45° pleats up a V-fold
 
 **45° Pleats** (a plain V-fold's panel: panels or beak, no bite) folds jack

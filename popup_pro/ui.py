@@ -1339,6 +1339,13 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
                     col.prop(m, "glue_r")
             col.prop(m, "arch")
             col.prop(m, "arch_shape")
+        if m.shape in ("QUAD", "TRI", "BEAK_L", "BEAK_R") and not m.bite:
+            col.prop(m, "rev_n")
+            for k in range(m.rev_n):
+                row = col.row(align=True)
+                row.prop(m, "rev_at", index=k, text=f"Tier {k + 1} At")
+                row.prop(m, "rev_l", index=k, text="Left")
+                row.prop(m, "rev_r", index=k, text="Right")
         if m.shape in ("QUAD", "TRI", "BEAK_L", "BEAK_R") and not top and not m.bite:
             col.prop(m, "vpleats")
             if m.vpleats:

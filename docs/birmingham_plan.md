@@ -3,7 +3,7 @@
 Numbers are the mechanism numbers
 in Duncan Birmingham's *Pop-Up! A Manual of Paper Mechanisms*.
 
-**Where we are:** 85 of 120 covered, 35 left (some of those partly there).
+**Where we are:** 87 of 120 covered, 33 left (some of those partly there).
 Judged from the book's diagrams against the guide, the Add menu and the code.
 "Covered" means the add-on can make it, not that it has been tried in card.
 
@@ -96,8 +96,6 @@ Venetian Blind gives a similar effect).
 
 | No. | p. | What it is | Type | Now |
 |---|---|---|---|---|
-| 32 | 32 | Swivelling muzzle with several creases | Variant: asymmetric V-fold + creases | Not yet commented on |
-| 33 | 33 | The same taken to three tiers | Variant: the 45° set, made asymmetric | To do |
 | 44 | 41 | Arms on parallelograms on an M-fold | New | Missing: wants a taken-apart prototype |
 
 ### Box folds, parallelograms and zig-zags
@@ -197,6 +195,7 @@ Since then: 94 (0.99.25).
 Since then: 108 (0.99.26).
 Since then: 50 (0.99.27).
 Since then: 47 (0.99.28).
+Since then: 32, 33 (0.99.29).
 (11, 30, 40 and 73 on Kim's say-so: made
 by hand from existing parts, not tried here.)
 

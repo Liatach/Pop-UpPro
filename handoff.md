@@ -94,6 +94,10 @@ look wrong.
   4-unknown solve), test `tests/test_lean_v9928.py`. Noticed, not changed: the square
   zig-zag with Sits Back at the default glue angle (120) already dips about 3 mm through
   the page part way shut; glue angle 60 is the clean way to sit back.
+* 0.99.29: plan step 9: V-fold settings `rev_n/rev_at/rev_l/rev_r`, new mixin `core/tiers.py`
+  (a four-crease point per tier, solved as two cones meeting; no tables), test
+  `tests/test_tiers_v9929.py`. Not yet: nothing can be hosted on a tier, and tiers don't
+  mix with bite, drawn lines or 45° pleats. Kim hadn't commented on 32; built with 33.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).

@@ -462,6 +462,13 @@ class VFolds:
         self.match_lift(f"{base}.HalfL", f"{base}.HalfR")
         if shape == "PYRAMID":
             self._pyramid_back(base, piece, lab, GL, GR, Q, t_)
+        if int(m.get("rev_n", 0) or 0) > 0:
+            if shape not in ("QUAD", "TRI", "BEAK_L", "BEAK_R") or bite is not None or \
+                    m.get("lines") or int(m.get("vpleats", 0) or 0) > 0:
+                self.warn(f"{lab}: reverse-fold tiers go on a plain V-fold (panels or beak; "
+                          f"no bite, drawn lines or 45° pleats); none folded")
+            else:
+                self._tiers(m, base, piece, lab)
         on_top = bool(m.get("on_top"))
         for side, poly, T, _ in tabs:
             parent, Tp = (host.p1, host.T1) if side == "L" else (host.p2, host.T2)

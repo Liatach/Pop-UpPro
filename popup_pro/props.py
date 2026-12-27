@@ -2176,6 +2176,21 @@ class PopupMech(bpy.types.PropertyGroup):
                                soft_max=60.0, update=_changed,
                                description="How far below the pivot the strip runs: "
                                "nearer makes the arm swing further")
+    rev_n: IntProperty(name="Reverse Tiers", default=0, min=0, max=3, update=_changed,
+                       description="Turn the end of a V-fold back on itself, up to three "
+                       "times (a muzzle, a jaw, a long asymmetric extension)")
+    rev_at: FloatVectorProperty(name="At", size=3, default=(30.0, 20.0, 18.0), min=2.0,
+                                soft_max=150.0, update=_changed,
+                                description="How far up the crease from the point (the "
+                                "first) or from the tier before, in mm")
+    rev_l: FloatVectorProperty(name="Left", size=3, default=(90.0, 60.0, 90.0), min=10.0,
+                               max=170.0, update=_changed,
+                               description="The left crease's angle from the crease as it "
+                               "goes on up")
+    rev_r: FloatVectorProperty(name="Right", size=3, default=(60.0, 90.0, 60.0), min=10.0,
+                               max=170.0, update=_changed,
+                               description="The right crease's angle from the crease as it "
+                               "goes on up")
     zz_lean: FloatProperty(name="Lean", default=0.0, min=-30.0, max=30.0, update=_changed,
                            description="Zig-zag with one face a side: lean its two outer "
                            "creases, mirrored (above 0 they close in towards the top, below "
@@ -2616,6 +2631,8 @@ class PopupMech(bpy.types.PropertyGroup):
                      bite_steps=self.bite_steps, bite_step_angle=self.bite_step_angle,
                      bite_more=[(s.length, s.angle) for s in self.bite_more],
                      bite_at=self.bite_at,
+                     rev_n=self.rev_n, rev_at=list(self.rev_at), rev_l=list(self.rev_l),
+                     rev_r=list(self.rev_r),
                      on_top=bool(top), top_below=self.top_below,
                      x=self.glue_from, width=self.glue, jut=self.jut, zz_lean=self.zz_lean,
                      cut_bottoms=self.cut_bottoms,
