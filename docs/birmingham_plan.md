@@ -3,7 +3,7 @@
 Numbers are the mechanism numbers
 in Duncan Birmingham's *Pop-Up! A Manual of Paper Mechanisms*.
 
-**Where we are:** 84 of 120 covered, 36 left (some of those partly there).
+**Where we are:** 85 of 120 covered, 35 left (some of those partly there).
 Judged from the book's diagrams against the guide, the Add menu and the code.
 "Covered" means the add-on can make it, not that it has been tried in card.
 
@@ -104,7 +104,6 @@ Venetian Blind gives a similar effect).
 
 | No. | p. | What it is | Type | Now |
 |---|---|---|---|---|
-| 47 | 43 | M-fold with creases off the square, mirrored across the centre | Variant: M-fold | To do |
 
 ### Quadrilaterals
 
@@ -197,6 +196,7 @@ Since then: 87, 88, 93 (0.99.24).
 Since then: 94 (0.99.25).
 Since then: 108 (0.99.26).
 Since then: 50 (0.99.27).
+Since then: 47 (0.99.28).
 (11, 30, 40 and 73 on Kim's say-so: made
 by hand from existing parts, not tried here.)
 

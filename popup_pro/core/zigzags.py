@@ -6,8 +6,8 @@ import math
 import numpy as np
 from mathutils import Matrix, Vector
 
-from .base import Hinge, Host, Panel, TAB_LIFT
-from .geom import hinge_frame_2d, rot_y
+from .base import Hinge, Host, Panel, Piece, TAB_LIFT
+from .geom import ccw, frame, hinge_frame_2d, rot_y
 
 
 _MFOLD_CACHE = {}  # M-fold sides on a card's spine, by shape
@@ -286,6 +286,172 @@ class ZigZags:
         return Plan(self, host, C, float(m.get("x", 20.0)), float(m.get("width", 25.0)),
                     float(m.get("y", 60.0)))
 
+    def _zigzag_lean(self, m, host):
+        """Birmingham 47: the zig-zag's two outer creases leaning, mirrored
+        about the centre one, so the walls no longer stand square. An end wall
+        each side is hinged on its strip and a face runs from its leaning
+        crease to the centre crease, which stays in the card's middle plane:
+        a linkage with one way to move, solved opening by opening."""
+        uid, lab = m["uid"], m["label"]
+        lam = math.radians(max(-30.0, min(30.0, float(m.get("zz_lean", 0.0)))))
+        C = math.radians(float(m.get("phi_l", 120.0)))
+        x, w = float(m.get("x", 20.0)), float(m.get("width", 25.0))
+        y0, h = float(m.get("y", 60.0)), float(m.get("height", 50.0))
+        f = self._lengths(m.get("faces", ""), [30.0])[0]
+        front = m.get("jut", "FRONT") == "FRONT"
+        lean = h * math.tan(lam)  # (how far each crease's top comes in)
+        if f <= x + 0.5:
+            self.warn(f"{lab}: its faces are too narrow to reach the centre from the "
+                      f"strips; skipped")
+            return
+        if f - lean < 3.0 or w + lean < 3.0:
+            self.warn(f"{lab}: leaning that far, its creases run off the piece (less Lean, "
+                      f"or a lower Height); skipped")
+            return
+        if m.get("bite"):
+            self.warn(f"{lab}: no centre bite with leaning creases")
+        k_top = (f - lean) / f  # (a face's top edge against its bottom one)
+
+        def points(t, v):
+            psi, by, bz, th = (float(c) for c in v)
+            S, l, r, Y, nl, nr = host.dirs(t)
+            Y = Y.normalized()
+            Zm = (l + r + nl + nr).normalized()  # (up the card's middle plane)
+            e = math.sin(C) * r + math.cos(C) * Y  # (along the strip, outwards)
+            k = nr.cross(e)  # (in the page, square to the strip)
+            up = math.cos(psi) * nr + math.sin(psi) * k
+            A = S + x * r + y0 * Y
+            At = A + h * up - lean * e
+            B = S + (y0 + by) * Y + bz * Zm
+            Bt = B + h * (math.cos(th) * Zm + math.sin(th) * Y)
+            return A, At, B, Bt, e, up
+
+        def resid(t, v):
+            # the face flat: its top edge along its bottom one, which is f long
+            A, At, B, Bt = points(t, v)[:4]
+            off = At - Bt - k_top * (A - B)
+            return np.array([off.x, off.y, off.z, (A - B).length - f])
+
+        def solve(t, v0):
+            v = np.array(v0, dtype=float)
+            for _ in range(40):
+                r0 = resid(t, v)
+                if np.abs(r0).max() < 2e-5:
+                    return v, True
+                J = np.zeros((4, 4))
+                for j in range(4):
+                    d = np.zeros(4)
+                    d[j] = 1e-3
+                    J[:, j] = (resid(t, v + d) - resid(t, v - d)) / 2e-3
+                step = np.linalg.lstsq(J, -r0, rcond=None)[0]
+                n_ = np.abs(step).max()
+                if n_ > 5.0:
+                    step *= 5.0 / n_
+                v = v + step
+            return v, bool(np.abs(resid(t, v)).max() < 1e-3)
+
+        # open flat: the centre crease near where a square one would stand
+        reach = math.sqrt(f * f - x * x)
+        v, ok = solve(180.0, (0.0, -reach if front else reach, 0.0, 0.0))
+        if not ok or abs(v[0]) > 1.4 or abs(v[3]) > 1.4:
+            self.warn(f"{lab}: it can't stand with the card flat (less Lean); skipped")
+            return
+        Ts = sorted(self.TABLE_T, reverse=True)
+        table, jam, at_ = {}, None, 180.0
+        for t in Ts:
+            while at_ - t > 2.0 and jam is None:  # (in small steps, on one branch)
+                at_ -= 2.0
+                v2, ok = solve(at_, v)
+                if ok and np.abs(v2 - v)[[0, 3]].max() < 0.4:
+                    v = v2
+                else:
+                    jam = at_
+            if jam is None:
+                v2, ok = solve(t, v)
+                if ok and np.abs(v2 - v)[[0, 3]].max() < 0.4:
+                    v, at_ = v2, t
+                else:
+                    jam = t
+            table[t] = v
+        if table[Ts[0]][2] < -0.3:  # (the centre crease's foot, under the page)
+            ok_t = next((t for t in Ts if table[t][2] >= -0.3), None)
+            if ok_t is None:
+                self.warn(f"{lab}: its centre would sit under the page at every opening; "
+                          f"change Lean or Jut")
+            else:
+                self.warn(f"{lab}: holds the card from opening past about {ok_t:.0f} degrees "
+                          f"(its centre would push under the page; less Lean lets it open "
+                          f"further)")
+        if jam is not None:
+            self.warn(f"{lab}: jams closing past {jam:.0f} degrees (less Lean)")
+        keys = sorted(table)
+        cache = {}
+
+        def v_at(t):
+            t = min(max(t, keys[0]), keys[-1])
+            got = cache.get(t)
+            if got is None:
+                got = table.get(t)
+                if got is None:
+                    i = max(0, min(len(keys) - 2, bisect.bisect_right(keys, t) - 1))
+                    a_, b_ = keys[i], keys[i + 1]
+                    u = (t - a_) / (b_ - a_)
+                    got = solve(t, table[a_] + u * (table[b_] - table[a_]))[0]
+                cache[t] = got
+            return got
+
+        def mirror(p):
+            return Vector((-p.x, p.y, p.z))
+
+        base = f"Link{uid}"
+        piece = f"{base}.Z"
+        self.add_piece(Piece(piece, lab, 1 + uid, (0.0, 0.0)))
+        t_ = max(4.0, float(m.get("tab", 10.0)))
+        ch = min(0.3 * t_, 0.25 * w)
+        for tag, sx, page, lift in (("L", -1.0, host.p1, host.lift[0]),
+                                    ("R", 1.0, host.p2, host.lift[1])):
+            def side_points(t, left=sx < 0):
+                A, At, B, Bt, e, up = points(t, v_at(t))
+                if left:
+                    A, At, e, up = mirror(A), mirror(At), mirror(e), mirror(up)
+                return A, At, B, Bt, e, up
+
+            def asm_wall(t, sx=sx, side_points=side_points):
+                A, At, B, Bt, e, up = side_points(t)
+                return frame(A, sx * e, up) @ Matrix.Translation((-sx * f, 0.0, 0.0))
+
+            def asm_face(t, sx=sx, side_points=side_points):
+                A, At, B, Bt, e, up = side_points(t)
+                return frame(B, sx * (A - B), Bt - B)
+
+            pa = self.panels[page].asm
+            # the tab: flat on the page, out from the wall's foot away from
+            # the faces
+            A, At, B, Bt, e, up = side_points(180.0)
+            out = Vector((0.0, 0.0, 1.0)).cross(e).normalized()
+            if out.dot(B - A) > 0:
+                out = -out
+            foot = frame(A + Vector((0.0, 0.0, lift * TAB_LIFT)), sx * e, -out) @ \
+                Matrix.Translation((-sx * f, 0.0, 0.0))
+            Tt = pa(180.0).inverted() @ foot
+            tp = [(sx * f, 0.0), (sx * (f + w), 0.0), (sx * (f + w - ch), -t_),
+                  (sx * (f + ch), -t_)]
+            self.add(Panel(f"{piece}{tag}.Tab", piece, "tab", [ccw(tp)],
+                           (lambda t, pa=pa, M=Tt: pa(t) @ M), page, None, f"{lab}: tab {tag}"))
+            hg = hinge_frame_2d((sx * f, 0.0), (sx, 0.0))
+            wall = self.add(Panel(
+                f"{piece}{tag}.Wall", piece, "panel",
+                [ccw([(sx * f, 0.0), (sx * (f + w), 0.0), (sx * (f + w), h),
+                      (sx * (f - lean), h)])], asm_wall, page,
+                Hinge(pa(180.0).inverted() @ asm_wall(180.0) @ hg, hg, "TABLE"),
+                f"{lab}: end wall {tag}"))
+            hc = hinge_frame_2d((sx * f, 0.0), (-sx * lean, h))
+            self.add(Panel(f"{piece}{tag}.Face", piece, "panel",
+                           [ccw([(0.0, 0.0), (sx * f, 0.0), (sx * (f - lean), h), (0.0, h)])],
+                           asm_face, wall.name, Hinge(hc, hc, "TABLE"), f"{lab}: face {tag}"))
+        self.soft.add(frozenset((f"{piece}L.Face", f"{piece}R.Face")))
+        self.line_frames[uid] = (piece, lambda q: q, None)
+
     def _zigzag(self, m, host):
         """Birmingham 45-48, zig-zag folds: a strip of walls, all its creases
         square to its bottom edge, glued only by its two end walls along
@@ -293,6 +459,12 @@ class ZigZags:
         zig-zag out from the strips to a centre crease on the spine's line."""
         from .linkage import build
         lab = m["label"]
+        if abs(float(m.get("zz_lean", 0.0) or 0.0)) > 0.05:
+            if host.is_spine and len(self._lengths(m.get("faces", ""), [30.0])) == 1:
+                self._zigzag_lean(m, host)
+                return
+            self.warn(f"{lab}: leaning creases need one face a side, on the card's spine; "
+                      f"made square")
         P = self._strips(m, lab)
         faces = self._lengths(m.get("faces", ""), [30.0])[:6]
         jut = 1.0 if m.get("jut", "FRONT") == "FRONT" else -1.0

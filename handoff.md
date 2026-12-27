@@ -90,6 +90,10 @@ look wrong.
   110 (rocking on a hub) moves the same way but is built with a hub: not done.
 * 0.99.27: plan step 9: V-fold shape PYRAMID (`_pyramid_back`), test
   `tests/test_pyramid_v9927.py`.
+* 0.99.28: plan step 9: Zig-zag setting `zz_lean` (`_zigzag_lean` in `core/zigzags.py`, its own
+  4-unknown solve), test `tests/test_lean_v9928.py`. Noticed, not changed: the square
+  zig-zag with Sits Back at the default glue angle (120) already dips about 3 mm through
+  the page part way shut; glue angle 60 is the clean way to sit back.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).

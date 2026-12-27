@@ -3,6 +3,7 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.28**: A zig-zag with one face each side can **Lean** its two outer creases, mirrored about the centre one (Birmingham 47): closing in towards the top, or flaring out (which holds the card a little short of flat, and says where).
 * **0.99.27**: **Pyramid on a V** (Birmingham 50): a four-sided pyramid glued by two
   neighbouring sides.
 * **0.99.26**: **Waving Arm** (Birmingham 108): an arm pivoting at a slit, worked by the pull

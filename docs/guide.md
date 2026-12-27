@@ -1270,7 +1270,8 @@ mechanisms like any V-fold's.
 
 Birmingham 45–48. A V-fold's **Shape → Zig-zag**: instead of a V, each glue
 line carries a wall standing straight up off the page, and faces zig-zag in
-from the walls to a centre crease. Every crease is square to the bottom edge.
+from the walls to a centre crease. Every crease is square to the bottom edge,
+unless you lean the outer two (below).
 
 * **Glue Angle** (as a V-fold's, measured from the spine going up; a zig-zag
   starts at 120, glue lines running down and out as the book draws them),
@@ -1280,13 +1281,20 @@ from the walls to a centre crease. Every crease is square to the bottom edge.
   concertina (48). **Face Width**, or **Uneven Faces** to give each its own
   width (mm, from the glued wall in).
 * **Centre**: Juts Forward or Sits Back.
+* **Lean** (mechanism 47; one face each side, on the card's spine): leans the
+  two outer creases, mirrored about the centre one. Above 0 they close in
+  towards the top and it works from flat to shut. Below 0 they flare out, and
+  it holds the card a little short of flat (about 168° at -10, with the
+  default sizes) because the centre would push under the page; the panel says
+  where. To have it sit back instead of jutting forward, set **Glue Angle** to
+  60 as well.
 * **Bottoms**: walls on angled glue lines tip their bottom edges down towards
   the pages part way open. **Cut Lightly** (the default) trims them only
   where they'd dig in more than a few mm; **Cut to Clear** wherever they'd
   touch; **Leave Square** doesn't cut.
 * Its centre crease takes other mechanisms, like a V-fold's.
 * What sets the M-fold apart (page 29) is its angle E, between crease H and
-  the glued edge; in a zig-zag every crease is square.
+  the glued edge; a zig-zag has no such crease.
 
 ### Multiple quadrilaterals
 

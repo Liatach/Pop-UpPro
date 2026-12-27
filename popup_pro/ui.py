@@ -1195,6 +1195,7 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         if m.kind == "ZIGZAG":
             col.prop(m, "faces", text="Faces (end in, mm)")
             col.prop(m, "jut")
+            col.prop(m, "zz_lean")
             col.prop(m, "height")
             col.prop(m, "bite")
             if m.bite:
@@ -1242,6 +1243,7 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
             col.prop(m, "glue_from", text="Glued From")
             col.prop(m, "glue", text="Glue Length (end walls)")
             col.prop(m, "faces_n")
+            col.prop(m, "zz_lean")
             col.prop(m, "faces_uneven")
             if m.faces_uneven:
                 col.prop(m, "faces", text="Widths (mm, from the glued wall in)")

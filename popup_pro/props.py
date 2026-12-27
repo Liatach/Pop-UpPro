@@ -2176,6 +2176,10 @@ class PopupMech(bpy.types.PropertyGroup):
                                soft_max=60.0, update=_changed,
                                description="How far below the pivot the strip runs: "
                                "nearer makes the arm swing further")
+    zz_lean: FloatProperty(name="Lean", default=0.0, min=-30.0, max=30.0, update=_changed,
+                           description="Zig-zag with one face a side: lean its two outer "
+                           "creases, mirrored (above 0 they close in towards the top, below "
+                           "0 they flare out)")
     slide_shape: EnumProperty(name="Window Shape", update=_changed, items=[
         ("RECT", "Rectangle", ""), ("CIRCLE", "Circle", "")], default="RECT")
     slide_w: FloatProperty(name="Window Width", default=30.0, min=4.0, soft_max=150.0,
@@ -2525,6 +2529,7 @@ class PopupMech(bpy.types.PropertyGroup):
                      depth=self.q_side, front=self.q_front, back=self.q_side_h,
                      img_h=self.q_front_h, cut_bottoms=self.cut_bottoms)
             if self.kind == "ZIGZAG":
+                d.update(zz_lean=self.zz_lean)
                 d.update(bite=self.bite, bite_len=self.bite_len, bite_angle=self.bite_angle,
                          bite_at=self.bite_at)
         elif self.kind == "STANDUP":
@@ -2612,7 +2617,7 @@ class PopupMech(bpy.types.PropertyGroup):
                      bite_more=[(s.length, s.angle) for s in self.bite_more],
                      bite_at=self.bite_at,
                      on_top=bool(top), top_below=self.top_below,
-                     x=self.glue_from, width=self.glue, jut=self.jut,
+                     x=self.glue_from, width=self.glue, jut=self.jut, zz_lean=self.zz_lean,
                      cut_bottoms=self.cut_bottoms,
                      faces=self.faces if self.faces_uneven else
                      ", ".join([f"{self.face_w:g}"] * self.faces_n),
