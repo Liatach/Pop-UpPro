@@ -101,6 +101,9 @@ look wrong.
 * 0.99.30: plan step 9: `_cone(..., straight=True)` in `core/tubes.py` (one wall a quarter),
   test `tests/test_frustum_v9930.py`. Cones now honour Strips: 2. Step 9 is done bar 44
   (needs Kim's taken-apart prototype). Next: step 8 slots (61, 62, 63, 64).
+* 0.99.31: plan step 8: BOX settings `cross`/`cross_style` (`_cross_cells` in `core/boxes.py`),
+  test `tests/test_cross_v9931.py`. The slits are print outlines; nothing checks the two
+  strips against each other or other mechanisms where they cross.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).

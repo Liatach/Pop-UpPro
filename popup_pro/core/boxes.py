@@ -15,6 +15,28 @@ class BoxFolds:
     """Box fold builders. Mixed into Model (model.py)."""
 
     # -------------------------------------------------------------- box fold
+    @staticmethod
+    def _cross_cells(style, a, b, w, e):
+        """The two strips' outlines where they cross at u = b. SLITS (62):
+        each slit half way in from one edge. THREAD (63): a window in the
+        top, and the front necked down to pass through it."""
+        def box(u0, u1, v0, v1):
+            return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+        g = 0.6  # (half a slit's width)
+        top_end, front_start = b + e, b - e
+        if style == "THREAD":
+            v0, v1 = 0.25 * w, 0.75 * w
+            top = [box(0, b - g, 0, w), box(b - g, b + g, 0, v0 - 0.5),
+                   box(b - g, b + g, v1 + 0.5, w), box(b + g, top_end, 0, w)]
+            front = [box(front_start, b - g, 0, w), box(b - g, b + g, v0, v1),
+                     box(b + g, a + b, 0, w)]
+        else:
+            top = [box(0, b - g, 0, w), box(b - g, b + g, 0, 0.5 * w),
+                   box(b + g, top_end, 0, w)]
+            front = [box(front_start, b - g, 0, w), box(b - g, b + g, 0.5 * w, w),
+                     box(b + g, a + b, 0, w)]
+        return top, front
+
     def _box(self, m, host):
         """Parallel fold on a host fold. A on the host's left panel at distance
         a (height) from the fold, B on its right panel at distance b (depth).
@@ -135,6 +157,24 @@ class BoxFolds:
                 poly_tabB = sh(poly_tabB, (lambda u: u - a) if out_ else
                                (lambda u: a + 2 * b - u))
 
+            # Cross Over (Birmingham 62-63): the two faces cut as their own
+            # strips, each running on past the corner, the two interlocked
+            cross = float(m.get("cross", 0.0) or 0.0)
+            if cross > 0.05 and (npk > 1 or k or m.get("box_roll") or
+                                 getattr(host, "tower_top", None) is not None):
+                self.warn(f"{lab}: faces cross over only on a plain box fold (one peak, no "
+                          f"slant, not rolled or in a tower); left as a box fold")
+                cross = 0.0
+            piece_b = piece
+            if cross > 0.05:
+                if host.is_spine and max(a, b) + cross > W + 1e-6:
+                    self.warn(f"{lab}: crossed that far it sticks out when closed")
+                self.pieces[piece].label = f"{lab} (top)"
+                piece_b = f"{piece}b"
+                self.add_piece(Piece(piece_b, f"{lab} (front)", 350 + uid, (b, w / 2)))
+                polys, polys_b = self._cross_cells(m.get("cross_style", "SLITS"), a, b, w,
+                                                   cross)
+
             def asm_tabA(t):
                 S, l, r, Y, nl, nr = host.dirs(t)
                 if out_:
@@ -212,7 +252,11 @@ class BoxFolds:
                     hg = Hinge(hinge_frame_2d((ub[j], 0), (0, 1)),
                                hinge_frame_2d((ub[j], 0), (0, 1)))
                     par = prev.name
-                prev = self.add(Panel(f"{base}.{names[j]}", piece, "panel", [polys[j]],
+                cells = [polys[j]]
+                pn = piece
+                if cross > 0.05:
+                    cells, pn = (polys, piece) if j == 0 else (polys_b, piece_b)
+                prev = self.add(Panel(f"{base}.{names[j]}", pn, "panel", cells,
                                       make_asm(j), par, hg, f"{lab}: {txt}"))
                 if prev is not None and j == 0:
                     # shown resting on its glue tabs: open flat, the whole strip
@@ -232,7 +276,7 @@ class BoxFolds:
                                (lambda t, pa=ac_.asm, Mc=Mc: pa(t) @ Mc), ac_.name, None,
                                f"{lab}: closing tab, under the top"))
             else:
-                self.add(Panel(f"{base}.TabB", piece, "tab", [poly_tabB], asm_tabB,
+                self.add(Panel(f"{base}.TabB", piece_b, "tab", [poly_tabB], asm_tabB,
                                host.p2, None, f"{lab}: tab B"))
             TA = Matrix.Translation((0.0, -y0, 0.0))
             TC = Matrix.Translation((b, -y0, 0.0))

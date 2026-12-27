@@ -1422,6 +1422,9 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         if m.kind == "BOX" and not tower and not angled and not joint and m.peaks <= 1 \
                 and abs(m.slant) < 1e-6 and not quad:
             col.prop(m, "box_roll")
+            col.prop(m, "cross")
+            if m.cross > 0:
+                col.prop(m, "cross_style")
         if m.kind == "BOX" and not tower and not angled and not quad:
             col.prop(m, "peaks")
             if m.peaks <= 1:

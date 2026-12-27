@@ -1219,6 +1219,17 @@ the disc.
 ![Two pivots: a hub with a handle and a window, and a paper fastener with a
 paste-on, turning](images/pivots.jpg)
 
+### Crossed faces (Birmingham 62-63)
+
+A glued **Box Fold**'s **Cross Over** (mm) cuts its top and front as two
+separate strips and runs each on that far past the front-top corner, so both
+jut out in an X. **Join** says how they hold each other: **Half Slits** (each
+slit half way across, slid together) or **Threaded** (a window in the top
+strip; the front strip is narrowed where it passes, so fold its wings in to
+push it through, then flatten them). It moves and folds flat exactly as the
+plain box fold does; keep the crossing inside the page width. Only a plain box
+fold (one peak, no slant, not rolled or in a tower).
+
 ### Flapping arms
 
 Birmingham 65–66. **Flapping Arms** (the **+** menu with a V-fold or a box

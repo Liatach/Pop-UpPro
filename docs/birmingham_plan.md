@@ -3,7 +3,7 @@
 Numbers are the mechanism numbers
 in Duncan Birmingham's *Pop-Up! A Manual of Paper Mechanisms*.
 
-**Where we are:** 88 of 120 covered, 32 left (some of those partly there).
+**Where we are:** 90 of 120 covered, 30 left (some of those partly there).
 Judged from the book's diagrams against the guide, the Add menu and the code.
 "Covered" means the add-on can make it, not that it has been tried in card.
 
@@ -123,8 +123,6 @@ out with the card flat open.
 | No. | p. | What it is | Type | Now |
 |---|---|---|---|---|
 | 61 | 51 | Piece out through a slot, glued in front of a V-fold | Variant: Slotted Piece | Partly (strip along the spine only) |
-| 62 | 51 | Interlocked slots pushing both box faces out | Variant: Slotted Piece | Missing |
-| 63 | 51 | Crossed strips, one threaded through the other | New (near Slotted Cross Piece) | Missing |
 | 64 | 52 | Level arms from strips hidden behind a V-fold | Variant: Flapping Arms | Missing (we have 65 and 66) |
 
 ### Built-up models
@@ -196,6 +194,7 @@ Since then: 50 (0.99.27).
 Since then: 47 (0.99.28).
 Since then: 32, 33 (0.99.29).
 Since then: 51 (0.99.30).
+Since then: 62, 63 (0.99.31).
 (11, 30, 40 and 73 on Kim's say-so: made
 by hand from existing parts, not tried here.)
 

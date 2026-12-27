@@ -2177,6 +2177,14 @@ class PopupMech(bpy.types.PropertyGroup):
                                soft_max=60.0, update=_changed,
                                description="How far below the pivot the strip runs: "
                                "nearer makes the arm swing further")
+    cross: FloatProperty(name="Cross Over", default=0.0, min=0.0, soft_max=80.0,
+                         update=_changed, description="A glued box fold: its top and front "
+                         "cut as two strips, each running on this far past the corner, "
+                         "interlocked where they cross (mm; 0: a plain box fold)")
+    cross_style: EnumProperty(name="Join", items=[
+        ("SLITS", "Half Slits", "Each strip slit half way, slid together"),
+        ("THREAD", "Threaded", "A window in the top strip; the front strip, narrowed there, "
+         "is folded to pass through it")], default="SLITS", update=_changed)
     rev_n: IntProperty(name="Reverse Tiers", default=0, min=0, max=3, update=_changed,
                        description="Turn the end of a V-fold back on itself, up to three "
                        "times (a muzzle, a jaw, a long asymmetric extension)")
@@ -2662,7 +2670,8 @@ class PopupMech(bpy.types.PropertyGroup):
                      collar_crenels=self.collar_crenels, collar_tiers=self.collar_tiers,
                      collar_alternate=self.collar_alternate,
                      battlements=self.battlements,
-                     gable_turn=self.gable_turn,
+                     gable_turn=self.gable_turn, cross=self.cross,
+                     cross_style=self.cross_style,
                      width=self.width, height=self.height,
                      depth=self.height if (self.strap and self.kind == "BOX") else self.depth,
                      slant=self.slant, fan_angle=self.fan_angle if self.kind == "BOX" else 0.0,
