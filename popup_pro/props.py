@@ -1910,6 +1910,10 @@ class PopupMech(bpy.types.PropertyGroup):
                        "each further along it towards the pull, all lifting together (each "
                        "with its own slit, its own strip glued on to the pull strip under "
                        "the page)", default=1, min=1, max=4, update=_changed)
+    flap_delay: FloatProperty(name="Delay", default=0.0, min=0.0, soft_max=30.0,
+                              update=_changed,
+                              description="Each further flap starts this much later in "
+                              "the pull (0: all lift together)")
     flap_step: FloatProperty(name="Step", description="From one flap's hinge to the next "
                              "one's, along the pull strip (mm; 0: just clear of each other)",
                              default=0.0, min=0.0, soft_max=200.0, update=_changed)
@@ -2682,6 +2686,7 @@ class PopupMech(bpy.types.PropertyGroup):
                      width=self.width, length=self.length, angle=self.angle,
                      strip=self.strip, glue_at=self.glue_at, gap=self.gap,
                      pull_out=self.pull_out, flaps=self.flaps, flap_step=self.flap_step,
+                     flap_delay=self.flap_delay,
                      pull_stops=self.pull_stops)
         elif self.kind == "MOUTH":
             d.update(type="MOUTH", jaw=self.jaw, upper=self.upper, lower=self.lower)

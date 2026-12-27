@@ -133,6 +133,9 @@ look wrong.
   instruction) with or without changes.
 * 1.2.0: Slide style WOVEN (86), `_woven` in core/pagestrips.py (banded where it passes a slit).
   Next: 91, 92, 101, 102, then 112.
+* 1.3.0: FLAP `flap_delay` (101): waiting flaps are `planar` (tabulated over the pull), a hook
+  through a window in the main strip. Next: 102, 91, 92, then 112. Kim will test 1.2.0/1.3.0
+  before `main` is updated.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).

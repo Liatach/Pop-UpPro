@@ -117,6 +117,21 @@ class Flaps:
         def d_of(q):
             return Lk - math.hypot(*vparts(th_of(q)))
 
+        # 101: each further flap waits for Delay more of the pull, its strip's
+        # end sliding in a window in the main strip till that catches it
+        wait = max(0.0, float(m.get("flap_delay", 0.0) or 0.0)) if n > 1 else 0.0
+        jl = min(10.0, 0.6 * step)
+        if wait:
+            full = Lk - math.hypot(*vparts(A))
+            most = max(0.0, min(0.7 * full / (n - 1), step - jl - 4.0))
+            if ws < 8.0:
+                self.warn(f"{lab}: a delay needs a strip 8 mm wide or more")
+                wait = 0.0
+            elif wait > most + 1e-6:
+                self.warn(f"{lab}: its flaps can't wait more than {most:.0f} mm; delaying "
+                          f"that much")
+                wait = most
+
         T = f"radians({amax:.6g}*p)"
         fn_link = (lambda q: math.atan2(vparts(th_of(q))[1], vparts(th_of(q))[0]) - th_of(q))
         ex_link = (f"atan2({-zl:.6g}-{g:.6g}*sin({T})+{eps:.6g}*cos({T}),"
@@ -138,8 +153,33 @@ class Flaps:
             q = self.pull_q(uid, t)
             return pa(t) @ Matrix.Translation(d_of(q) * pdir) @ Mu0
 
+        def late(t, hold):  # (a waiting flap's angle)
+            L = Lk - max(0.0, d_of(self.pull_q(uid, t)) - hold)
+            if L >= Lk - 1e-9:
+                return 0.0
+            c_ = (L * L - K0) / math.hypot(Kc, Ks)
+            return max(0.0, math.atan2(Ks, Kc) + math.acos(max(-1.0, min(1.0, c_))))
+
+        # (the main strip, with a window for each waiting flap's strip)
+        wn = 0.5 * (ws - 4.0)
+        windows = [(Lk + k * step + jl - 3.0 - k * wait - 0.6, Lk + k * step + jl - 3.0 + 0.6)
+                   for k in range(1, n)] if wait else []
+        under_polys = [under_poly]
+        if windows:
+            def bit(a, b, y0, y1):
+                return [(a, y0), (b, y0), (b, y1), (a, y1)]
+
+            under_polys = [bit(Lk, Lk + Lu, -ws / 2, -wn), bit(Lk, Lk + Lu, wn, ws / 2)]
+            at = Lk
+            for a, b in windows + [(Lk + Lu, Lk + Lu)]:
+                if a > at + 1e-6:
+                    under_polys.append(bit(at, a, -wn, wn))
+                at = b
+
         under = None
         for k in range(n):
+            hold = k * wait
+
             sfx = "" if k == 0 else f"_{k + 1}"
             lk = lab if k == 0 else f"{lab} ({k + 1})"
             pfk, psk = pf + sfx, ps + sfx
@@ -154,10 +194,17 @@ class Flaps:
             tab = self.add(Panel(f"{pfk}.Tab", pfk, "tab", [tab_poly],
                                  lambda t, Tt=Tt: pa(t) @ Tt, page, None, f"{lk}: hinge tab"))
 
-            def asm_flap(t, Hk=Hk):
-                return pa(t) @ frame(Hk + TAB_LIFT * Z, fdir(theta(t)), Hd)
+            if hold:
+                def th_now(t, hold=hold):
+                    return late(t, hold)
+            else:
+                th_now = theta
+
+            def asm_flap(t, Hk=Hk, th_now=th_now):
+                return pa(t) @ frame(Hk + TAB_LIFT * Z, fdir(th_now(t)), Hd)
 
             flap = self.add(Panel(f"{pfk}.Flap", pfk, "panel", [flap_poly], asm_flap, tab.name,
+                                  None if hold else
                                   Hinge(hf, hf, "PULL", dict(var="p", uid=uid,
                                                              fn=th_of, expr=T)),
                                   f"{lk}: flap"))
@@ -168,23 +215,24 @@ class Flaps:
                 nf = f.cross(Hd)
                 return Hk + zl * Z + g * f - eps * nf
 
-            def asm_glue(t, Gs=Gs):
-                th = theta(t)
+            def asm_glue(t, Gs=Gs, th_now=th_now):
+                th = th_now(t)
                 return pa(t) @ frame(Gs(th), -fdir(th), Hd)
 
-            def asm_link(t, Gs=Gs, Sk=Sk):
-                th = theta(t)
+            def asm_link(t, Gs=Gs, Sk=Sk, th_now=th_now):
+                th = th_now(t)
                 return pa(t) @ frame(Gs(th), (Sk - Gs(th)).normalized(), Hd)
 
             glue = self.add(Panel(f"{psk}.Glue", psk, "tab", [glue_poly], asm_glue, flap.name,
                                   None, f"{lk}: strip glue end"))
             link = self.add(Panel(f"{psk}.Link", psk, "panel", [link_poly], asm_link, glue.name,
+                                  None if hold else
                                   Hinge(hl, hl, "PULL", dict(var="p", uid=uid, fn=fn_link,
                                                              expr=ex_link)),
                                   f"{lk}: strip"))
             if k == 0:
                 Hp = Mu0 @ Fc
-                under = self.add(Panel(f"{ps}.Under", ps, "panel", [under_poly], asm_under,
+                under = self.add(Panel(f"{ps}.Under", ps, "panel", under_polys, asm_under,
                                        page, Hinge(Hp, Fc, "SLIDE", dict(var="p", uid=uid,
                                                                          fn=d_of, expr=ex_d)),
                                        f"{lab}: pull tab"))
@@ -193,20 +241,36 @@ class Flaps:
             else:
                 # its end glued on to the main strip, under it, where it
                 # comes through its own slit
-                jl = min(10.0, 0.6 * step)
                 join_poly = [(Lk, -ws / 2), (Lk + jl, -ws / 2), (Lk + jl, ws / 2), (Lk, ws / 2)]
                 Mk = Matrix.Translation(off + (th + TAB_LIFT) * Z) @ Mu0  # (page and strip)
 
-                def asm_join(t, Mk=Mk):
-                    return pa(t) @ Matrix.Translation(d_of(self.pull_q(uid, t)) * pdir) @ Mk
+                def asm_join(t, Mk=Mk, hold=hold):
+                    went = max(0.0, d_of(self.pull_q(uid, t)) - hold)
+                    return pa(t) @ Matrix.Translation(went * pdir) @ Mk
 
-                join = self.add(Panel(f"{psk}.Join", psk, "tab", [join_poly], asm_join, page,
+                join_polys, kind, what = [join_poly], "tab", "strip glued to the pull strip"
+                if hold:  # (a neck through the window, a wider end under it)
+                    e = Lk + jl
+                    join_polys = [[(Lk, -ws / 2), (e - 3.0, -ws / 2), (e - 3.0, ws / 2),
+                                   (Lk, ws / 2)],
+                                  [(e - 3.0, 0.3 - wn), (e, 0.3 - wn), (e, wn - 0.3),
+                                   (e - 3.0, wn - 0.3)],
+                                  [(e, -ws / 2 + 0.5), (e + 4.0, -ws / 2 + 0.5),
+                                   (e + 4.0, ws / 2 - 0.5), (e, ws / 2 - 0.5)]]
+                    kind, what = "panel", "strip hooked through the pull strip"
+                join = self.add(Panel(f"{psk}.Join", psk, kind, join_polys, asm_join, page,
+                                      None if hold else
                                       Hinge(Mk @ Fc, Fc, "SLIDE", dict(var="p", uid=uid,
                                                                        fn=d_of, expr=ex_d)),
-                                      f"{lk}: strip glued to the pull strip"))
+                                      f"{lk}: {what}"))
                 join.outside = True  # (under the page, on the strip)
                 self.soft.add(frozenset((link.name, join.name)))
                 self.soft.add(frozenset((join.name, under.name)))
+                if hold:  # (its moves aren't one hinge's: tabulated over the pull)
+                    for p_ in (flap, glue, link, join):
+                        p_.planar = uid
+                    for a_, b_ in ((tab, flap), (glue, link)):
+                        self.fold_kind.setdefault(frozenset((a_.name, b_.name)), "valley")
             # slit in the page where the strip comes through
             slot = [Sk + a * U + b * Hd for a, b in ((-0.6, -ws / 2 - 1), (0.6, -ws / 2 - 1),
                                                      (0.6, ws / 2 + 1), (-0.6, ws / 2 + 1))]

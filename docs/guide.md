@@ -1055,6 +1055,12 @@ or it's out of date (**Update Pull Test**).
   its own short strip glued on to the pull strip under the page, so they
   all lift together. **Two Flaps on One Pull Strip** in the + menu sets up
   two.
+* **Delay** (101) makes each further flap start that much later in the pull.
+  Its strip isn't glued on: a neck passes through a window in the pull strip
+  and a wider end folds out under it, so the pull strip slides past until the
+  window's end catches it. A later flap ends lower than the one before. (The
+  book does this with a pocket and a lever, which also lets the first flap
+  stop while the second carries on; here the first keeps rising.)
 * **Guide Strap and Stops** keeps a long pull tab straight and stops it
   being over-drawn: a strap, glued down under the page either side of the
   strip near the card's edge, and ears on the strip. The ears behind the

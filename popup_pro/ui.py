@@ -1679,6 +1679,7 @@ def _draw_flap(self, context, col, m):
     col.prop(m, "flaps")
     if m.flaps > 1:
         col.prop(m, "flap_step")
+        col.prop(m, "flap_delay")
     _pull_box(context, col, m, "Pull")
     self.draw_warnings(context, m)
 

@@ -3,7 +3,7 @@
 Numbers are the mechanism numbers
 in Duncan Birmingham's *Pop-Up! A Manual of Paper Mechanisms*.
 
-**Where we are:** 104 of 120 covered, 16 left (some of those partly there).
+**Where we are:** 105 of 120 covered, 15 left (some of those partly there).
 Judged from the book's diagrams against the guide, the Add menu and the code.
 "Covered" means the add-on can make it, not that it has been tried in card.
 
@@ -160,7 +160,7 @@ Mechanism 84 is now **Add > Slide**; these build on it.
 | No. | p. | What it is | Type | Now |
 |---|---|---|---|---|
 | 98 | 80 | Flaps linked in a chain | Variant: Flaps on one strip | Same look already, built differently |
-| 101 | 82 | One flap lifts, then a second after a delay | New | Missing |
+| 101 | 82 | One flap lifts, then a second after a delay | New | Done, 1.3.0 (Pull-tab Flap, Delay; a window catch in place of the pocket) |
 | 102 | 83 | Flap slides out of hiding, then flips over | New | Missing |
 
 ### Strip-driven pivots and moving parts (pp. 85–91)
