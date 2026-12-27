@@ -3,6 +3,7 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **1.2.0**: **Slide** gains a **Woven Slide** (Birmingham 86): the strip runs on top of the page between two slits.
 * **1.1.0**: The **Automatic Flap** hosts pop-ups between itself and the page, and takes paste-ons, as does the end of an automatic strip. Fixes the linkage styles and **Shutter Scene** losing their **Pull** slider on a freshly built card.
 * **1.0.0**: From testing 0.99.34. Pull and Turn tests sit at the top of the panel; **Pull Bar** and **Turning Picture** have shapes and windows that show them moving; **Shutter Scene** gets pull tabs on top of the page; the saw's flap stands in its teeth's way; **Jointed Chain** takes its second hub and limb lengths; thumb notches have a depth; pull strips have wider stops and guide straps.
 * **0.99.34**: Plan step 7. Slide gains **Automatic Strip** and **Automatic Flap** (Birmingham 116) and **Automatic Bow** (117), worked by the card's opening alone, and **Shutter Scene** (119); Slotted Piece gains **Slot Runs: Sawing Blade** (120).

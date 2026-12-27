@@ -851,6 +851,17 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
                 col.prop(m, "slide_h", text="Length")
             col.prop(m, "auto_reach")
             return  # (the card's opening works it: no pull)
+        elif style == "WOVEN":
+            col.prop(m, "slide_w", text="Showing")
+            col.prop(m, "slide_h", text="Strip Width")
+            col.prop(m, "slide_travel")
+            col.prop(m, "pull_out")
+            col.prop(m, "pivot_notch")
+            if m.pivot_notch:
+                col.prop(m, "pivot_notch_size")
+                col.prop(m, "pivot_notch_depth")
+            _pull_box(context, col, m, "Pull")
+            return
         elif style == "SHUTTERS":
             col.prop(m, "slide_w", text="Window Width")
             col.prop(m, "slide_h", text="Window Height")

@@ -57,6 +57,9 @@ class PullSlides:
         if m.get("slide_style", "WINDOW") in ("AUTOSTRIP", "AUTOFLAP", "BOW"):
             self._page_strip(m)
             return
+        if m.get("slide_style", "WINDOW") == "WOVEN":
+            self._woven(m)
+            return
         if m.get("slide_style", "WINDOW") == "SHUTTERS":
             self._shutters(m)
             return

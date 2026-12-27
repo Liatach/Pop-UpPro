@@ -1298,7 +1298,7 @@ def pic_faces(st, uid):
         if g and p["kind"] != "tab":
             ends[g[1]] = max(ends.get(g[1], 0), int(g[2]))
     for p in meta["panels"]:
-        if p["kind"] == "tab" or re.search(r"\.Leg[LR]\d+$", p["name"]):
+        if p["kind"] == "tab" or re.search(r"\.Leg[LR]\d+$|^Auto\d+Woven", p["name"]):
             continue  # (a back-to-back pair's bend: its top takes the pictures)
         g = re.match(r"(Auto\d+(?:Strip|Flap|Bow))\.P(\d+)$", p["name"])
         if g and int(g[2]) != ends.get(g[1], 0):
@@ -2201,7 +2201,9 @@ class PopupMech(bpy.types.PropertyGroup):
         ("AUTOFLAP", "Automatic Flap", "Opening the card swings a flap up, or right over"),
         ("BOW", "Automatic Bow", "Opening the card bows a piece up into a curve"),
         ("SHUTTERS", "Shutter Scene", "Two pull tabs slide shutters apart from a layered "
-         "scene behind a window")],
+         "scene behind a window"),
+        ("WOVEN", "Woven Slide", "The strip is woven through two slits and runs on top "
+         "between them")],
         default="WINDOW")
     slide_bands: IntProperty(name="Bands", default=4, min=2, max=8, update=_changed)
     slide_show: FloatProperty(name="Out at Rest", default=10.0, soft_min=-40.0,

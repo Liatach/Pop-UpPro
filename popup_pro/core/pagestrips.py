@@ -73,6 +73,80 @@ class PageStrips:
         cut = _rect(sx * at - 0.8, sx * at + 0.8, y - 0.5 * wide - 1.0, y + 0.5 * wide + 1.0)
         return self.carve("Card", cut, {page}, m["label"]) is not None
 
+    def _woven(self, m):
+        """86: a strip woven through two slits, under the page, up, along the
+        top for Showing, down and out past the edge. A head wider than the slits
+        and a side tab stop it both ways."""
+        uid, lab = m["uid"], m["label"]
+        W, H = self.W, self.H
+        left = m.get("side", "R") == "L"
+        page = "Page.L" if left else "Page.R"
+        sx = -1.0 if left else 1.0
+        x, y = float(m["x"]), float(m["y"])
+        show = max(10.0, float(m.get("slide_w", 30.0)))
+        w = max(8.0, float(m.get("slide_h", 30.0)))
+        T = float(m.get("slide_travel", 0.0) or 0.0) or show
+        if T > show:
+            self.warn(f"{lab}: it can't travel further than it shows ({show:.0f} mm)")
+            T = show
+        th = float(self.card.get("thickness", 0.0) or 0.0)
+        under, over = -(th + 2 * TAB_LIFT), 2 * TAB_LIFT
+        x1, x2 = x - 0.5 * show, x + 0.5 * show
+        head, wing = 8.0, 6.0  # (the head's length; how far head and tab stick out)
+        start = x1 - T - head
+        end = W + float(m.get("pull_out", 30.0))
+        if start < 2.0 or x2 + T + 8.0 > W:
+            self.warn(f"{lab}: not enough page for it: move it, or show less (skipped)")
+            return
+        if not (0.5 * w + wing + 1.0 <= y <= H - 0.5 * w - wing - 1.0):
+            self.warn(f"{lab}: its stops run off the page; move it in (skipped)")
+            return
+        for at in (x1, x2):
+            if self.carve("Card", _rect(sx * at - 0.8, sx * at + 0.8, y - 0.5 * w - 1.0,
+                                        y + 0.5 * w + 1.0), {page}, lab) is None:
+                return
+        if m.get("pivot_notch"):
+            r = max(0.5 * float(m.get("pivot_notch_size", 24.0)), 0.5 * w + 2.0)
+            deep = float(m.get("pivot_notch_depth", 0.0) or 0.0) or r
+            self._slide_notch(page, Vector((sx * W, y, 0.0)), Vector((sx, 0.0, 0.0)),
+                              Vector((0.0, 1.0, 0.0)), r, deep, lab)
+        self.pull.setdefault(uid, 0.0)
+        side = Vector((0.0, sx, 0.0))
+
+        def height(at):  # (up through the first slit, down through the second)
+            k = max(0.0, min(1.0, min(at - x1, x2 - at) / 3.0 + 0.5))
+            return under + (over - under) * k
+
+        def part(a, b, polys):
+            mid = 0.5 * (a + b)
+
+            def pose(q, mid=mid):
+                at = mid + T * q
+                e = Vector((sx * 3.0, 0.0, height(at + 1.5) - height(at - 1.5))).normalized()
+                return frame(Vector((sx * at, y, height(at))) - e * mid, e, side)
+
+            self._sheet(m, "Woven", "woven strip", polys, pose, planar=True, under=True)
+
+        # banded where it passes a slit, long pieces elsewhere
+        part(start, x1 - T, [_rect(start, x1 - T, -0.5 * w - wing, 0.5 * w + wing)])
+        marks = sorted({x1 - T, x1 + 2.0, max(x1 + 2.0, x2 - T - 2.0), x2 + 2.0, end})
+        for a, b in zip(marks, marks[1:]):
+            if b - a < 1e-6:
+                continue
+            crosses = any(a < s + 2.0 and b + T > s - 2.0 for s in (x1, x2))
+            for c, d in (_cuts(a, b) if crosses and b <= x2 + 2.0 + 1e-6 else [(a, b)]):
+                part(c, d, [_rect(c, d, -0.5 * w, 0.5 * w)])
+        tab = x2 + 1.0  # (the side tab, just past the second slit at rest)
+        part(tab, tab + 6.0, [_rect(tab, tab + 6.0, 0.5 * w, 0.5 * w + wing)])
+        self._joined(f"Auto{uid}Woven")
+        for n_ in self.pieces[f"Auto{uid}Woven"].panels:
+            self.soft.add(frozenset((n_, page)))
+        # the two pictures: what shows at rest, and pulled right out
+        self.marks[f"Auto{uid}Woven"] = [
+            [(a, -0.5 * w), (a + show, -0.5 * w), (a + show, 0.5 * w), (a, 0.5 * w)]
+            for a in (x1, x1 - T)]
+        self.slides[uid] = dict(label=lab, travel=T)
+
     def _page_strip(self, m):
         """116 (and its flap) and 117."""
         uid, lab = m["uid"], m["label"]

@@ -1202,6 +1202,13 @@ and give the flap the width for it (60 mm or so). A **Paste-on** can also be
 glued straight onto the flap, or onto the end of either automatic strip, which
 carries it across the page.
 
+**Woven Slide** (86): the strip comes up through one slit, runs along the top of
+the page and goes down through a second, then out past the edge. **Showing** is
+the stretch on top, **Strip Width** its height, **Travel** how far it pulls (up
+to Showing, which swaps the whole picture). A wider head and a small side tab,
+both under the page, stop it each way. The printed strip is marked with where
+the two pictures go.
+
 **Shutter Scene** (119) is pulled from both sides: a window in the page, two
 shutters that slide apart, side walls that stand back to a deeper back panel,
 and one to three **Layers** of picture bars hung through slots in the walls.

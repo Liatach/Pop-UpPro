@@ -131,6 +131,8 @@ look wrong.
   templates. 44 waits for Kim's prototype. `main` is at 1.0.0 (push it only when asked).
   The ink/drawing tests (v59, v81, v97) now crash this container (EGL, illegal
   instruction) with or without changes.
+* 1.2.0: Slide style WOVEN (86), `_woven` in core/pagestrips.py (banded where it passes a slit).
+  Next: 91, 92, 101, 102, then 112.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).

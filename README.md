@@ -301,9 +301,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **1.2.0**: A woven slide, running on top of the page between two slits (Birmingham 86).
 * **1.1.0**: Pop-ups and paste-ons on the automatic flap and strip; Pull sliders fixed for the linkage styles and Shutter Scene.
 * **1.0.0**: Pull tests up top, clearer pull-strip linkages, shutter pull tabs, a better saw flap, chain pivot settings and notch depth.
-* **0.99.34**: Page-driven strips (an automatic strip, flap and bow), a pulled shutter scene and a sawing blade (Birmingham 116, 117, 119, 120).
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

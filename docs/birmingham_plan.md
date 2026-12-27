@@ -3,7 +3,7 @@
 Numbers are the mechanism numbers
 in Duncan Birmingham's *Pop-Up! A Manual of Paper Mechanisms*.
 
-**Where we are:** 103 of 120 covered, 17 left (some of those partly there).
+**Where we are:** 104 of 120 covered, 16 left (some of those partly there).
 Judged from the book's diagrams against the guide, the Add menu and the code.
 "Covered" means the add-on can make it, not that it has been tried in card.
 
@@ -98,8 +98,7 @@ fully judge that.
 
 ### Step 4 progress
 
-Built as styles of **Add > Slide**: 85, 87, 88, 89, 90, 93. Not yet: **86**
-(the woven way of guiding the strip), **91** (needs a picture standing on the
+Built as styles of **Add > Slide**: 85, 86, 87, 88, 89, 90, 93. Not yet: **91** (needs a picture standing on the
 tongues that can still fold flat), **92** (the woven dissolve; an upright-slat
 Venetian Blind gives a similar effect).
 
@@ -152,7 +151,7 @@ Mechanism 84 is now **Add > Slide**; these build on it.
 
 | No. | p. | What it is | Type | Now |
 |---|---|---|---|---|
-| 86 | 72–75 | Slide woven through to the front of the page | Variant of 84 | Missing |
+| 86 | 72–75 | Slide woven through to the front of the page | Variant of 84 | Done, 1.2.0 (Woven Slide) |
 | 91 | 72–75 | A picture moving behind a V-fold | Variant of 84 | Missing |
 | 92 | 76 | Woven dissolve from one picture to another | New | Missing |
 
