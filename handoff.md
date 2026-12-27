@@ -113,14 +113,19 @@ look wrong.
   `tests/test_links_v9933.py`. Not yet: 112 (needs 91's strip first); 111 is one chain
   of three pieces, not the several-chain figure; hubs are single discs in the print;
   nothing checks the moving parts against each other or other mechanisms.
+* 0.99.34: plan step 7: new mixin `core/pagestrips.py` (styles AUTOSTRIP, AUTOFLAP, BOW,
+  SHUTTERS) and `_slot_saw` in `core/slots.py`, test `tests/test_auto_v9934.py`. No curved
+  pull strip was needed: the strip runs straight from its glue to the slit, and the bow is
+  3 mm flat bands. Not yet: 117's strip-above-the-page variant; pop-ups can't be built on
+  the automatic flap; the strip isn't fit-checked; the shutter pull tabs are plain ends.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).
-* Where the work stands (27 Dec): 0.99.22 to 0.99.33 cover steps 4, 5 (94), 6
+* Where the work stands (27 Dec): 0.99.22 to 0.99.34 cover steps 4, 5 (94), 7, 6
   (bar 112), 8 (slots) and all of step 9 bar 44 (missing: needs Kim's taken-apart
   prototype). Full suite: all pass but `test_bouquet_v997.py`, which already
   fails on main. Nothing has been tried in real card or looked at in Blender's
-  viewport. Next: step 7, 86/91/92/101/102, then 112.
+  viewport. Next: 86/91/92/101/102, then 112.
   Step 10 templates: agree the choices with Kim first.
 * Kim reviewed step 10: templates for 70, 71, 72 (and 43), each with lots of
   adjustable choices, not fixed designs. Agree the choices with Kim first.

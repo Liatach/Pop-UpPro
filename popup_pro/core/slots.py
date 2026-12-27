@@ -58,6 +58,9 @@ class Slots:
         x0, y0 = float(m.get("x", 0.0)), float(m.get("y", 20.0))
         c_pat = Vector((origin[0] + x0 * across[0] + y0 * up[0],
                         origin[1] + x0 * across[1] + y0 * up[1], 0.0))
+        if m.get("slot_run", "ACROSS") == "SAW":
+            self._slot_saw(m, face, c_pat, page)
+            return
         tm = self.tmax
         # the slot's way: the line the face turns about, seen from the page
         # (the crease it's hinged on, or the spine's way for a box fold's
@@ -345,5 +348,77 @@ class Slots:
         tn = f"{piece}.Strip"
         self.add(Panel(tn, piece, "tab", [ccw(tp)], asm_t, page.name, None,
                        f"{lab}: sticking strip"))
+        self.fold_kind[frozenset((body.name, tn))] = "valley"
+        self.stack_ok.add(frozenset((lab, fp.label.split(":")[0])))
+
+    def _slot_saw(self, m, face, c_pat, page):
+        """Birmingham 120: a toothed blade hinged on a page, parallel to the
+        spine, through a slot in a face of a parallel fold. It turns to aim
+        through the slot, and the slot slides along it as the card moves: the
+        teeth rattle on a flap left below the slot."""
+        uid, lab = m["uid"], m["label"]
+        fp = self.panels[face]
+        sgp = -1.0 if page.name == "Page.L" else 1.0
+        g = max(4.0, float(m.get("slot_strip", 20.0)))
+        w = max(4.0, float(m.get("img_w", 20.0)))
+        tab = max(4.0, min(float(m.get("tab", 8.0)), 15.0))
+        tm = self.tmax
+        Y = Vector((0.0, 1.0, 0.0))
+
+        def local(t):
+            M = page.asm(t).inverted() @ fp.asm(t)
+            return M, M @ c_pat
+
+        u = (local(tm)[0].to_3x3().inverted() @ Y).normalized()  # (the slot's way)
+        ts = self.samples + [tm]
+        for t in ts:
+            M, q = local(t)
+            if (M.to_3x3() @ u).dot(Y) < 0.999 or abs(q.y - local(tm)[1].y) > 0.5:
+                self.warn(f"{lab}: a saw needs a face that folds along the spine's way (a "
+                          f"box fold's); skipped")
+                return
+        H = Vector((sgp * g, local(tm)[1].y, TAB_LIFT))
+
+        def aim(t):
+            d = local(t)[1] - H
+            d.y = 0.0
+            return d
+
+        rs = [aim(t).length for t in ts]
+        if min(rs) < 4.0:
+            self.warn(f"{lab}: the slot comes down onto the saw's hinge as the card moves; "
+                      f"glue it further from the spine or raise the slot (skipped)")
+            return
+        if max(rs) - min(rs) < 3.0:
+            self.warn(f"{lab}: it hardly saws from here; glue it nearer or further out")
+        half = 0.5 * w + 4.0  # (the blade, its teeth and a little)
+        nrm = Vector((-u.y, u.x, 0.0))
+        cut = [(-half, -1.0), (half, -1.0), (half, 1.0), (-half, 1.0)]
+        flap = [(half - 7.0, -1.0), (half - 7.0, -7.0), (half - 6.6, -7.0), (half - 6.6, -1.4),
+                (half - 0.4, -1.4), (half - 0.4, -7.0), (half, -7.0), (half, -1.0)]
+        for outline in (cut, flap):
+            self.slots.setdefault(fp.piece, []).append(
+                [(c_pat + a * u + b * nrm).to_2d()[:] for a, b in outline])
+        L = max(rs) + 10.0
+        piece = f"Slot{uid}"
+        self.add_piece(Piece(piece, lab, 1 + uid, (0.5 * L, 0.0)))
+        cells = [[(0.0, -0.5 * w), (L, -0.5 * w), (L, 0.5 * w), (0.0, 0.5 * w)]]
+        a = max(6.0, min(rs) - 6.0)
+        while a + 4.0 <= L:  # (teeth, along the edge by the flap)
+            cells.append([(a, 0.5 * w), (a + 4.0, 0.5 * w), (a + 2.0, 0.5 * w + 2.5)])
+            a += 4.0
+
+        def asm_b(t):
+            return page.asm(t) @ frame(H, aim(t), Y)
+
+        body = self.add(Panel(f"{piece}.Blade", piece, "panel", [ccw(c) for c in cells],
+                              asm_b, page.name, None, f"{lab}: saw blade"))
+        body.free = True
+        Mt = frame(H, Vector((sgp, 0.0, 0.0)), Y)
+        tn = f"{piece}.Tab"
+        self.add(Panel(tn, piece, "tab",
+                       [ccw([(0.0, -0.5 * w), (tab, -0.5 * w), (tab, 0.5 * w),
+                             (0.0, 0.5 * w)])], lambda t: page.asm(t) @ Mt, page.name, None,
+                       f"{lab}: glued tab"))
         self.fold_kind[frozenset((body.name, tn))] = "valley"
         self.stack_ok.add(frozenset((lab, fp.label.split(":")[0])))

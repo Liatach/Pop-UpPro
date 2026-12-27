@@ -38,6 +38,7 @@ from .flaps import Flaps
 from .pivots import Pivots
 from .pullslides import PullSlides
 from .links import Links
+from .pagestrips import PageStrips
 from .tiers import Tiers
 from .bouquets import Bouquets
 from .forcefield import ForceFields
@@ -64,7 +65,7 @@ from .base import (arcade, _card, CARD_PRESETS, CORNERS, halfplanes, Hinge, Host
 
 class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandUps, VFolds,
             VPlatforms, ZigZags, Cubes, Tubes, Towers, Collars,
-            Roofs, Stages, Tethers, Flaps, Pivots, PullSlides, Links, Tiers, Bouquets, ForceFields, Solver):
+            Roofs, Stages, Tethers, Flaps, Pivots, PullSlides, Links, PageStrips, Tiers, Bouquets, ForceFields, Solver):
     def __init__(self, card, mechs):
         self.card = dict(card)
         self.W = float(card["W"])

@@ -2176,7 +2176,12 @@ class PopupMech(bpy.types.PropertyGroup):
          "through slits"),
         ("SWOOP", "Swoop", "A curved picture on a turning disc comes round out of a slit"),
         ("DANCERS", "Jointed Chain", "Three pictures hinged end to end on hubs, one end "
-         "turned by the strip")],
+         "turned by the strip"),
+        ("AUTOSTRIP", "Automatic Strip", "Opening the card draws the strip in by itself"),
+        ("AUTOFLAP", "Automatic Flap", "Opening the card swings a flap up, or right over"),
+        ("BOW", "Automatic Bow", "Opening the card bows a piece up into a curve"),
+        ("SHUTTERS", "Shutter Scene", "Two pull tabs slide shutters apart from a layered "
+         "scene behind a window")],
         default="WINDOW")
     slide_bands: IntProperty(name="Bands", default=4, min=2, max=8, update=_changed)
     slide_show: FloatProperty(name="Out at Rest", default=10.0, soft_min=-40.0,
@@ -2190,6 +2195,9 @@ class PopupMech(bpy.types.PropertyGroup):
                                soft_max=60.0, update=_changed,
                                description="How far below the pivot the strip runs: "
                                "nearer makes the arm swing further")
+    auto_reach: FloatProperty(name="Glue from Spine", default=8.0, min=4.0, soft_max=30.0,
+                              update=_changed, description="Where the automatic strip is "
+                              "glued on the other page: it is drawn in twice this far")
     link_arms: IntProperty(name="Arms", default=2, min=1, max=3, update=_changed)
     cross: FloatProperty(name="Cross Over", default=0.0, min=0.0, soft_max=80.0,
                          update=_changed, description="A glued box fold: its top and front "
@@ -2425,7 +2433,9 @@ class PopupMech(bpy.types.PropertyGroup):
     slot_run: EnumProperty(name="Slot Runs", default="ACROSS", update=_changed, items=[
         ("ACROSS", "Along the Fold Line", "The slot runs as the line the face turns about"),
         ("UP", "Up a V-fold Half", "The slot runs up a V-fold half, the piece standing on "
-         "a strip in front of the V (Birmingham 61)")])
+         "a strip in front of the V (Birmingham 61)"),
+        ("SAW", "Sawing Blade", "A toothed blade glued on a page through a slot in a box fold's "
+         "face: it saws and rattles as the card moves (Birmingham 120)")])
     slot_turn: FloatProperty(name="Strip Turn", default=70.0, min=5.0, max=120.0,
                              update=_changed, description="Slot up a V-fold half: the "
                              "strip's angle from the spine, going down the page (degrees)")
@@ -2626,7 +2636,8 @@ class PopupMech(bpy.types.PropertyGroup):
                      collar_alternate=self.collar_alternate)
         elif self.kind == "PULLSLIDE":
             d.update(type="PULLSLIDE", side=self.side, x=self.x, slide_style=self.slide_style,
-                     link_arms=self.link_arms, slide_bands=self.slide_bands,
+                     link_arms=self.link_arms,
+                     auto_reach=self.auto_reach, slide_bands=self.slide_bands,
                      slide_show=self.slide_show, slide_turn=self.slide_turn, slide_reach=self.slide_reach, slide_shape=self.slide_shape,
                      slide_w=self.slide_w, slide_h=self.slide_h, slide_dir=self.slide_dir,
                      slide_travel=self.slide_travel, slide_cols=self.slide_cols,

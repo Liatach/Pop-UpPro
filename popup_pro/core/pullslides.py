@@ -53,6 +53,12 @@ class PullSlides:
         page = "Page.L" if left else "Page.R"
         cx = -float(m["x"]) if left else float(m["x"])
         cy = float(m["y"])
+        if m.get("slide_style", "WINDOW") in ("AUTOSTRIP", "AUTOFLAP", "BOW"):
+            self._page_strip(m)
+            return
+        if m.get("slide_style", "WINDOW") == "SHUTTERS":
+            self._shutters(m)
+            return
         if m.get("slide_style", "WINDOW") in ("PIVOT", "ROCK", "BAR", "RETRACT", "ARMS",
                                              "SWOOP", "DANCERS"):
             self._links(m)

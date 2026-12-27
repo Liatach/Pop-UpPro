@@ -301,9 +301,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.34**: Page-driven strips (an automatic strip, flap and bow), a pulled shutter scene and a sawing blade (Birmingham 116, 117, 119, 120).
 * **0.99.33**: **Slide** gains seven linkage styles on paper hubs: turning and rocking pictures, a pull bar, a picture drawn through a slit, several arms, a swoop and a jointed chain (Birmingham 105-107, 109-111, 113).
 * **0.99.32**: a slot up a V-fold half, and jutting arms through slots.
-* **0.99.31**: crossed faces on a box fold (half slit or threaded).
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

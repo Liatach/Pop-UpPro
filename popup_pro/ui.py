@@ -834,6 +834,22 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
             if style == "ARMS":
                 col.prop(m, "link_arms")
             col.prop(m, "slide_reach")
+        elif style in ("AUTOSTRIP", "AUTOFLAP", "BOW"):
+            if style == "AUTOFLAP":
+                col.prop(m, "slide_w", text="Flap Width")
+                col.prop(m, "slide_h", text="Flap Height")
+                col.prop(m, "slide_turn")
+            elif style == "BOW":
+                col.prop(m, "slide_w", text="Width")
+                col.prop(m, "slide_h", text="Length")
+            col.prop(m, "auto_reach")
+            return  # (the card's opening works it: no pull)
+        elif style == "SHUTTERS":
+            col.prop(m, "slide_w", text="Window Width")
+            col.prop(m, "slide_h", text="Window Height")
+            col.prop(m, "link_arms", text="Layers")
+            _pull_box(context, col, m, "Pull")
+            return
         elif style == "BLINDS":
             col.prop(m, "slide_w", text="Picture Width")
             col.prop(m, "slide_h", text="Picture Height")
@@ -901,6 +917,16 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         col.prop(m, "pic_on", text="Through")
         col.prop(m, "pic_face", text="Face")
         col.prop(m, "slot_run")
+        if m.slot_run == "SAW":
+            col.prop(m, "pic_x", text="Slot From Crease")
+            col.prop(m, "pic_y", text="Slot Y (up)")
+            col.prop(m, "img_w", text="Blade Width")
+            col.separator()
+            col.prop(m, "slot_page")
+            col.prop(m, "slot_strip", text="Glued From Spine")
+            col.prop(m, "tab", text="Tab Width")
+            self.draw_warnings(context, m)
+            return
         col.prop(m, "pic_x", text="Slot From Crease" if up else "Slot X (across)")
         col.prop(m, "pic_y", text="Slot Y (up)")
         col.prop(m, "img_w", text="Slot Length" if up else "Width")

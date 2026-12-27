@@ -1177,6 +1177,24 @@ runs from it.
   the page and one end turned by the strip. **Limb Length** sizes them,
   **Spread** how far apart the two page hubs are (towards the spine).
 
+Three styles need no pull at all: the card's opening works them. The strip is
+glued on the other page, **Glue from Spine** out, dives through a slit on this
+one, and is drawn in twice that distance as the card opens.
+
+* **Automatic Strip** (116): the strip's end slides towards the spine.
+* **Automatic Flap**: the strip swings a flap hinged at **From Spine** round by
+  **Turns**: 90 stands it up, 170 flips it nearly right over.
+* **Automatic Bow** (117): the strip draws in the free end of a piece glued at
+  **From Spine**, which bows up. **Length** must be well over twice Glue from
+  Spine.
+
+**Shutter Scene** (119) is pulled from both sides: a window in the page, two
+shutters that slide apart, side walls that stand back to a deeper back panel,
+and one to three **Layers** of picture bars hung through slots in the walls.
+**From Spine** and **Up the Page** place the window's middle; it needs room
+each side for the pulled tabs (one and a half window widths from the middle).
+It is all behind the page.
+
 In card: hubs are shown as single discs, so cut each as a pair joined through
 the hole, and cut the arm's end as a tab to pass through the strip's hole. The
 parts are plain shapes to draw on or trim.
@@ -1872,6 +1890,12 @@ spine, going down the page; **Strip Starts At** how far along it from that
 point; **Strip Length** the piece's foot. Keep the slot well out from the
 crease (30 mm with the default V-fold): closer in, the part behind the slot
 pokes through the other side, and Checks says so.
+
+**Slot Runs: Sawing Blade** (mechanism 120): a toothed blade glued on a page,
+**Glued From Spine** out, passes through a slot in a face of a box fold. As the
+card moves the slot slides along the blade, and its teeth rattle on the little
+flap cut below the slot. Glue the page nearest the face, or try the other:
+Checks says when it hardly saws. Cut the blade from a double thickness.
 
 ![A slotted piece out through a box fold's front, at 150, 90 and 40
 degrees](images/slotted.jpg)

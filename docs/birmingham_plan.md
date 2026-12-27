@@ -3,7 +3,7 @@
 Numbers are the mechanism numbers
 in Duncan Birmingham's *Pop-Up! A Manual of Paper Mechanisms*.
 
-**Where we are:** 99 of 120 covered, 21 left (some of those partly there).
+**Where we are:** 103 of 120 covered, 17 left (some of those partly there).
 Judged from the book's diagrams against the guide, the Add menu and the code.
 "Covered" means the add-on can make it, not that it has been tried in card.
 
@@ -159,10 +159,6 @@ Mechanism 84 is now **Add > Slide**; these build on it.
 
 | No. | What it is | Type | Now |
 |---|---|---|---|
-| 116 | Opening the page pulls the strip for you | New | Missing |
-| 117 | The same bowing a curved surface | Variant of 116, needs some bending | Missing |
-| 119 | Layered shutter scene, pulled both sides | Variant of 84 | Missing |
-| 120 | Serrated strip making a sawing noise | Variant of 84 + 54 | Missing |
 
 ### Needs bending paper
 
@@ -188,6 +184,7 @@ Since then: 51 (0.99.30).
 Since then: 62, 63 (0.99.31).
 Since then: 61, 64 (0.99.32).
 Since then: 105, 106, 107, 109, 110, 111, 113 (0.99.33).
+Since then: 116, 117, 119, 120 (0.99.34).
 (11, 30, 40 and 73 on Kim's say-so: made
 by hand from existing parts, not tried here.)
 
