@@ -3,6 +3,7 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **0.99.32**: Slotted Piece: **Slot Runs: Up a V-fold Half** stands a piece on a strip in front of a V-fold and through a slot up one half (Birmingham 61); **Upright** makes it an upright and an arm out through the slot (64).
 * **0.99.31**: A glued box fold's **Cross Over** runs its top and front on past the corner as two interlocked strips, half slit or one threaded through the other (Birmingham 62-63).
 * **0.99.30**: **Top Radius** works on tubes with straight walls too: a faceted funnel narrowing to the top or a flaring bowl, folding flat (Birmingham 51). A cone also honours **Strips: 2**.
 * **0.99.29**: A plain V-fold takes up to three **Reverse Tiers**: at a point up its crease, a crease runs out across each half and the end turns back on itself, the two angles setting how the crease bends on (Birmingham 32's muzzle and 33's three-tiered extensions).

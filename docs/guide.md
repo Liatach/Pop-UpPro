@@ -1830,6 +1830,24 @@ so. The piece is made as long as it must be to stay in the slot all the way
 shut (Checks says if it had to be lengthened). Draw on it, or erase its art
 to shape it.
 
+**Upright** (mechanism 64, jutting arms): above 0, the piece rises that far
+from its strip, creases, and runs out through the slot as an arm. Strip,
+upright, arm and face make a four-sided loop, sized so it folds flat. It
+works when Upright suits the slot's distance from the strip (start a little
+under **Strip From Spine** plus the slot's height; the Checks panel gives the
+distance if it can't). For a figure with two arms behind a V-fold, add one
+Slotted Piece through each half, each glued on that half's page.
+
+**Slot Runs: Up a V-fold Half** (mechanism 61, the train out of a tunnel):
+the slot runs up the half, **Slot From Crease** out from the centre fold, and
+the piece stands on a strip in front of the V. Its strip is aimed at the
+point where the slot's line meets the half's glue line, so the piece turns
+about its strip without bending. **Strip Turn** is the strip's angle from the
+spine, going down the page; **Strip Starts At** how far along it from that
+point; **Strip Length** the piece's foot. Keep the slot well out from the
+crease (30 mm with the default V-fold): closer in, the part behind the slot
+pokes through the other side, and Checks says so.
+
 ![A slotted piece out through a box fold's front, at 150, 90 and 40
 degrees](images/slotted.jpg)
 

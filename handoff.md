@@ -104,14 +104,19 @@ look wrong.
 * 0.99.31: plan step 8: BOX settings `cross`/`cross_style` (`_cross_cells` in `core/boxes.py`),
   test `tests/test_cross_v9931.py`. The slits are print outlines; nothing checks the two
   strips against each other or other mechanisms where they cross.
+* 0.99.32: plan step 8: SLOT settings `slot_run`/`slot_turn` (`_slot_up` in `core/slots.py`) and
+  `slot_up` (`_slot_bent`), test `tests/test_slotted_v9932.py`. 61's piece outline is a
+  generic nose and tongue, not art-shaped; 64's two arms are two Slotted Pieces (no
+  preset). Step 8 is done.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).
-* Where the work stands (27 Dec): 0.99.22 to 0.99.30 cover steps 4, 5 (94), 6
-  (108) and all of step 9 bar 44 (missing: needs Kim's taken-apart prototype).
-  Full suite: all pass but `test_bouquet_v997.py`, which already fails on main.
-  Nothing has been tried in real card or looked at in Blender's viewport. Next:
-  step 8 slots (61, 62, 63, 64), as Kim asked, after step 9.
+* Where the work stands (27 Dec): 0.99.22 to 0.99.32 cover steps 4, 5 (94), 6
+  (108), 8 (slots) and all of step 9 bar 44 (missing: needs Kim's taken-apart
+  prototype). Full suite: all pass but `test_bouquet_v997.py`, which already
+  fails on main. Nothing has been tried in real card or looked at in Blender's
+  viewport. Next: the rest of step 6 (105-107, 109-113), step 7, 86/91/92/101/102.
+  Step 10 templates: agree the choices with Kim first.
 * Kim reviewed step 10: templates for 70, 71, 72 (and 43), each with lots of
   adjustable choices, not fixed designs. Agree the choices with Kim first.
 * Kim reviewed step 11: 78 needs flexing arms that slide inside the card; 19,

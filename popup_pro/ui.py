@@ -888,15 +888,22 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
 
     def draw_slot(self, context, st, col, m):
         """A piece jutting out through a slot in a face."""
+        up = m.slot_run == "UP"
         col.prop(m, "pic_on", text="Through")
         col.prop(m, "pic_face", text="Face")
-        col.prop(m, "pic_x", text="Slot X (across)")
+        col.prop(m, "slot_run")
+        col.prop(m, "pic_x", text="Slot From Crease" if up else "Slot X (across)")
         col.prop(m, "pic_y", text="Slot Y (up)")
-        col.prop(m, "img_w", text="Width")
-        col.prop(m, "slot_jut")
+        col.prop(m, "img_w", text="Slot Length" if up else "Width")
+        col.prop(m, "slot_jut", text="Strip Length" if up else "Juts Out")
         col.separator()
-        col.prop(m, "slot_page")
-        col.prop(m, "slot_strip")
+        if up:
+            col.prop(m, "slot_turn")
+            col.prop(m, "slot_strip", text="Strip Starts At")
+        else:
+            col.prop(m, "slot_page")
+            col.prop(m, "slot_strip")
+            col.prop(m, "slot_up")
         col.prop(m, "tab", text="Strip Width")
         col.label(text="Draw on it, or erase its art to shape it", icon="INFO")
         self.draw_warnings(context, m)

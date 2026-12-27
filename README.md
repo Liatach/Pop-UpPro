@@ -301,9 +301,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.32**: a slot up a V-fold half, and jutting arms through slots.
 * **0.99.31**: crossed faces on a box fold (half slit or threaded).
 * **0.99.30**: straight-walled tubes narrowing or flaring at the top (funnels and bowls).
-* **0.99.29**: reverse-fold tiers up a V-fold's crease (muzzles, jaws, crooked extensions).
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

@@ -2408,6 +2408,17 @@ class PopupMech(bpy.types.PropertyGroup):
                               update=_changed, description="Slotted piece: how far from the "
                               "spine its sticking strip is glued (nearer or further changes "
                               "the angle it juts out at)")
+    slot_run: EnumProperty(name="Slot Runs", default="ACROSS", update=_changed, items=[
+        ("ACROSS", "Along the Fold Line", "The slot runs as the line the face turns about"),
+        ("UP", "Up a V-fold Half", "The slot runs up a V-fold half, the piece standing on "
+         "a strip in front of the V (Birmingham 61)")])
+    slot_turn: FloatProperty(name="Strip Turn", default=70.0, min=5.0, max=120.0,
+                             update=_changed, description="Slot up a V-fold half: the "
+                             "strip's angle from the spine, going down the page (degrees)")
+    slot_up: FloatProperty(name="Upright", default=0.0, min=0.0, soft_max=150.0,
+                           update=_changed, description="Above 0, the piece rises this far "
+                           "from its strip, creases, and runs out through the slot as an arm "
+                           "(Birmingham 64)")
     slot_jut: FloatProperty(name="Juts Out", default=30.0, min=2.0, soft_max=150.0,
                             update=_changed, description="Slotted piece: how far it reaches "
                             "out past the face when the card is open (cut its shape as you "
@@ -2520,7 +2531,8 @@ class PopupMech(bpy.types.PropertyGroup):
         elif self.kind == "SLOT":
             d.update(type="SLOT", face=self.face, x=self.pic_x, y=self.pic_y,
                      img_w=self.img_w, slot_page=self.slot_page, slot_strip=self.slot_strip,
-                     slot_jut=self.slot_jut)
+                     slot_jut=self.slot_jut, slot_run=self.slot_run,
+                     slot_turn=self.slot_turn, slot_up=self.slot_up)
         elif self.kind == "PIVOT":
             d.update(type="PIVOT", face=self.face, x=self.pic_x, y=self.pic_y,
                      img_w=self.img_w, turn=self.pic_turn, pivot_style=self.pivot_style,

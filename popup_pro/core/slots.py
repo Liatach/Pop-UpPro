@@ -4,10 +4,12 @@ in a face of another mechanism, and the slot rides along it as the card
 opens and closes.
 
 model.py has the module's overview and the Model class."""
+import math
+
 from mathutils import Matrix, Vector
 
 from .base import Panel, Piece, TAB_LIFT
-from .geom import frame
+from .geom import ccw, frame
 
 
 class Slots:
@@ -36,6 +38,9 @@ class Slots:
             self.warn(f"{lab}: pick the face its slot cuts through; skipped")
             return
         fp = self.panels[face]
+        if m.get("slot_run", "ACROSS") == "UP":
+            self._slot_up(m, face)
+            return
         if fp.kind == "page":
             self.warn(f"{lab}: its slot cuts through a face of a mechanism, not a page; skipped")
             return
@@ -125,6 +130,10 @@ class Slots:
             return h, d, Yt
 
         reach = {t: ends(t)[1].length for t in self.samples + [tm]}
+        H = max(0.0, float(m.get("slot_up", 0.0) or 0.0))
+        if H > 0.05:
+            self._slot_bent(m, lab, face, page, ends, reach, H, jut, w, tab, hp, a_page, sgp)
+            return
         L = reach[tm] + jut
         if max(reach.values()) > L - 3.0:
             far = max(reach, key=reach.get)
@@ -148,8 +157,11 @@ class Slots:
                               [[(0.0, -0.5 * w), (L, -0.5 * w), (L, 0.5 * w), (0.0, 0.5 * w)]],
                               asm_p, page.name, None, f"{lab}: piece"))
         body.free = True  # (held by its strip and the slot: posed opening by opening)
-        # its sticking strip, folded under onto the page, pointing away from
-        # where the piece leans
+        self._slot_strip(lab, piece, page, body, hp, a_page, sgp, w, tab)
+        self.stack_ok.add(frozenset((lab, fp.label.split(":")[0])))
+
+    def _slot_strip(self, lab, piece, page, body, hp, a_page, sgp, w, tab):
+        """A slotted piece's sticking strip, folded under onto the page."""
         # (its sticking strip folds under onto the page towards the spine,
         # or away from it when it would reach across)
         tdir = Vector((-a_page.y, a_page.x, 0.0))
@@ -172,5 +184,166 @@ class Slots:
                                            (-tab, 0.5 * w)]], asm_t, page.name, None,
                        f"{lab}: sticking strip"))
         self.fold_kind[frozenset((body.name, tn))] = "valley"
-        host_lab = fp.label.split(":")[0]
-        self.stack_ok.add(frozenset((lab, host_lab)))
+
+    def _slot_bent(self, m, lab, face, page, ends, reach, H, jut, w, tab, hp, a_page, sgp):
+        """Birmingham 64: an upright on the sticking strip, then an arm
+        creased off its top and out through the slot: strip, upright, arm and
+        face make four sides of one section, so it folds flat when the arm's
+        length to the slot is the flat-folding one (the book's E + G = F + H)."""
+        uid = m["uid"]
+        tm = self.tmax
+        d0 = ends(1.0)[1].length  # (strip to slot with the card shut)
+        span = f"{min(reach.values()):.0f} to {max(reach.values()):.0f}"
+
+        def joint(t, F):
+            h, d, Yt = ends(t)
+            D = max(d.length, 1e-6)
+            x = d / D
+            n = Yt.cross(x)
+            if n.dot(page.asm(t).to_3x3() @ Vector((0.0, 0.0, 1.0))) < 0:
+                n = -n
+            along = max(-H, min(H, (D * D + H * H - F * F) / (2.0 * D)))
+            C = h + x * along + n * math.sqrt(max(H * H - along * along, 0.0))
+            return h, C, h + d, Yt
+
+        def level(F):  # how far off level with the page the arm runs, card open
+            h, C, s, Yt = joint(tm, F)
+            up = page.asm(tm).to_3x3() @ Vector((0.0, 0.0, 1.0))
+            return abs((s - C).normalized().dot(up.normalized()))
+
+        def reaches(F):
+            return all(abs(H - F) - 0.5 <= D <= H + F + 0.5 for D in reach.values())
+
+        cands = [F for F in (d0 - H, d0 + H, H - d0) if F > 3.0 and reaches(F)]
+        if not cands:
+            self.warn(f"{lab}: an upright of {H:.0f} mm can't make a loop that follows the "
+                      f"slot, {span} mm from the strip as the card moves, and fold flat; "
+                      f"move the slot, the strip or change Upright (skipped)")
+            return
+        F = min(cands, key=level)
+        L = F + jut
+        piece = f"Slot{uid}"
+        self.add_piece(Piece(piece, lab, 1 + uid, (0.5 * (H + L), 0.0)))
+
+        def asm_up(t):
+            h, C, s, Yt = joint(t, F)
+            return frame(h, C - h, Yt)
+
+        def asm_arm(t):
+            h, C, s, Yt = joint(t, F)
+            return frame(C, s - C, Yt) @ Matrix.Translation((-H, 0.0, 0.0))
+
+        up = self.add(Panel(f"{piece}.Upright", piece, "panel",
+                            [[(0.0, -0.5 * w), (H, -0.5 * w), (H, 0.5 * w), (0.0, 0.5 * w)]],
+                            asm_up, page.name, None, f"{lab}: upright"))
+        arm = self.add(Panel(f"{piece}.Arm", piece, "panel",
+                             [[(H, -0.5 * w), (H + L, -0.5 * w), (H + L, 0.5 * w),
+                               (H, 0.5 * w)]], asm_arm, up.name, None, f"{lab}: arm"))
+        up.free = arm.free = True
+        self._slot_strip(lab, piece, page, up, hp, a_page, sgp, w, tab)
+        self.stack_ok.add(frozenset((lab, self.panels[face].label.split(":")[0])))
+
+    def _slot_up(self, m, face):
+        """Birmingham 61: a slot running up a V-fold half, the piece standing
+        on a strip in front of the V. The piece's strip line runs through the
+        point where the slot's line meets the half's glue line, which stays
+        put on the page: so the two lines always share a plane, and the piece
+        turns about its strip with no bending at all."""
+        uid, lab = m["uid"], m["label"]
+        host = next((x for x in self.mechs if x["uid"] == m.get("host")), None)
+        fp = self.panels[face]
+        side = face[-1]
+        if host is None or host.get("type") != "VFOLD" or \
+                face != f"VFold{host['uid']}.Half{side}":
+            self.warn(f"{lab}: a slot running up the face goes in a V-fold's half (pick it "
+                      f"in Face); skipped")
+            return
+        J = self.joints[f"VFold{host['uid']}"]
+        page = self.panels[J["host"].p1 if side == "L" else J["host"].p2]
+        xs = [q[0] for poly in fp.polys for q in poly]
+        sx = 1.0 if sum(xs) > 0 else -1.0
+        alpha = J["aL"] if side == "L" else J["aR"]
+        x0 = max(3.0, abs(float(m.get("x", 0.0) or 30.0)))  # out from the centre crease
+        lam = x0 / math.sin(alpha)  # along the glue line to where the slot's line meets it
+        X = Vector((sx * x0, lam * math.cos(alpha), 0.0))
+        w = max(3.0, float(m.get("img_w", 20.0)))
+        r0 = float(m.get("y", 20.0)) - X.y  # the slot, up its line from that point
+        r1 = r0 + w
+        if r0 < 2.0:
+            r0, r1 = 2.0, 2.0 + w
+            self.warn(f"{lab}: the slot would cross the glue line; started just above it")
+        self.slots.setdefault(fp.piece, []).append(
+            [(X.x + a, X.y + b) for a, b in ((-1.0, r0), (1.0, r0), (1.0, r1), (-1.0, r1))])
+        tm = self.tmax
+        sgp = -1.0 if page.name == "Page.L" else 1.0
+        th = math.radians(max(5.0, min(120.0, float(m.get("slot_turn", 70.0)))))
+        P0 = page.asm(tm)
+        X_page = P0.inverted() @ (fp.asm(tm) @ X)
+        s_pat = Vector((sgp * math.sin(th), -math.cos(th), 0.0))
+
+        def lines(t):
+            Pt = page.asm(t)
+            o = Pt @ X_page
+            s = (Pt.to_3x3() @ s_pat).normalized()
+            up = (fp.asm(t).to_3x3() @ Vector((0.0, 1.0, 0.0))).normalized()
+            return o, s, up
+
+        def beta(t):
+            o, s, up = lines(t)
+            return s.angle(up)
+
+        angles = [beta(t) for t in self.samples + [tm]]
+        b1, b2 = min(angles), max(angles)
+        if b1 < math.radians(12.0):
+            o, s, up = lines(0.5)  # (shut, the slot lies flat on the page)
+            flat = page.asm(0.5).to_3x3().inverted() @ up
+            at_ = math.degrees(math.atan2(sgp * flat.x, -flat.y))
+            self.warn(f"{lab}: the strip runs almost along the slot, which folds down "
+                      f"{at_:.0f} degrees from the spine; set Strip Turn further than that; "
+                      f"skipped")
+            return
+        d = max(2.0, float(m.get("slot_strip", 20.0)))
+        Ls = max(8.0, float(m.get("slot_jut", 30.0)))
+        lo, hi = b1 - math.radians(3.0), min(b2 + math.radians(4.0), math.radians(178.0))
+
+        def at(r, a):
+            return (r * math.cos(a), r * math.sin(a))
+
+        top = (d + Ls) * math.tan(min(lo - math.radians(4.0), math.radians(65.0)))
+        ri, ro = r0 + 1.0, r1 - 1.0
+        cells = [[(d, 0.0), (d + Ls, 0.0), (d + Ls, top), at(ro, lo), at(ri, lo)]]
+        n = max(2, int((hi - lo) / math.radians(12.0)) + 1)
+        for k in range(n):
+            a_, b_ = lo + (hi - lo) * k / n, lo + (hi - lo) * (k + 1) / n
+            cells.append([at(ri, a_), at(ro, a_), at(ro, b_), at(ri, b_)])
+        cells = [ccw(c) for c in cells]
+        piece = f"Slot{uid}"
+        self.add_piece(Piece(piece, lab, 1 + uid, (d + 0.5 * Ls, 0.3 * top)))
+
+        def asm_p(t):
+            o, s, up = lines(t)
+            return frame(o, s, up)
+
+        body = self.add(Panel(f"{piece}.Piece", piece, "panel", cells, asm_p, page.name,
+                              None, f"{lab}: piece"))
+        body.free = True
+        tab = max(4.0, min(float(m.get("tab", 8.0)), 15.0))
+        # the sticking strip, folded under the piece's foot, onto the page
+        # away from the V
+        n_ = Vector((-s_pat.y, s_pat.x, 0.0))
+        if n_.y > 0:
+            n_ = -n_
+        ch = min(0.4 * tab, 0.2 * Ls)
+        v = 1.0 if Vector((0.0, 0.0, 1.0)).dot(s_pat.cross(n_)) > 0 else -1.0
+        Mt = Matrix(((s_pat.x, v * n_.x, 0.0, X_page.x), (s_pat.y, v * n_.y, 0.0, X_page.y),
+                     (0.0, 0.0, v * s_pat.cross(n_).z, TAB_LIFT), (0.0, 0.0, 0.0, 1.0)))
+
+        def asm_t(t, pa=page.asm, Mt=Mt):
+            return pa(t) @ Mt
+
+        tp = [(d, 0.0), (d + Ls, 0.0), (d + Ls - ch, v * tab), (d + ch, v * tab)]
+        tn = f"{piece}.Strip"
+        self.add(Panel(tn, piece, "tab", [ccw(tp)], asm_t, page.name, None,
+                       f"{lab}: sticking strip"))
+        self.fold_kind[frozenset((body.name, tn))] = "valley"
+        self.stack_ok.add(frozenset((lab, fp.label.split(":")[0])))
