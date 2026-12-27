@@ -825,6 +825,15 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
             col.prop(m, "slide_w", text="Arm Width")
             col.prop(m, "slide_h", text="Arm Length")
             col.prop(m, "slide_reach")
+        elif style in ("PIVOT", "ROCK", "BAR", "RETRACT", "ARMS", "SWOOP", "DANCERS"):
+            col.prop(m, "slide_w", text={"ARMS": "Arm Width", "SWOOP": "Picture Width",
+                                         "DANCERS": "Spread"}.get(style, "Picture Width"))
+            col.prop(m, "slide_h", text={"ARMS": "Arm Length", "DANCERS": "Limb Length",
+                                         "PIVOT": "Disc Radius", "SWOOP": "Sweep Radius"}
+                     .get(style, "Picture Length"))
+            if style == "ARMS":
+                col.prop(m, "link_arms")
+            col.prop(m, "slide_reach")
         elif style == "BLINDS":
             col.prop(m, "slide_w", text="Picture Width")
             col.prop(m, "slide_h", text="Picture Height")

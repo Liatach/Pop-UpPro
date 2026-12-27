@@ -108,14 +108,19 @@ look wrong.
   `slot_up` (`_slot_bent`), test `tests/test_slotted_v9932.py`. 61's piece outline is a
   generic nose and tongue, not art-shaped; 64's two arms are two Slotted Pieces (no
   preset). Step 8 is done.
+* 0.99.33: plan step 6: new mixin `core/links.py` (seven `slide_style`s), parts posed by
+  `_planar_drivers` in `build.py` (six curves over the pull), test
+  `tests/test_links_v9933.py`. Not yet: 112 (needs 91's strip first); 111 is one chain
+  of three pieces, not the several-chain figure; hubs are single discs in the print;
+  nothing checks the moving parts against each other or other mechanisms.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).
-* Where the work stands (27 Dec): 0.99.22 to 0.99.32 cover steps 4, 5 (94), 6
-  (108), 8 (slots) and all of step 9 bar 44 (missing: needs Kim's taken-apart
+* Where the work stands (27 Dec): 0.99.22 to 0.99.33 cover steps 4, 5 (94), 6
+  (bar 112), 8 (slots) and all of step 9 bar 44 (missing: needs Kim's taken-apart
   prototype). Full suite: all pass but `test_bouquet_v997.py`, which already
   fails on main. Nothing has been tried in real card or looked at in Blender's
-  viewport. Next: the rest of step 6 (105-107, 109-113), step 7, 86/91/92/101/102.
+  viewport. Next: step 7, 86/91/92/101/102, then 112.
   Step 10 templates: agree the choices with Kim first.
 * Kim reviewed step 10: templates for 70, 71, 72 (and 43), each with lots of
   adjustable choices, not fixed designs. Agree the choices with Kim first.

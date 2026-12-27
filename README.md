@@ -301,9 +301,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **0.99.33**: **Slide** gains seven linkage styles on paper hubs: turning and rocking pictures, a pull bar, a picture drawn through a slit, several arms, a swoop and a jointed chain (Birmingham 105-107, 109-111, 113).
 * **0.99.32**: a slot up a V-fold half, and jutting arms through slots.
 * **0.99.31**: crossed faces on a box fold (half slit or threaded).
-* **0.99.30**: straight-walled tubes narrowing or flaring at the top (funnels and bowls).
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

@@ -1156,6 +1156,31 @@ swings it from one side to the other, upright half way, and against the pull.
 how far below the slit the strip runs (nearer swings further). In card, cut a
 hole in a tongue on the strip and pass the arm's tabbed end through it.
 
+Seven more styles work parts on paper hubs from the same strip. **From Spine**
+and **Up the Page** place the main hub, **Pivot to Strip** how far the strip
+runs from it.
+
+* **Turning Picture** (105): a fan on a hub behind the page, seen through a
+  window. Draw several pictures round the fan. **Disc Radius** sizes it,
+  **Picture Width** the window.
+* **Rocking Picture** (110): the picture is on the front, on a hub through a
+  hole, with its arm behind.
+* **Pull Bar** (106): a bar joins the strip to a picture on a hub behind a
+  window, so it moves another way from the pull.
+* **Drawn Through a Slit** (107): a bar pushes a picture out of a slit, square
+  to the pull, and draws it back.
+* **Several Arms** (109): a disc turned by the strip swings one to three
+  **Arms**, each out through its own slit.
+* **Swoop** (113): a curved picture cut with its disc comes round out of a slit
+  that points at the hub. **Sweep Radius** and **Picture Width** size it.
+* **Jointed Chain** (111): three pieces hinged end to end, both ends on hubs in
+  the page and one end turned by the strip. **Limb Length** sizes them,
+  **Spread** how far apart the two page hubs are (towards the spine).
+
+In card: hubs are shown as single discs, so cut each as a pair joined through
+the hole, and cut the arm's end as a tab to pass through the strip's hole. The
+parts are plain shapes to draw on or trim.
+
 ### Pyramid on a V
 
 **Add > Pyramid on a V** (or a V-fold's **Shape**: Pyramid) is Birmingham 50: a

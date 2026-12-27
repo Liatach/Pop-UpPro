@@ -495,6 +495,42 @@ def _free_drivers(rig, pb, model, name, rest, pp, pf, s, t0, top=180.0):
             fc.update()
 
 
+def _planar_drivers(rig, pb, model, name, rest, pp, pf, s, t0, top):
+    """A flat part of a pull-strip linkage: its whole pose against the page,
+    tabulated over the pull as six driver curves."""
+    uid = model.panels[name].planar
+    keys, prev = [], None
+    ri = rest.inverted()
+    was = model.pull.get(uid, 0.0)
+    for i in range(65):
+        model.pull[uid] = i / 64.0
+        p_ = model.pull_q(uid, model.tmax)
+        K = scaled(ri @ pp @ model.rel(name, model.tmax) @ pf, s)
+        e = K.to_euler("YZX") if prev is None else K.to_euler("YZX", prev)
+        prev = e
+        keys.append((p_, K.to_translation(), e))
+    model.pull[uid] = was
+    if keys[0][0] > 1e-6:  # (before it rests on its pop-ups)
+        keys.insert(0, (0.0,) + keys[0][1:])
+    for path, k_ in (("location", 1), ("rotation_euler", 2)):
+        for i in range(3):
+            d = _fresh(pb.driver_add(path, i))
+            _pull_var(rig, d, uid, t0, top)
+            d.expression = "p"
+            fc = rig.animation_data.drivers.find(f'pose.bones["{pb.name}"].{path}', index=i)
+            kps = fc.keyframe_points
+            n = len(keys)
+            if len(kps) < n:
+                kps.add(n - len(kps))
+            while len(kps) > n:
+                kps.remove(kps[len(kps) - 1], fast=True)
+            for kp, key in zip(kps, keys):
+                kp.co = (key[0], key[k_][i])
+                kp.interpolation = "LINEAR"
+            fc.extrapolation = "CONSTANT"
+            fc.update()
+
+
 def pull_prop(uid):
     return f"pop_pull_{uid}"
 
@@ -652,6 +688,8 @@ def build_rig(scene, rig, model, layout, s, t0=0.0):
         pb.rotation_euler = e
         if getattr(p, "free", False):
             _free_drivers(rig, pb, model, name, rest, pp, panel_frame(p), s, t0, top)
+        elif getattr(p, "planar", None) is not None:
+            _planar_drivers(rig, pb, model, name, rest, pp, panel_frame(p), s, t0, top)
         elif p.hinge is not None and p.hinge.kind == "SLIDE":
             _slide_drivers(rig, pb, p.hinge, K, s, t0, top)
         elif p.hinge is not None:

@@ -2163,7 +2163,20 @@ class PopupMech(bpy.types.PropertyGroup):
         ("FLIP", "Flip-over Flap", "A flap that swings right over, away from the side the "
          "strip is pulled"),
         ("WAVE", "Waving Arm", "An arm that pivots at a slit and waves as the strip is "
-         "pulled")],
+         "pulled"),
+        ("PIVOT", "Turning Picture", "A picture on a hub behind the page, turned by its "
+         "arm in the strip, seen through a window"),
+        ("ROCK", "Rocking Picture", "A picture on the front, on a hub through the page, "
+         "rocking as the strip is pulled"),
+        ("BAR", "Pull Bar", "A picture behind a window, linked to the strip by a bar, so "
+         "it moves another way from the pull"),
+        ("RETRACT", "Drawn Through a Slit", "A bar from the strip pushes a picture out of a "
+         "slit, square to the pull"),
+        ("ARMS", "Several Arms", "A disc turned by the strip swings arms that come out "
+         "through slits"),
+        ("SWOOP", "Swoop", "A curved picture on a turning disc comes round out of a slit"),
+        ("DANCERS", "Jointed Chain", "Three pictures hinged end to end on hubs, one end "
+         "turned by the strip")],
         default="WINDOW")
     slide_bands: IntProperty(name="Bands", default=4, min=2, max=8, update=_changed)
     slide_show: FloatProperty(name="Out at Rest", default=10.0, soft_min=-40.0,
@@ -2177,6 +2190,7 @@ class PopupMech(bpy.types.PropertyGroup):
                                soft_max=60.0, update=_changed,
                                description="How far below the pivot the strip runs: "
                                "nearer makes the arm swing further")
+    link_arms: IntProperty(name="Arms", default=2, min=1, max=3, update=_changed)
     cross: FloatProperty(name="Cross Over", default=0.0, min=0.0, soft_max=80.0,
                          update=_changed, description="A glued box fold: its top and front "
                          "cut as two strips, each running on this far past the corner, "
@@ -2611,7 +2625,8 @@ class PopupMech(bpy.types.PropertyGroup):
                      collar_crenels=self.collar_crenels, collar_tiers=self.collar_tiers,
                      collar_alternate=self.collar_alternate)
         elif self.kind == "PULLSLIDE":
-            d.update(type="PULLSLIDE", side=self.side, x=self.x, slide_style=self.slide_style, slide_bands=self.slide_bands,
+            d.update(type="PULLSLIDE", side=self.side, x=self.x, slide_style=self.slide_style,
+                     link_arms=self.link_arms, slide_bands=self.slide_bands,
                      slide_show=self.slide_show, slide_turn=self.slide_turn, slide_reach=self.slide_reach, slide_shape=self.slide_shape,
                      slide_w=self.slide_w, slide_h=self.slide_h, slide_dir=self.slide_dir,
                      slide_travel=self.slide_travel, slide_cols=self.slide_cols,
