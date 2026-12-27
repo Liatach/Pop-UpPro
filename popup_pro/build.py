@@ -567,9 +567,26 @@ def _t_var(rig, d, hinge, t0, top):
     if g is None:
         _var(d, "t", "OBJECT", rig, '["pop_open"]')
         return open_expr(t0, top)
-    uid, amax = g
+    uid, amax, curve = g
     arm = rig.data
     prop = f"pop_gully_{uid}"
+    if prop not in arm and curve:  # (a flap the card works: its angle, tabulated)
+        arm[prop] = 0.0
+        path = f'["{prop}"]'
+        hd = _fresh(arm.driver_add(path))
+        _var(hd, "t", "OBJECT", rig, '["pop_open"]')
+        hd.expression = open_expr(t0, top)
+        fc = arm.animation_data.drivers.find(path)
+        kps = fc.keyframe_points
+        if len(kps) < len(curve):
+            kps.add(len(curve) - len(kps))
+        while len(kps) > len(curve):
+            kps.remove(kps[len(kps) - 1], fast=True)
+        for kp, (t, v) in zip(kps, curve):
+            kp.co = (t, v)
+            kp.interpolation = "LINEAR"
+        fc.extrapolation = "CONSTANT"
+        fc.update()
     if prop not in arm:
         # (straight from the Open and Pull sliders: a driver reading another
         # helper's driver may run before it and lag a step)
@@ -849,7 +866,12 @@ def rebuild(scene, force=False):
     # a stage opens and shuts with the carousel, which never squashes it shut
     t0 = model.close_angle(st.paper_thickness) if st.keep_open and not stage else 0.0
     rig["pop_close"] = t0
-    for uid in list(model.flaps) + list(model.pivots) + list(model.slides):
+    pulled = list(model.flaps) + list(model.pivots) + list(model.slides)
+    # (a slider left over from a style that had one: the card works this one now)
+    for k in [k for k in rig.keys() if k.startswith("pop_pull_")]:
+        if k not in {pull_prop(u) for u in pulled}:
+            del rig[k]
+    for uid in pulled:
         name = pull_prop(uid)
         try:
             rig[name] = min(1.0, max(0.0, float(rig.get(name, 0.0))))  # keep it a float

@@ -19,7 +19,7 @@ from .geom import v3
 
 # placed by what they stand in or join: never moved by Align
 FIXED = ("TETHER", "ROOF", "FRAME", "FLOOR", "CEILING", "PICTURE", "SLOT", "PULLSLIDE")
-_UID = re.compile(r"^(?:D45|[A-Za-z]+?)(\d+)[.a-z]")  # (D45: the double 45 fold)
+_UID = re.compile(r"^(?:D45|[A-Za-z]+?)(\d+)[.A-Za-z]")  # (D45: the double 45 fold)
 
 SLIT_MARGIN = 2.0  # mm of page kept past a flap's pull slit
 FOLD_HOW = ("START", "CENTRE", "END", "DISTRIBUTE")

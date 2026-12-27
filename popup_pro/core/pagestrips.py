@@ -215,6 +215,14 @@ class PageStrips:
             names = list(self.pieces[f"Auto{uid}Flap"].panels)
             for n_ in names[1:]:
                 self.fold_kind[frozenset((names[0], n_))] = "valley"
+            # the space between the flap and the page beyond its hinge opens as
+            # the card does: pop-ups stand in it (see Flaps._flap_gully)
+            U = Vector((sx, 0.0, 0.0))
+            Hd = Vector((0.0, sx, 0.0))  # (so the little card's face is up)
+            self._gully[uid] = dict(
+                page=this, H3=Vector((sx * x, y, 2 * TAB_LIFT)), U=U, Hd=Hd,
+                amax=math.degrees(flap(self.tmax)), a0=0.0, Lf=h, Wf=w, flap=names[0],
+                label=lab, angle=lambda t: math.degrees(flap(t)))
         if bow is not None:
             cells = _cuts(0.0, h)
             n = len(cells)
@@ -233,11 +241,11 @@ class PageStrips:
                 self._sheet(m, "Bow", "bowing piece", [_rect(a, b, -w / 2, w / 2)],
                             lambda t, i=i: band(t, i))
             self._joined(f"Auto{uid}Bow")
-            self._sheet(m, "Bow", "bowing piece", [_rect(-8.0, 0.0, -w / 2, w / 2)],
-                        lambda t: frame(Vector((sx * x, y, 3 * TAB_LIFT)),
-                                        Vector((sx, 0.0, 0.0)), side))
-            names = list(self.pieces[f"Auto{uid}Bow"].panels)
-            self.fold_kind[frozenset((names[0], names[-1]))] = "valley"
+            foot = self._sheet(m, "Foot", "bowing piece", [_rect(-8.0, 0.0, -w / 2, w / 2)],
+                               lambda t: frame(Vector((sx * x, y, 3 * TAB_LIFT)),
+                                               Vector((sx, 0.0, 0.0)), side))
+            first = self.pieces[f"Auto{uid}Bow"].panels[0]
+            self.fold_kind[frozenset((first, foot.name))] = "valley"
 
     def _shutters(self, m):
         """119: a strip folded into a box behind a window. Its two ends are
@@ -300,6 +308,7 @@ class PageStrips:
         names = list(self.pieces[f"Auto{uid}Main"].panels)
         for i, kind in enumerate(("mountain", "valley", "valley", "mountain")):
             self.fold_kind[frozenset(names[i:i + 2])] = kind
+        self.slides[uid] = dict(label=lab, travel=B)  # (it gets its Pull slider)
         # picture bars, hung through slots s from the walls' front creases
         for i in range(layers):
             s = B * (i + 1) / (layers + 1.0)

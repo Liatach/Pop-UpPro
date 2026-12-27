@@ -293,10 +293,10 @@ def host_items(self, context):
                                   f"a page, or on one of its 45° folds",
                                   "OUTLINER_OB_FORCE_FIELD", m.uid))
                 continue
-            if m.kind == "FLAP":
+            if _flaplike(m):
                 if self.kind in ("STANDUP", "BOX", "VFOLD", "CUBE", "TUBE", "PYRAMID"):
                     items.append((str(m.uid), m.label, f"In the gully between {m.label} "
-                                  f"and its page, rising as the flap is pulled",
+                                  f"and its page, rising as the flap does",
                                   "MOD_PHYSICS", m.uid))
                 continue
             if m.kind == "SWING":
@@ -369,12 +369,17 @@ def _host_get(self):
     return self.host_uid
 
 
+def _flaplike(m):
+    """A mechanism with a gully pop-ups can stand in (see core/model.py)."""
+    return m.kind == "FLAP" or m.kind == "PULLSLIDE" and m.slide_style == "AUTOFLAP"
+
+
 def fit_to_host(m, st):
     """Size a mechanism to sit inside the host-box fold it was just put on:
     half the host's panels, centred along it, so there's paper left round it
     to read as a step or an inset."""
     host = next((h for h in st.mechs if h.uid == m.host_uid), None)
-    if host is not None and host.kind == "FLAP":
+    if host is not None and _flaplike(host):
         # in the gully: its spine the flap's hinge (Width long), its pages
         # the flap and the page under it (Length deep)
         was = st.live
@@ -382,9 +387,11 @@ def fit_to_host(m, st):
         try:
             # (to one side of the pull strip, which is glued under the
             # middle of the flap)
-            Wf, Lf = host.width, host.length
-            y0 = 0.5 * Wf + 0.5 * min(host.strip, Wf - 2.0) + 3.0
-            room = max(6.0, Wf - y0 - 3.0)
+            auto = host.kind == "PULLSLIDE"
+            Wf, Lf = (host.slide_w, host.slide_h) if auto else (host.width, host.length)
+            Wf = max(Wf, 22.0) if auto else Wf
+            y0 = 0.5 * Wf + 0.5 * min(10.0 if auto else host.strip, Wf - 2.0) + 3.0
+            room = max(6.0, Wf - y0 - (7.0 if auto else 3.0))  # (leaving room for tabs)
             k = min(0.45 * Lf, room)
             m.y = round(y0, 1)
             if m.kind == "VFOLD":
@@ -1285,12 +1292,22 @@ def pic_faces(st, uid):
     if not meta:
         return out
     from .core.align import uid_of
+    ends = {}  # (strips and bows are built in short bands: just the last of each)
+    for p in meta["panels"]:
+        g = re.match(r"(Auto\d+(?:Strip|Bow))\.P(\d+)$", p["name"])
+        if g and p["kind"] != "tab":
+            ends[g[1]] = max(ends.get(g[1], 0), int(g[2]))
     for p in meta["panels"]:
         if p["kind"] == "tab" or re.search(r"\.Leg[LR]\d+$", p["name"]):
             continue  # (a back-to-back pair's bend: its top takes the pictures)
+        g = re.match(r"(Auto\d+(?:Strip|Flap|Bow))\.P(\d+)$", p["name"])
+        if g and int(g[2]) != ends.get(g[1], 0):
+            continue  # (and only the flap itself, not its tabs)
         u = uid_of(p["name"]) or 0
         if (uid == 0 and p["kind"] == "page") or (uid and u == uid and p["kind"] != "page"):
             label = p["label"].split(": ", 1)[-1]
+            if g and g[1] in ends:
+                label += "'s end"
             out.append((p["name"], label[:1].upper() + label[1:]))
     return out
 

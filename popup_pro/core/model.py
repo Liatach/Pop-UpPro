@@ -37,6 +37,7 @@ from .faces import Faces
 from .flaps import Flaps
 from .pivots import Pivots
 from .pullslides import PullSlides
+from .align import uid_of
 from .links import Links
 from .pagestrips import PageStrips
 from .tiers import Tiers
@@ -61,6 +62,13 @@ from .base import (arcade, _card, CARD_PRESETS, CORNERS, halfplanes, Hinge, Host
                    Panel, Piece, poly_area, round_arc, ROUND_DMAX, ROUND_FACETS, ROUND_FMAX,
                    _round_peak, _round_reach, SAMPLES, split_convex, T_MIN, TAB_LIFT,
                    unit2)
+
+
+def _flaplike(m):
+    """Whether pop-ups can stand in this mechanism's gully: a pull-tab flap,
+    or the flap the card swings by itself."""
+    return m is not None and (m["type"] == "FLAP" or m["type"] == "PULLSLIDE"
+                              and m.get("slide_style") == "AUTOFLAP")
 
 
 class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandUps, VFolds,
@@ -261,7 +269,7 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                           f"{'a rising sheet' if m['type'] == 'CROSS' else 'a V-fold or a box fold'}"
                           f"; pick one in Stands On; skipped")
                 ok = False
-            if h and by_uid.get(h, {}).get("type") == "FLAP":
+            if h and _flaplike(by_uid.get(h)):
                 # in a flap's gully: built with the flap (see Flaps._flap_gully)
                 if not visit(by_uid[h]):
                     ok = False
@@ -334,14 +342,17 @@ class Model(Arms, Heads, Slots, Swing, BoxFolds, BoxEnds, Faces, Folds45, StandU
                 seen.add(m["uid"])
                 h_ = m.get("host", 0)
                 hm = by_uid.get(h_) if h_ else None
-                if hm is not None and hm["type"] == "FLAP":
+                if _flaplike(hm):
+                    # (pasted on the flap or its strip itself: not in the gully)
+                    if m["type"] == "PICTURE" and uid_of(m.get("face") or "") == h_:
+                        return 0
                     return h_
                 m = hm
             return 0
 
         gully = {}  # flap uid -> what stands in its gully, hosts first
         for m in order:
-            if m["type"] != "FLAP":
+            if not _flaplike(m):
                 rf = flap_root(m)
                 if rf:
                     gully.setdefault(rf, []).append(m)

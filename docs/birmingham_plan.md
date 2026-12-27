@@ -73,6 +73,21 @@ fully judge that.
   designs: a template should be a set of choices and sizes that rebuild the
   model, not one fixed card.
 
+#### What Kim wants adjustable (28 Dec)
+
+* **70, aeroplane**, a base that also makes a bird, jet, biplane, triplane or shark:
+  nose pointed, flat or open; tail fins horizontal, vertical, both or neither; number of
+  wings; wing shape; number and position of struts along the wings; engine tubes that can
+  be closed at the front, so they can host a small pyramid or prop cone.
+* **71, ocean liner**: stern and transom depth and angle, set independently; number and
+  angle of exhaust tubes; deck height; an optional box on deck with tubes on top (the
+  classic Titanic shape); length along the fold, and so on.
+* **72, almost any quadruped**: head size and angle; neck length and diameter; body width,
+  length and height; optional ears on top or sides of the head; the head a host fold for
+  antlers or horns; mouth open or shut; the centre back crease a host fold for riders.
+
+44 waits until Kim is home with the prototype (a couple of days from 28 Dec).
+
 ### Step 11 review (Kim)
 
 * **78 (jack in the box):** two variants exist already. This arrangement does

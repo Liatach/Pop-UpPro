@@ -119,6 +119,10 @@ for style in styles:
         bpy.ops.popup.build()
     R = build.rebuild(sc, force=True)
     assert not st.warnings, (style, st.warnings)
+    if "pop_pull_%d" % uid in st.rig:  # (none left over from another style)
+        del st.rig["pop_pull_%d" % uid]
+    R = build.rebuild(sc, force=True)
+    assert build.pull_prop(uid) in st.rig, (style, "Pull slider")
     lay = build_layout(R)
     rig, card = st.rig, st.card
     me, s = card.data, 1.0 / st.mm_per_unit

@@ -81,7 +81,7 @@ m.slide_style = "BOW"
 m.slide_h = 40.0
 M = model()
 assert not M.warnings, M.warnings
-n = len([p for p in M.pieces[f"Auto{uid}Bow"].panels]) - 1
+n = len(M.pieces[f"Auto{uid}Bow"].panels)
 step = 40.0 / n
 for t, want in ((0.0, 40.0), (180.0, 40.0 - 2 * m.auto_reach)):
     a = on_page(M, "Bow", 0, 0.0, 0.0, t)
@@ -112,6 +112,10 @@ for style in ("AUTOSTRIP", "AUTOFLAP", "BOW", "SHUTTERS"):
         bpy.ops.popup.build()
     R = build.rebuild(sc, force=True)
     assert not st.warnings, (style, st.warnings)
+    if "pop_pull_%d" % uid in st.rig:  # (none left over from another style)
+        del st.rig["pop_pull_%d" % uid]
+    R = build.rebuild(sc, force=True)
+    assert (build.pull_prop(uid) in st.rig) == (style == "SHUTTERS"), (style, "Pull slider")
     lay = build_layout(R)
     rig, card = st.rig, st.card
     me, s = card.data, 1.0 / st.mm_per_unit

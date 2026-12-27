@@ -76,7 +76,10 @@ class Links:
         k["turn"] = lambda q: sign * math.atan(c * (q - 0.5))  # (of a pivot's tail)
         k["swing"] = math.atan(0.5 * c)
         k["sign"] = sign
+        n0 = len(self.order)
         getattr(self, f"_link_{style.lower()}")(k)
+        if len(self.order) > n0:  # (built: it gets its Pull slider)
+            self.slides[uid] = dict(label=lab, travel=travel)
 
     # ------------------------------------------------------- shared parts
     def _link_strip(self, k, S):

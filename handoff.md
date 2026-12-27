@@ -123,6 +123,14 @@ look wrong.
   the window, or nothing shows (white card on white card). `main` was pushed at 0.99.34 for
   Blender Extensions on Kim's say-so. Still asked for: the Automatic Strip and Flap as hosts
   for other mechanisms (not started).
+* 1.1.0: the Automatic Flap is a gully host (`_gully[uid]["angle"]`, tabulated gully driver
+  in `_t_var`), paste-ons on it and on the strip's end. Fixed: linkage and shutter styles
+  weren't in `model.slides`, so a fresh rig had no Pull slider (tests had set the property
+  themselves, hiding it). Kim's template brief for 70/71/72 is in the plan (step 10).
+  Next: Kim "happy with your suggestions": 86, 91, 92, 101, 102, then 112, 69, 58, then the
+  templates. 44 waits for Kim's prototype. `main` is at 1.0.0 (push it only when asked).
+  The ink/drawing tests (v59, v81, v97) now crash this container (EGL, illegal
+  instruction) with or without changes.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).

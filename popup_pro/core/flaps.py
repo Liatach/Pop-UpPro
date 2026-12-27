@@ -326,14 +326,22 @@ class Flaps:
         fl = self.panels[flap].asm
         Tm = self.tmax
         # its right page -> the flap's own pattern (any lift: they turn together)
-        self.pull[uid], was = 0.5, self.pull.get(uid, 0.0)
-        th = amax * self.pull_q(uid, Tm)
+        angle = G_.get("angle")  # (a flap the card works: its own angle at each opening)
+        if angle:
+            th = angle(Tm)
+        else:
+            was = self.pull.get(uid, 0.0)
+            self.pull[uid] = 0.5
+            th = amax * self.pull_q(uid, Tm)
         M_RF = fl(Tm).inverted() @ pa(Tm) @ Gm @ sub.panels["Page.R"].asm(th)
-        self.pull[uid] = was
+        if not angle:
+            self.pull[uid] = was
         tmin = sub.TABLE_T[0]
 
         def to_sub(t):
-            return max(tmin, amax * self.pull_q(uid, t))
+            return max(tmin, angle(t) if angle else amax * self.pull_q(uid, t))
+
+        curve = tuple((t, to_sub(t)) for t in self.TABLE_T) if angle else None
 
         import copy
         for name in sub.order:
@@ -353,7 +361,7 @@ class Flaps:
                     h.Hp = Gm @ h.Hp
                 elif sp.parent == "Page.R":
                     h.Hp = M_RF @ h.Hp
-                h.gully = (uid, amax)
+                h.gully = (uid, amax, curve)
                 p.hinge = h
             p.parent = {"Page.L": page, "Page.R": flap}.get(sp.parent, sp.parent)
             self.panels[name] = p
@@ -372,4 +380,5 @@ class Flaps:
                 self.warn(f"{lab}: pop-ups cut from the paper itself don't cut into a flap "
                           f"or its page (yet); glue them in")
                 break
-        self.flaps[uid]["gully"] = [k["uid"] for k in sub_mechs]
+        if uid in self.flaps:  # (a pull-tab flap: it rests on what stands in there)
+            self.flaps[uid]["gully"] = [k["uid"] for k in sub_mechs]

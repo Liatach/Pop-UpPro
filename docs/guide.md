@@ -1194,6 +1194,14 @@ one, and is drawn in twice that distance as the card opens.
   **From Spine**, which bows up. **Length** must be well over twice Glue from
   Spine.
 
+An **Automatic Flap** can host: pick it in a V-fold's, box fold's, stand-up's,
+cube's, tube's or pyramid's **Stands On** and it stands in the space between the
+flap and the page beyond its hinge, flat while the card is shut and rising as
+the flap swings. Keep it to one side of the strip (it's placed there for you),
+and give the flap the width for it (60 mm or so). A **Paste-on** can also be
+glued straight onto the flap, or onto the end of either automatic strip, which
+carries it across the page.
+
 **Shutter Scene** (119) is pulled from both sides: a window in the page, two
 shutters that slide apart, side walls that stand back to a deeper back panel,
 and one to three **Layers** of picture bars hung through slots in the walls.
