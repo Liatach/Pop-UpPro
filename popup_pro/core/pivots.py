@@ -97,6 +97,7 @@ class Pivots:
         thumb to the rim of the disc behind it."""
         lab = m["label"]
         rn = 0.5 * max(8.0, float(m.get("pivot_notch_size", 24.0)))
+        deep = float(m.get("pivot_notch_depth", 0.0) or 0.0) or rn
         x, y = B.col[3][0], B.col[3][1]  # (the axle, on the page)
         side = -1.0 if face == "Page.L" else 1.0
         # (how far, the notch's middle, the way into the page)
@@ -104,13 +105,13 @@ class Pivots:
                            (y, (x, 0.0), (0.0, 1.0)),
                            (self.H - y, (x, self.H), (0.0, -1.0)))
         along = (-inward[1], inward[0])
-        half = [(c[0] + rn * (math.cos(a) * along[0] + math.sin(a) * inward[0]),
-                 c[1] + rn * (math.cos(a) * along[1] + math.sin(a) * inward[1]))
+        half = [(c[0] + rn * math.cos(a) * along[0] + deep * math.sin(a) * inward[0],
+                 c[1] + rn * math.cos(a) * along[1] + deep * math.sin(a) * inward[1])
                 for a in (math.pi * k / 16 for k in range(17))]
-        if R - (d - rn) < 3.0:
+        if R - (d - deep) < 3.0:
             self.warn(f"{lab}: its disc doesn't reach the thumb notch (make it at least "
-                      f"{2.0 * (d - rn + 3.0):.0f} mm across, or move it nearer the edge)")
-        if d - rn < hub + 1.0:
+                      f"{2.0 * (d - deep + 3.0):.0f} mm across, or move it nearer the edge)")
+        if d - deep < hub + 1.0:
             self.warn(f"{lab}: the thumb notch uncovers the hub (make the notch smaller "
                       f"or move the disc in from the edge)")
         # (the notch as the windows see it: about the axle, in the disc's frame)

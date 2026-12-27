@@ -3,6 +3,7 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **1.0.0**: From testing 0.99.34. Pull and Turn tests sit at the top of the panel; **Pull Bar** and **Turning Picture** have shapes and windows that show them moving; **Shutter Scene** gets pull tabs on top of the page; the saw's flap stands in its teeth's way; **Jointed Chain** takes its second hub and limb lengths; thumb notches have a depth; pull strips have wider stops and guide straps.
 * **0.99.34**: Plan step 7. Slide gains **Automatic Strip** and **Automatic Flap** (Birmingham 116) and **Automatic Bow** (117), worked by the card's opening alone, and **Shutter Scene** (119); Slotted Piece gains **Slot Runs: Sawing Blade** (120).
 * **0.99.33**: Slide has seven more styles that work flat parts on paper hubs from the pull strip: **Turning Picture** behind a window (Birmingham 105), **Pull Bar** (106), **Drawn Through a Slit** (107), **Several Arms** (109), **Rocking Picture** (110), **Jointed Chain** (111) and **Swoop** (113).
 * **0.99.32**: Slotted Piece: **Slot Runs: Up a V-fold Half** stands a piece on a strip in front of a V-fold and through a slot up one half (Birmingham 61); **Upright** makes it an upright and an arm out through the slot (64).

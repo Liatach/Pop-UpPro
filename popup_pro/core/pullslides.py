@@ -8,7 +8,7 @@ from .base import Hinge, Panel, Piece, TAB_LIFT, poly_area
 from .geom import Z, ccw, frame, hinge_frame_2d
 from .pivots import _circle, _window
 
-STRAP, EAR_LONG, EAR_REACH, GLUE_END = 6.0, 4.0, 3.0, 8.0  # (the sleeve and stops)
+STRAP, EAR_LONG, EAR_REACH, GLUE_END = 9.0, 5.0, 4.5, 8.0  # (the sleeve and stops)
 FOOT, FOOT_DEEP, CUT_GAP = 6.0, 7.0, 0.4  # (the feet through a slot)
 
 
@@ -41,9 +41,10 @@ class PullSlides:
             for a_, b_ in (("GlueA", "Bridge"), ("Bridge", "GlueB")):
                 self.fold_kind[frozenset((f"{piece}.{a_}", f"{piece}.{b_}"))] = "skip"
 
-    def _slide_notch(self, page, mid, pdir, side, r, lab):
-        """A half-round bite in the page edge where the strip leaves."""
-        pts = [mid + r * (-pdir * _sin(k) + side * _cos(k)) for k in range(17)]
+    def _slide_notch(self, page, mid, pdir, side, r, deep, lab):
+        """A bite in the page edge where the strip leaves: r each side of the
+        strip, deep into the page."""
+        pts = [mid - pdir * (deep * _sin(k)) + side * (r * _cos(k)) for k in range(17)]
         self.carve("Card", [(p.x, p.y) for p in pts], {page}, lab)
 
     def _pull_slide(self, m):
@@ -126,11 +127,12 @@ class PullSlides:
         notch = 0.5 * float(m.get("pivot_notch_size", 24.0)) if m.get("pivot_notch") else 0.0
         if notch and notch < half + 2.0:
             notch = half + 2.0  # (room to get hold of the strip)
+        deep = (float(m.get("pivot_notch_depth", 0.0) or 0.0) or notch) if notch else 0.0
         # the strap's near side: far enough in that the ears ahead of it stay
         # under the page at full pull, if there's room for that
         # (of the windows; a wide sheet can't pass the strap, nor carry its stops)
         clear = front + travel + EAR_LONG if many and wide > half else front
-        nearest = E - max(1.0, notch + 1.0) - STRAP - EAR_LONG  # (by the edge)
+        nearest = E - max(1.0, deep + 1.0) - STRAP - EAR_LONG  # (by the edge)
         s0 = min(nearest, max(clear, nearest - travel))
         if s0 < clear:
             self.warn(f"{lab}: no room for its guide strap between the window and the "
@@ -194,7 +196,7 @@ class PullSlides:
         self._straps(uid, straps, page, under, lo, Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0)
 
         if notch:
-            self._slide_notch(page, C + E * pdir, pdir, side, notch, lab)
+            self._slide_notch(page, C + E * pdir, pdir, side, notch, deep, lab)
 
         # where each picture goes on the strip: what the window shows at rest
         # and pulled right out (printed as guides to draw inside)
@@ -272,7 +274,8 @@ class PullSlides:
         notch = 0.5 * float(m.get("pivot_notch_size", 24.0)) if m.get("pivot_notch") else 0.0
         if notch and notch < half + 2.0:
             notch = half + 2.0
-        nearest = E - max(1.0, notch + 1.0) - STRAP - EAR_LONG
+        deep = (float(m.get("pivot_notch_depth", 0.0) or 0.0) or notch) if notch else 0.0
+        nearest = E - max(1.0, deep + 1.0) - STRAP - EAR_LONG
         clear = max(ends[1] + 1.0, last + travel + EAR_LONG + 1.0)
         s0 = min(nearest, max(clear, nearest - travel))
         if s0 < clear:
@@ -345,7 +348,7 @@ class PullSlides:
         self._straps(uid, [(f"Strap{uid}", f"{lab} guide strap", s0, half + 0.5)], page, under,
                      lo, Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0)
         if notch:
-            self._slide_notch(page, C + E * pdir, pdir, side, notch, lab)
+            self._slide_notch(page, C + E * pdir, pdir, side, notch, deep, lab)
         self.slides[uid] = dict(label=lab, travel=travel)
 
     def _slit_slide(self, m):
@@ -424,7 +427,8 @@ class PullSlides:
         notch = 0.5 * float(m.get("pivot_notch_size", 24.0)) if m.get("pivot_notch") else 0.0
         if notch and notch < half + 2.0:
             notch = half + 2.0
-        nearest = E - max(1.0, notch + 1.0) - STRAP - EAR_LONG
+        deep = (float(m.get("pivot_notch_depth", 0.0) or 0.0) or notch) if notch else 0.0
+        nearest = E - max(1.0, deep + 1.0) - STRAP - EAR_LONG
         clear = max(tail + travel + EAR_LONG + 1.0, max(slits) + 2.0)
         s0 = min(nearest, max(clear, nearest - travel))
         if s0 < clear:
@@ -499,7 +503,7 @@ class PullSlides:
         self._straps(uid, [(f"Strap{uid}", f"{lab} guide strap", s0, half + 0.5)], page, under,
                      lo, Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0)
         if notch:
-            self._slide_notch(page, C + E * pdir, pdir, side, notch, lab)
+            self._slide_notch(page, C + E * pdir, pdir, side, notch, deep, lab)
         self.slides[uid] = dict(label=lab, travel=travel)
 
     def _flip(self, m):
@@ -568,7 +572,8 @@ class PullSlides:
         notch = 0.5 * float(m.get("pivot_notch_size", 24.0)) if m.get("pivot_notch") else 0.0
         if notch and notch < half + 2.0:
             notch = half + 2.0
-        nearest = E - max(1.0, notch + 1.0) - STRAP - EAR_LONG
+        deep = (float(m.get("pivot_notch_depth", 0.0) or 0.0) or notch) if notch else 0.0
+        nearest = E - max(1.0, deep + 1.0) - STRAP - EAR_LONG
         clear = j0 + travel + EAR_LONG + 2.0
         s0 = min(nearest, max(clear, nearest - travel))
         if s0 < clear:
@@ -645,7 +650,7 @@ class PullSlides:
         self._straps(uid, [(f"Strap{uid}", f"{lab} guide strap", s0, half + 0.5)], page, under,
                      lo, Matrix.Translation(-(th + TAB_LIFT) * Z) @ M0)
         if notch:
-            self._slide_notch(page, C + E * pdir, pdir, side, notch, lab)
+            self._slide_notch(page, C + E * pdir, pdir, side, notch, deep, lab)
         self.slides[uid] = dict(label=lab, travel=travel)
 
     def _wave(self, m):
@@ -710,7 +715,8 @@ class PullSlides:
         notch = 0.5 * float(m.get("pivot_notch_size", 24.0)) if m.get("pivot_notch") else 0.0
         if notch and notch < half + 2.0:
             notch = half + 2.0
-        nearest = E - max(1.0, notch + 1.0) - STRAP - EAR_LONG
+        deep = (float(m.get("pivot_notch_depth", 0.0) or 0.0) or notch) if notch else 0.0
+        nearest = E - max(1.0, deep + 1.0) - STRAP - EAR_LONG
         clear = max(0.5 * travel + 0.5 * tail_w + 4.0, lo + travel + EAR_LONG + 1.0)
         s0 = min(nearest, max(clear, nearest - travel))
         if s0 < clear:
@@ -778,7 +784,7 @@ class PullSlides:
         self._straps(uid, [(f"Strap{uid}", f"{lab} guide strap", s0, half + 0.5)], page, under,
                      lo, Ms)
         if notch:
-            self._slide_notch(page, S + E * pdir, pdir, side, notch, lab)
+            self._slide_notch(page, S + E * pdir, pdir, side, notch, deep, lab)
         self.slides[uid] = dict(label=lab, travel=travel)
 
     def _knee(self, m, rider, page, C, pdir, side, F, cross, travel, moving):

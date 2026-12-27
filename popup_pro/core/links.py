@@ -101,7 +101,8 @@ class Links:
             if k["m"].get("pivot_notch") else 0.0
         if notch and notch < half + 2.0:
             notch = half + 2.0
-        nearest = E - max(1.0, notch + 1.0) - STRAP - EAR_LONG
+        deep = (float(k["m"].get("pivot_notch_depth", 0.0) or 0.0) or notch) if notch else 0.0
+        nearest = E - max(1.0, deep + 1.0) - STRAP - EAR_LONG
         clear = max(0.5 * travel + 8.0, lo + travel + EAR_LONG + 1.0)
         s0 = min(nearest, max(clear, nearest - travel))
         if s0 < clear:
@@ -133,7 +134,7 @@ class Links:
         self._straps(uid, [(f"Strap{uid}", f"{lab} guide strap", s0, half + 0.5)], page, under,
                      lo, base)
         if notch:
-            self._slide_notch(page, S + E * pdir, pdir, side, notch, lab)
+            self._slide_notch(page, S + E * pdir, pdir, side, notch, deep, lab)
         return under
 
     def _part(self, k, name, label, polys, pose, kind="panel"):
@@ -235,8 +236,8 @@ class Links:
         O, u, h, w = k["O"], k["u"], k["h"], k["w"]
         R = max(18.0, h)
         side = Z.cross(u)
-        ww, wh = min(w, 1.2 * R), 0.35 * R
-        win = [O + side * sx * 0.5 * ww + u * (0.62 * R + sy * 0.5 * wh)
+        ww, wh = min(w, 1.2 * R), 12.0  # (over the rim, so its turning shows)
+        win = [O + side * sx * 0.5 * ww + u * (R - 3.0 + sy * 0.5 * wh)
                for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         if self.carve("Card", ccw([(p.x, p.y) for p in win]), {k["page"]}, k["lab"]) is None:
             return
@@ -245,7 +246,9 @@ class Links:
         # a round middle on the hub with the arm below, and a fan above it
         # for the pictures (clear of the strip)
         r = 8.0
-        inner, outer = _circle(r, 40), _circle(R, 40)
+        inner = _circle(r, 40)
+        outer = [(a * (1.0 - (i % 2) * 7.0 / R), b * (1.0 - (i % 2) * 7.0 / R))
+                 for i, (a, b) in enumerate(_circle(R, 40))]
         fan = [[inner[i % 40], outer[i % 40], outer[(i + 1) % 40], inner[(i + 1) % 40]]
                for i in range(-8, 8)]
         self._turner(k, "Disc", "picture fan", r, z, extra=fan)
@@ -289,14 +292,18 @@ class Links:
             self.warn(f"{k['lab']}: the bar can't follow that far; less Travel, or a wider "
                       f"picture (skipped)")
             return
-        win = [O + Z.cross(u) * sx * 0.3 * w + u * (0.5 * h + sy * 0.2 * h)
+        a0 = _ang(B0 - O)
+        swing = max(abs((_ang(joint(q) - O) - a0 + math.pi) % (2 * math.pi) - math.pi)
+                    for q in (0.0, 1.0))
+        half = h * math.sin(min(swing, 1.2)) + 6.0
+        win = [O + Z.cross(u) * sx * half + u * (0.8 * h + sy * (0.2 * h + 4.0))
                for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         if self.carve("Card", ccw([(p.x, p.y) for p in win]), {k["page"]}, k["lab"]) is None:
             return
         self._link_strip(k, S)
-        a0 = _ang(B0 - O)
         z = self._under(k)
-        self._part(k, "Image", "picture", [_rect(-w / 2, w / 2, -rb - 6.0, h)],
+        self._part(k, "Image", "picture", [_rect(-w / 2, w / 2, -rb - 6.0, 0.6 * h),
+                                           [(-w / 2, 0.6 * h), (w / 2, 0.6 * h), (0.0, h)]],
                    lambda q: (O, k["ang"] - math.pi / 2 + _ang(joint(q) - O) - a0, z))
         self._part(k, "Bar", "pull bar", [_rect(-4.0, length + 4.0, -4.0, 4.0)],
                    lambda q: (S + pdir * k["travel"] * (q - 0.5), _ang(
@@ -444,20 +451,32 @@ class Links:
         r = max(14.0, 0.7 * h)
         side = Vector((-1.0 if not k["left"] else 1.0, 0.0, 0.0))  # (to the spine)
         C = O + side * max(1.4 * r, k["w"])
+        m = k["m"]
+        x2, y2 = float(m.get("link_x2", 0.0) or 0.0), float(m.get("link_y2", 0.0) or 0.0)
+        if x2 > 0:
+            C.x = -x2 if k["left"] else x2
+        if y2 > 0:
+            C.y = y2
+        if (C - O).length < 10.0:
+            self.warn(f"{k['lab']}: its two page hubs are on top of each other; move the "
+                      f"second (skipped)")
+            return
+        r1 = float(m.get("link_l1", 0.0) or 0.0) or r
+        r3 = float(m.get("link_l3", 0.0) or 0.0) or r
         lean = math.radians(25.0) * (1.0 if side.cross(k["u"]).z > 0 else -1.0)
 
         def A(q):
-            return O + _dir(ang + lean + turn(q)) * r
+            return O + _dir(ang + lean + turn(q)) * r1
 
         A0 = A(0.5)
-        B0 = C + _dir(ang - lean) * r
+        B0 = C + _dir(ang - lean) * r3
         coupler = (B0 - A0).length
 
         def B(q):
             near, got = B0, None
             for i in range(25):
                 qq = 0.5 + (q - 0.5) * i / 24
-                got = _meet(A(qq), coupler, C, r, near)
+                got = _meet(A(qq), coupler, C, r3, near)
                 if got is None:
                     return None
                 near = got
@@ -477,8 +496,8 @@ class Links:
                     (L + e, e * 0.5), (L + e * 0.5, e), (-e * 0.5, e), (-e, e * 0.5)]
 
         for name, label, P, Q, z, L in (
-                ("One", "first picture", lambda q: O, A, 1, r),
-                ("Three", "third picture", lambda q: C, B, 2, r),
+                ("One", "first picture", lambda q: O, A, 1, r1),
+                ("Three", "third picture", lambda q: C, B, 2, r3),
                 ("Two", "middle picture", A, B, 3, coupler)):
             self._part(k, name, label, [limb(L, 12.0)],
                        lambda q, P=P, Q=Q, z=z: (P(q), _ang(Q(q) - P(q)), z * TAB_LIFT))

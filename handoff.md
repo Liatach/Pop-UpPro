@@ -118,6 +118,11 @@ look wrong.
   pull strip was needed: the strip runs straight from its glue to the slit, and the bow is
   3 mm flat bands. Not yet: 117's strip-above-the-page variant; pop-ups can't be built on
   the automatic flap; the strip isn't fit-checked; the shutter pull tabs are plain ends.
+* 1.0.0 (Kim: version numbers were getting silly; continue from 1.0): fixes from Kim's
+  viewport test of 0.99.34. Parts that move behind a window need a shape whose edge crosses
+  the window, or nothing shows (white card on white card). `main` was pushed at 0.99.34 for
+  Blender Extensions on Kim's say-so. Still asked for: the Automatic Strip and Flap as hosts
+  for other mechanisms (not started).
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).

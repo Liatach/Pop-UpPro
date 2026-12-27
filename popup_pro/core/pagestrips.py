@@ -251,12 +251,15 @@ class PageStrips:
         y = float(m["y"])
         A = max(16.0, float(m.get("slide_w", 30.0)))  # (the window's width)
         h = max(16.0, float(m.get("slide_h", 30.0)))
-        B, C = 0.5 * A, A + 6.0  # (a wall, a shutter)
+        B = 0.5 * A  # (a wall)
+        K = A + 8.0  # (the slits the pull tabs come up through, from the middle)
+        C = K - B - 1.0  # (a shutter: it never reaches its slit)
+        tail = B + 13.0  # (its pull tab beyond it)
         layers = max(1, min(3, int(m.get("link_arms", 2))))
         th = float(self.card.get("thickness", 0.0) or 0.0)
         z0 = -(th + 2 * TAB_LIFT)
         self.pull.setdefault(uid, 0.0)
-        reach = 1.5 * A + 6.0  # (from the middle to a tab's end, pulled)
+        reach = B + C + tail  # (from the middle to a tab's end, pulled)
         if not (reach <= float(m["x"]) + 0.5 and float(m["x"]) + reach <= self.W + 0.5
                 and 0.5 * h <= y <= self.H - 0.5 * h):
             self.warn(f"{lab}: its pull tabs don't fit; it needs {reach:.0f} mm each side "
@@ -315,9 +318,38 @@ class PageStrips:
                      _rect(-half, half, ym + 4.0, min(ym + 4.0 + 0.45 * h, h / 2))]
             self._sheet(m, f"Bar{i + 1}", f"picture bar {i + 1}", cells, hung, planar=True,
                         under=True)
+        # the pull tabs: under the page to their slits, then on top
+        th_ = max(10.0, 0.5 * h)
+        for sgn, name in ((-1.0, "Main"), (1.0, "Main")):
+            cut = _rect(X + sgn * K - 0.8, X + sgn * K + 0.8, y - th_ / 2 - 1.0,
+                        y + th_ / 2 + 1.0)
+            if self.carve("Card", cut, {page}, lab) is None:
+                return
+        for sgn in (-1.0, 1.0):
+            for a, b in _cuts(C, C + tail):
+                mid = 0.5 * (a + b)
+
+                def tab_pose(q, sgn=sgn, mid=mid):
+                    u, _ = shape(q)
+                    z = 2 * TAB_LIFT if u + mid > K else z0
+                    # (pattern x runs on from the shutter's end)
+                    return Matrix.Translation(Vector((X + sgn * (u - 2 * B), y, z)))
+
+                pa_, pb_ = sorted((sgn * (2 * B + a), sgn * (2 * B + b)))
+                self._sheet(m, "Main", "shutters and scene",
+                            [_rect(pa_, pb_, -th_ / 2, th_ / 2)], tab_pose, planar=True,
+                            under=True)
+        names = list(self.pieces[f"Auto{uid}Main"].panels)
+        half_ = (len(names) - 5) // 2
+        for run, end in ((names[5:5 + half_], names[0]), (names[5 + half_:], names[4])):
+            for a_, b_ in zip([end] + run, run):
+                self.fold_kind[frozenset((a_, b_))] = "skip"
+                self.soft.add(frozenset((a_, b_)))
         # sleeves beside the window, holding the shutters to the page
-        for i, c in enumerate((-(B + 4.0 + 0.5 * B), B + 4.0 + 0.5 * B)):
+        mid_ = 0.5 * (B + 4.0 + K - 3.0)
+        for i, c in enumerate((-mid_, mid_)):
             self._sheet(m, f"Sleeve{i + 1}", f"sleeve {i + 1}",
-                        [_rect(-B / 2, B / 2, -h / 2 - 12.0, h / 2 + 12.0)],
+                        [_rect(-(K - B - 7.0) / 2, (K - B - 7.0) / 2, -h / 2 - 12.0,
+                               h / 2 + 12.0)],
                         lambda q, c=c: Matrix.Translation(Vector((X + c, y, z0 - 3 * lift))),
                         planar=True, under=True)

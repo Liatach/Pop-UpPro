@@ -134,7 +134,7 @@ for c in [c for c in ui.classes if hasattr(c, "draw") and "_UL_" not in c.__name
 items = _props.host_items(mech(vu), bpy.context)
 assert any(i[0] == str(fu) for i in items)
 st.active = next(i for i, x in enumerate(st.mechs) if x.uid == fu)
-log = draw(ui.POPUP_PT_mechs)
+log = draw(ui.POPUP_PT_card)  # (up with the card's own sliders)
 assert any(e[1] == "operator" and e[2][0] == "popup.animate_pull" for e in log)
 
 # ---- a row of flaps comes hinged at the bottom

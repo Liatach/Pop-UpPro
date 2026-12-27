@@ -1418,6 +1418,9 @@ class PopupMech(bpy.types.PropertyGroup):
     pivot_notch_size: FloatProperty(name="Notch Width", default=24.0, min=8.0, soft_max=50.0,
                                     update=_changed, description="Across the bite, on the "
                                     "page's edge (mm)")
+    pivot_notch_depth: FloatProperty(name="Notch Depth", default=0.0, min=0.0, soft_max=30.0,
+                                     update=_changed, description="How far the bite goes "
+                                     "into the page (0: half its width)")
     pivot_win_at: FloatProperty(name="Rotate Around Axle", default=0.0, min=-180.0, max=180.0,
                                 update=_changed, description="Turns the windows together round "
                                 "the axle: degrees from up, anticlockwise")
@@ -2198,6 +2201,15 @@ class PopupMech(bpy.types.PropertyGroup):
     auto_reach: FloatProperty(name="Glue from Spine", default=8.0, min=4.0, soft_max=30.0,
                               update=_changed, description="Where the automatic strip is "
                               "glued on the other page: it is drawn in twice this far")
+    link_x2: FloatProperty(name="Second Hub From Spine", default=0.0, min=0.0, soft_max=300.0,
+                           update=_changed, description="Where the chain's other page hub "
+                           "is (0: beside the first, towards the spine)")
+    link_y2: FloatProperty(name="Second Hub Up", default=0.0, min=0.0, soft_max=400.0,
+                           update=_changed, description="(0: level with the first)")
+    link_l1: FloatProperty(name="First Limb", default=0.0, min=0.0, soft_max=100.0,
+                           update=_changed, description="From the first hub (0: Limb Length)")
+    link_l3: FloatProperty(name="Third Limb", default=0.0, min=0.0, soft_max=100.0,
+                           update=_changed, description="From the second hub (0: Limb Length)")
     link_arms: IntProperty(name="Arms", default=2, min=1, max=3, update=_changed)
     cross: FloatProperty(name="Cross Over", default=0.0, min=0.0, soft_max=80.0,
                          update=_changed, description="A glued box fold: its top and front "
@@ -2569,6 +2581,7 @@ class PopupMech(bpy.types.PropertyGroup):
                      pivot_win_at=self.pivot_win_at, pivot_win_place=self.pivot_win_place,
                      pivot_win_step=self.pivot_win_step, pivot_notch=self.pivot_notch,
                      pivot_notch_size=self.pivot_notch_size,
+                     pivot_notch_depth=self.pivot_notch_depth,
                      pivot_win_r1=self.pivot_win_r1, pivot_win_r2=self.pivot_win_r2,
                      pivot_win_r3=self.pivot_win_r3, pivot_win_r4=self.pivot_win_r4,
                      pivot_win_r5=self.pivot_win_r5)
@@ -2636,13 +2649,15 @@ class PopupMech(bpy.types.PropertyGroup):
                      collar_alternate=self.collar_alternate)
         elif self.kind == "PULLSLIDE":
             d.update(type="PULLSLIDE", side=self.side, x=self.x, slide_style=self.slide_style,
-                     link_arms=self.link_arms,
+                     link_arms=self.link_arms, link_x2=self.link_x2, link_y2=self.link_y2,
+                     link_l1=self.link_l1, link_l3=self.link_l3,
                      auto_reach=self.auto_reach, slide_bands=self.slide_bands,
                      slide_show=self.slide_show, slide_turn=self.slide_turn, slide_reach=self.slide_reach, slide_shape=self.slide_shape,
                      slide_w=self.slide_w, slide_h=self.slide_h, slide_dir=self.slide_dir,
                      slide_travel=self.slide_travel, slide_cols=self.slide_cols,
                      slide_rows=self.slide_rows, slide_gap=self.slide_gap, pull_out=self.pull_out,
-                     pivot_notch=self.pivot_notch, pivot_notch_size=self.pivot_notch_size)
+                     pivot_notch=self.pivot_notch, pivot_notch_size=self.pivot_notch_size,
+                     pivot_notch_depth=self.pivot_notch_depth)
         elif self.kind == "FLAP":
             d.update(type="FLAP", side=self.side, x=self.x, hinge=self.hinge,
                      width=self.width, length=self.length, angle=self.angle,

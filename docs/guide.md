@@ -1045,6 +1045,8 @@ angle. A flap only works with the spread open: its pull counts in full from
 pulled flap folds back down before the card can close on it. The movement
 test pulls every flap out and back in while the card holds open, and
 **Keyframe Pull Test** keys one flap from where the card next holds open.
+Each pulled or turned mechanism has its slider and that button at the top of
+the Pop-Up panel, under **Open**.
 The button shows red, with an orange swatch, when there's no pull test yet
 or it's out of date (**Update Pull Test**).
 
@@ -1099,7 +1101,8 @@ into the window in place of the first.
 * **Travel**: how far it slides. 0 is just past the window, so one picture
   changes right over to the other.
 * **Pull Tab**: how much strip sticks out past the edge when pushed home.
-* **Thumb Notch**: a half-round bite in the page edge to get hold of it.
+* **Thumb Notch**: a bite in the page edge to get hold of it, **Notch Width**
+  across and **Notch Depth** in (0: half round).
 * A **guide strap**, glued under the page either side of the strip, holds it
   up to the page. Ears on the strip meet the strap at each end of the travel.
   Lay the strip in place, then glue the strap over it (the reverse sheet
@@ -1175,7 +1178,10 @@ runs from it.
   that points at the hub. **Sweep Radius** and **Picture Width** size it.
 * **Jointed Chain** (111): three pieces hinged end to end, both ends on hubs in
   the page and one end turned by the strip. **Limb Length** sizes them,
-  **Spread** how far apart the two page hubs are (towards the spine).
+  **Spread** how far apart the two page hubs are (towards the spine). Or set
+  the second hub (**Second Hub From Spine**, **Second Hub Up**) and the
+  **First** and **Third Limb**; the middle one is made to fit. Checks says if
+  that chain would lock.
 
 Three styles need no pull at all: the card's opening works them. The strip is
 glued on the other page, **Glue from Spine** out, dives through a slit on this
@@ -1191,9 +1197,10 @@ one, and is drawn in twice that distance as the card opens.
 **Shutter Scene** (119) is pulled from both sides: a window in the page, two
 shutters that slide apart, side walls that stand back to a deeper back panel,
 and one to three **Layers** of picture bars hung through slots in the walls.
-**From Spine** and **Up the Page** place the window's middle; it needs room
-each side for the pulled tabs (one and a half window widths from the middle).
-It is all behind the page.
+**From Spine** and **Up the Page** place the window's middle. The shutters are
+behind the page; a tab from each comes up through a slit beside the window, and
+those two are what you pull. Each needs room for one and a half window widths
+plus 20 mm from the middle.
 
 In card: hubs are shown as single discs, so cut each as a pair joined through
 the hole, and cut the arm's end as a tab to pass through the strip's hole. The
@@ -1252,7 +1259,7 @@ there.
   window a **Step** further out than the one before (negative: nearer), so
   each shows its own ring of the disc; or **Set Each**, a distance for every
   window (0: Out From Axle).
-* **Thumb Notch**: a half-round bite, **Notch Width** across, out of the
+* **Thumb Notch**: a bite, **Notch Width** across and **Notch Depth** in (0: half round), out of the
   page's nearest open edge, to turn the disc with a thumb. The disc must
   reach at least 3 mm into it.
 
@@ -1894,7 +1901,7 @@ pokes through the other side, and Checks says so.
 **Slot Runs: Sawing Blade** (mechanism 120): a toothed blade glued on a page,
 **Glued From Spine** out, passes through a slot in a face of a box fold. As the
 card moves the slot slides along the blade, and its teeth rattle on the little
-flap cut below the slot. Glue the page nearest the face, or try the other:
+tongue of card left standing in their way at the slot's end. Glue the page nearest the face, or try the other:
 Checks says when it hardly saws. Cut the blade from a double thickness.
 
 ![A slotted piece out through a box fold's front, at 150, 90 and 40

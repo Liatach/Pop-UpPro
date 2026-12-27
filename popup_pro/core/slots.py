@@ -355,7 +355,7 @@ class Slots:
         """Birmingham 120: a toothed blade hinged on a page, parallel to the
         spine, through a slot in a face of a parallel fold. It turns to aim
         through the slot, and the slot slides along it as the card moves: the
-        teeth rattle on a flap left below the slot."""
+        teeth rattle on a flap left at the slot's end."""
         uid, lab = m["uid"], m["label"]
         fp = self.panels[face]
         sgp = -1.0 if page.name == "Page.L" else 1.0
@@ -391,11 +391,13 @@ class Slots:
             return
         if max(rs) - min(rs) < 3.0:
             self.warn(f"{lab}: it hardly saws from here; glue it nearer or further out")
-        half = 0.5 * w + 4.0  # (the blade, its teeth and a little)
+        # the slot takes the blade and stops half way up its teeth: from there
+        # a tongue of the face, cut free on three sides, stands in their way
+        lo, tip = -0.5 * w - 1.0, 0.5 * w + 0.6
         nrm = Vector((-u.y, u.x, 0.0))
-        cut = [(-half, -1.0), (half, -1.0), (half, 1.0), (-half, 1.0)]
-        flap = [(half - 7.0, -1.0), (half - 7.0, -7.0), (half - 6.6, -7.0), (half - 6.6, -1.4),
-                (half - 0.4, -1.4), (half - 0.4, -7.0), (half, -7.0), (half, -1.0)]
+        cut = [(lo, -1.0), (tip, -1.0), (tip, 1.0), (lo, 1.0)]
+        flap = [(tip + 10.0, -3.0), (tip, -3.0), (tip, 3.0), (tip + 10.0, 3.0),
+                (tip + 10.0, 2.6), (tip + 0.4, 2.6), (tip + 0.4, -2.6), (tip + 10.0, -2.6)]
         for outline in (cut, flap):
             self.slots.setdefault(fp.piece, []).append(
                 [(c_pat + a * u + b * nrm).to_2d()[:] for a, b in outline])
