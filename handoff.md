@@ -157,6 +157,12 @@ look wrong.
 * 1.5.0 (Kim builds in 160 gsm): the lily's four petals along the spine had their tips on the
   fold while opening, catching and pushing the bouquet past its glue points. `lily_spine`
   (default 0.75) shortens just those. Not yet confirmed in card; 0.65 if it still catches.
+* Open bug (Kim, 1 Jan 2027): the default lily's flowers pass through each other in the
+  movement test from frame 103 (about 57 degrees) to shut. Reproduced. Not new in 1.5.0: the
+  solver (`lilysolve.py`) only keeps petals apart near glued walls, never flower from flower.
+  Pages are not pierced (within 0.5 mm) and the rig follows the solver. Fix idea: a
+  petal-to-petal penalty, sides taken from the next state more open; `jac` colouring and
+  `lily_default.npz` need redoing.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).
