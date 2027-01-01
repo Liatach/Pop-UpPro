@@ -186,11 +186,11 @@ class POPUP_MT_add(bpy.types.Menu):
             ("Valley Floor (roof upside down)", "ROOF", "VALLEY")))
         two.separator()
         self._adds(two, "On a page or a face:", (
-            ("Pull-tab Flap", "FLAP"), ("Two Flaps on One Pull Strip", "FLAP", "ROW"),
+            ("Pull-tab Flap", "FLAP"),
             ("Deck Chair Flap (two planes)", "FLAP", "DECK"),
             ("Paste-on (card glued on a face)", "PICTURE"),
             ("Pivot (a disc turning on a hub)", "PIVOT"),
-            ("Slide (pull strip behind a window)", "PULLSLIDE"),
+            ("Pull Tab Mechs (19 styles)", "PULLSLIDE"),
             ("Slotted Piece (juts through a face)", "SLOT")))
 
     def draw_stage(self, lay, st):

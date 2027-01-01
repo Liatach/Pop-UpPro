@@ -148,5 +148,35 @@ for style in styles:
         assert export_svg.export(sc, os.path.join(td, "s.svg"))
     print(style, "joints hold, rig follows the pull")
 
+# the guide strap keeps out from under whatever turns behind the page
+for style in ("PIVOT", "ROCK", "ARMS", "SWOOP"):
+    st.mechs.clear()
+    bpy.ops.popup.add(kind="PULLSLIDE")
+    m = st.mechs[-1]
+    m.slide_style, m.x, m.y, m.slide_w, m.slide_h = style, 80.0, 100.0, 59.85, 41.91
+    m.slide_reach, m.slide_travel, m.pivot_notch = 20.0, 40.23, style == "PIVOT"
+    m.pivot_notch_size, m.pivot_notch_depth = 34.02, 3.36
+    M = Model(st.card_dict(), [m.to_dict()])
+    inv = M.panels["Page.R"].asm(M.tmax).inverted()
+    glued = [n for n in M.order if n.startswith("Strap") and ".Glue" in n]
+    turning = [n for n in M.order if n.startswith("Link") and M.panels[n].outside and
+               M.panels[n].kind != "hub"]
+    assert glued and turning, (style, M.warnings)
+
+    def box(n):
+        pts = [inv @ M.panels[n].asm(M.tmax) @ Vector((x, y, 0.0))
+               for p in M.panels[n].polys for x, y in p]
+        return [v.x for v in pts], [v.y for v in pts], pts
+
+    for i in range(11):
+        M.pull[m.uid] = i / 10.0
+        for g in glued:
+            gx, gy, _ = box(g)
+            for n in turning:
+                for v in box(n)[2]:
+                    assert not (min(gx) + 0.1 < v.x < max(gx) - 0.1 and
+                                min(gy) + 0.1 < v.y < max(gy) - 0.1), (style, i, n, g)
+    print(style, "clears its guide strap")
+
 addon.unregister()
 print("V9933 LINKS OK")

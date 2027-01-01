@@ -3,6 +3,7 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **1.3.1**: Delayed flaps all reach full lift, with a stronger catch; flaps are no longer stacked or dropped; the linkage styles’ guide strap keeps clear of the moving parts; **Slide** is renamed **Pull Tab Mechs**.
 * **1.3.0**: **Pull-tab Flap** gains **Delay**: further flaps on the same strip start later, one after another (Birmingham 101).
 * **1.2.0**: **Slide** gains a **Woven Slide** (Birmingham 86): the strip runs on top of the page between two slits.
 * **1.1.0**: The **Automatic Flap** hosts pop-ups between itself and the page, and takes paste-ons, as does the end of an automatic strip. Fixes the linkage styles and **Shutter Scene** losing their **Pull** slider on a freshly built card.

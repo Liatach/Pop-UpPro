@@ -1053,14 +1053,18 @@ or it's out of date (**Update Pull Test**).
 * **Flaps** (up to 4) puts more flaps in a row along the same pull strip,
   **Step** apart (0: just clear of each other). Each has its own slit, and
   its own short strip glued on to the pull strip under the page, so they
-  all lift together. **Two Flaps on One Pull Strip** in the + menu sets up
-  two.
+  all lift together. They are never stacked: if they wouldn't fit before the
+  edge at that spacing they're closed up (with a warning if they then overlap).
 * **Delay** (101) makes each further flap start that much later in the pull.
-  Its strip isn't glued on: a neck passes through a window in the pull strip
+  Its strip isn't glued to the pull strip: a neck passes through a window in it
   and a wider end folds out under it, so the pull strip slides past until the
-  window's end catches it. A later flap ends lower than the one before. (The
-  book does this with a pocket and a lever, which also lets the first flap
-  stop while the second carries on; here the first keeps rising.)
+  window's end catches it. The later flap's strip is glued nearer its hinge, so
+  every flap still reaches the full **Lift** at full pull (the first flap's
+  **Glue Point** moves out if the wait needs a longer pull). With a delay the
+  pull strip is 18 mm wide, to leave strong paper beside the windows, so the
+  flaps must be at least 20 mm wide. (The book does this with a pocket and a
+  lever, which also lets the first flap stop while the second carries on; here
+  the first keeps rising.)
 * **Guide Strap and Stops** keeps a long pull tab straight and stops it
   being over-drawn: a strap, glued down under the page either side of the
   strip near the card's edge, and ears on the strip. The ears behind the
@@ -1092,7 +1096,7 @@ full](images/flap_gully.jpg)
 on Top**, **Knee**, **Growing Picture**, **Venetian Blind**, **Flip-over Flap** or
 **Waving Arm** (at the end).
 
-Birmingham 84. **Add > Slide** cuts a window in a page and runs a strip under
+Birmingham 84. **Add > Pull Tab Mechs (19 styles)** cuts a window in a page and runs a strip under
 it. The strip carries two pictures side by side: pulling it slides the second
 into the window in place of the first.
 

@@ -136,6 +136,10 @@ look wrong.
 * 1.3.0: FLAP `flap_delay` (101): waiting flaps are `planar` (tabulated over the pull), a hook
   through a window in the main strip. Next: 102, 91, 92, then 112. Kim will test 1.2.0/1.3.0
   before `main` is updated.
+* 1.3.1 (Kim tested 1.3.0): delayed flaps glued per flap so all reach Lift, 18 mm catch strip;
+  flap Step never stacks; `_clear_strap` (links.py) moves strap and stops past moving parts;
+  Slide renamed "Pull Tab Mechs (19 styles)"; "Two Flaps" menu entry removed (op variant kept).
+  Kim: Pull Bar fully functional, Woven Slide "perfect".
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).

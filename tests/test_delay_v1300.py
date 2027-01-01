@@ -70,10 +70,31 @@ for side, n in (("R", 2), ("L", 3)):
     low = seen[1]
     assert low[0] > 8.0 and all(a < 0.5 for a in low[1:]), (side, low)
     assert all(a > b + 8.0 for a, b in zip(seen[2], seen[2][1:])), (side, seen[2])
-    assert seen[3][-1] > 40.0 and seen[3][0] > seen[3][-1], (side, seen[3])
+    assert all(abs(a - 120.0) < 1.0 for a in seen[3]), (side, seen[3])  # all reach Lift
     with tempfile.TemporaryDirectory() as td:
         assert export_svg.export(sc, os.path.join(td, "s.svg"))
     print(side, n, "flaps lift one after another, rig follows", [round(a) for a in seen[3]])
+
+# the windows leave 5 mm or more of strip either side
+under = R.panels[f"Pull{m.uid}.Under"]
+rails = [max(y for _, y in q) - min(y for _, y in q) for q in under.polys
+         if max(x for x, _ in q) - min(x for x, _ in q) > 60.0]
+assert len(rails) >= 2 and min(rails[:2]) >= 5.0, rails
+
+# flaps are never stacked: a tiny Step is opened out, and they close up to fit
+# rather than one being dropped
+for step, count in ((1.0, 2), (0.0, 3)):
+    st.mechs.clear()
+    bpy.ops.popup.add(kind="FLAP")
+    m = st.mechs[-1]
+    m.side, m.hinge, m.x, m.y, m.length, m.flaps, m.flap_step = \
+        "R", "RIGHT", 40.0, 60.0, 30.0, count, step
+    R = build.rebuild(sc, force=True)
+    flaps = [R.panels[n] for n in R.order if n.startswith("Flap") and n.endswith(".Flap")]
+    at = sorted((R.panels["Page.R"].asm(180.0).inverted() @ p.asm(180.0).translation).x
+                for p in flaps)
+    assert len(at) == count and all(b - a > 15.0 for a, b in zip(at, at[1:])), (step, at)
+print("catch strip strong, flaps kept apart")
 
 addon.unregister()
 print("V1300 DELAY OK")

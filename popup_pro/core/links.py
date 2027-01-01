@@ -13,7 +13,7 @@ from mathutils import Matrix, Vector
 from .base import Hinge, Panel, Piece, TAB_LIFT
 from .geom import Z, ccw, clip_halfplane, frame
 from .pivots import _circle
-from .pullslides import EAR_LONG, EAR_REACH, STRAP
+from .pullslides import EAR_LONG, EAR_REACH, GLUE_END, STRAP
 
 LINK_STYLES = ("PIVOT", "ROCK", "BAR", "RETRACT", "ARMS", "SWOOP", "DANCERS")
 
@@ -79,6 +79,7 @@ class Links:
         n0 = len(self.order)
         getattr(self, f"_link_{style.lower()}")(k)
         if len(self.order) > n0:  # (built: it gets its Pull slider)
+            self._clear_strap(k)
             self.slides[uid] = dict(label=lab, travel=travel)
 
     # ------------------------------------------------------- shared parts
@@ -138,7 +139,53 @@ class Links:
                      lo, base)
         if notch:
             self._slide_notch(page, S + E * pdir, pdir, side, notch, deep, lab)
+        k["strap"] = (S, s0, lo, nearest, half, under)
         return under
+
+    def _clear_strap(self, k):
+        """The guide strap's glued ends mustn't lie in the way of anything
+        turning behind the page: move it (and the strip's stops with it) towards
+        the edge, past all that the moving parts sweep."""
+        if "strap" not in k:
+            return
+        uid = k["uid"]
+        S, s0, lo, nearest, half, under = k["strap"]
+        pdir, side = k["pdir"], Z.cross(k["pdir"])
+        band = half + 0.5 + GLUE_END + 0.5
+        inv = self.panels[k["page"]].asm(self.tmax).inverted()
+        keep = dict(self.pull)
+        at = s0 - 0.5 * k["travel"]  # (the strap's near side, from S on the page)
+        need = at
+        for i in range(21):
+            self.pull[uid] = i / 20.0
+            for n in self.order:
+                p = self.panels[n]
+                if not (n.startswith(f"Link{uid}") and getattr(p, "outside", False)):
+                    continue
+                Mp = inv @ p.asm(self.tmax)
+                for poly in p.polys:
+                    pts = [Mp @ Vector((x, y, 0.0)) - S for x, y in poly]
+                    cut = [(v.dot(pdir), v.dot(side)) for v in pts]
+                    for s_ in (1.0, -1.0):  # (only what's level with the strap)
+                        cut = clip_halfplane(cut, (0.0, s_), -band) if cut else cut
+                    if cut:
+                        need = max(need, max(x for x, _ in cut) + 1.0)
+        self.pull.clear()
+        self.pull.update(keep)
+        move = min(need, nearest) - at
+        if need > nearest + 1e-6:
+            self.warn(f"{k['lab']}: a moving part fouls its guide strap; move it "
+                      f"{need - nearest:.0f} mm further from the edge, or make it smaller")
+        if move <= 1e-6:
+            return
+
+        def along(poly):
+            return [(x + move, y) for x, y in poly]
+
+        under.polys[2:6] = [along(q) for q in under.polys[2:6]]  # (the stops)
+        for n in self.order:
+            if n.startswith(f"Strap{uid}."):
+                self.panels[n].polys = [along(q) for q in self.panels[n].polys]
 
     def _part(self, k, name, label, polys, pose, kind="panel"):
         """A flat part moving in the page's plane: pose(q) -> (origin, angle,

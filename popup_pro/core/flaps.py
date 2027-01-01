@@ -34,10 +34,17 @@ class Flaps:
         tb = min(float(m.get("tab", 10.0)), 30.0)
         amax = float(m.get("angle", 150.0))
         ws = min(float(m.get("strip", 10.0)), Wf - 2)
+        delayed = float(m.get("flap_delay", 0.0) or 0.0) > 0 and int(m.get("flaps", 1)) > 1
+        if delayed:  # (its windows need strong paper either side)
+            if Wf >= self.CATCH_STRIP + 2.0:
+                ws = max(ws, self.CATCH_STRIP)
+            else:
+                self.warn(f"{lab}: a delay needs flaps {self.CATCH_STRIP + 2:.0f} mm wide "
+                          f"or more")
+                delayed = False
         g = max(3.0, min(float(m.get("glue_at", 0.5 * Lf)), Lf - 2))
         gap = float(m.get("gap", 4.0))
         sl = tb + gap  # slit distance behind the hinge
-        gl = min(10.0, Lf - g + 0.0, 0.5 * g) if Lf - g > 1 else 1.0
         pdir = -U  # the flap swings over towards the pull
         H3 = Vector((hx, hy, 0.0))
         S3 = H3 - sl * U
@@ -82,7 +89,17 @@ class Flaps:
         # towards the pull, all lifting together
         n = max(1, min(4, int(m.get("flaps", 1))))
         step = float(m.get("flap_step", 0.0)) or (Lf + tb + gap + 6.0)
-        while n > 1 and (n - 1) * step > tt - 6.0:
+        # never one on top of another: each one's slit and hinge tab need room;
+        # and rather than drop a flap off the end, close them up to fit
+        least = tb + gap + 8.0
+        if n > 1 and step < least:
+            step = least
+        if n > 1 and (n - 1) * step > tt - 6.0 and (tt - 6.0) / (n - 1) >= least:
+            step = (tt - 6.0) / (n - 1)
+            if step < Lf + tb:
+                self.warn(f"{lab}: its flaps were closed up to {step:.0f} mm apart to fit "
+                          f"before the edge, so they overlap; shorten them or move it")
+        while n > 1 and (n - 1) * step > tt - 6.0 + 1e-6:
             n -= 1
             self.warn(f"{lab}: only {n} flap(s) fit along the strip before the card edge")
 
@@ -103,7 +120,40 @@ class Flaps:
         # the strip: glue end under the flap | link to the slit | under the page
         eps = 2 * TAB_LIFT
         zl = TAB_LIFT
-        glue_poly = [(-gl, -ws / 2), (0, -ws / 2), (0, ws / 2), (-gl, ws / 2)]
+
+        def travel_of(g_):  # strip drawn to lift a flap glued g_ up, all the way
+            return (sl + g_) - math.hypot(-sl - g_ * math.cos(A) - eps * math.sin(A),
+                                          -zl - g_ * math.sin(A) + eps * math.cos(A))
+
+        def glued_for(d):
+            lo_, hi_ = 0.0, Lf
+            for _ in range(50):
+                mid_ = 0.5 * (lo_ + hi_)
+                lo_, hi_ = (mid_, hi_) if travel_of(mid_) < d else (lo_, mid_)
+            return hi_
+
+        # 101: each further flap waits for Delay more of the pull, its strip's
+        # end sliding in a window in the main strip till that catches it. It is
+        # glued nearer its hinge, so it still reaches the full Lift; the first
+        # flap's glue point moves out if the wait needs a longer pull
+        neck = 5.0
+        jl = min(10.0, 0.6 * step)
+        wait = float(m.get("flap_delay", 0.0) or 0.0) if delayed and n > 1 else 0.0
+        if wait:
+            least_g = min(g, 4.0)
+            g_max = max(g, Lf - 2.0)
+            most = min((travel_of(g_max) - travel_of(least_g)) / (n - 1),
+                       (step - neck - 9.0) / (n - 1))
+            most = max(0.0, most)
+            if wait > most + 1e-6:
+                self.warn(f"{lab}: its flaps can't wait more than {most:.1f} mm; delaying "
+                          f"that much (longer flaps, or a wider Step, allow more)")
+                wait = most
+            need = travel_of(least_g) + (n - 1) * wait
+            if travel_of(g) < need:
+                g = min(g_max, glued_for(need))
+        glue_at = [g] + [glued_for(travel_of(g) - k * wait) if wait else g
+                         for k in range(1, n)]
 
         def vparts(th):
             # S - G in (U, Z) components
@@ -111,26 +161,10 @@ class Flaps:
             return (-sl - g * c_ - eps * s_, -zl - g * s_ + eps * c_)
 
         Lk = math.hypot(*vparts(0.0))
-        link_poly = [(0, -ws / 2), (Lk, -ws / 2), (Lk, ws / 2), (0, ws / 2)]
         under_poly = [(Lk, -ws / 2), (Lk + Lu, -ws / 2), (Lk + Lu, ws / 2), (Lk, ws / 2)]
 
         def d_of(q):
             return Lk - math.hypot(*vparts(th_of(q)))
-
-        # 101: each further flap waits for Delay more of the pull, its strip's
-        # end sliding in a window in the main strip till that catches it
-        wait = max(0.0, float(m.get("flap_delay", 0.0) or 0.0)) if n > 1 else 0.0
-        jl = min(10.0, 0.6 * step)
-        if wait:
-            full = Lk - math.hypot(*vparts(A))
-            most = max(0.0, min(0.7 * full / (n - 1), step - jl - 4.0))
-            if ws < 8.0:
-                self.warn(f"{lab}: a delay needs a strip 8 mm wide or more")
-                wait = 0.0
-            elif wait > most + 1e-6:
-                self.warn(f"{lab}: its flaps can't wait more than {most:.0f} mm; delaying "
-                          f"that much")
-                wait = most
 
         T = f"radians({amax:.6g}*p)"
         fn_link = (lambda q: math.atan2(vparts(th_of(q))[1], vparts(th_of(q))[0]) - th_of(q))
@@ -153,16 +187,19 @@ class Flaps:
             q = self.pull_q(uid, t)
             return pa(t) @ Matrix.Translation(d_of(q) * pdir) @ Mu0
 
-        def late(t, hold):  # (a waiting flap's angle)
-            L = Lk - max(0.0, d_of(self.pull_q(uid, t)) - hold)
-            if L >= Lk - 1e-9:
+        def late(t, g_, hold):  # (a waiting flap's angle, glued g_ up it)
+            full = math.hypot(sl + g_, zl - eps)
+            L = full - max(0.0, d_of(self.pull_q(uid, t)) - hold)
+            if L >= full - 1e-9:
                 return 0.0
-            c_ = (L * L - K0) / math.hypot(Kc, Ks)
-            return max(0.0, math.atan2(Ks, Kc) + math.acos(max(-1.0, min(1.0, c_))))
+            k0 = sl * sl + g_ * g_ + eps * eps + zl * zl
+            kc, ks = 2 * sl * g_ - 2 * zl * eps, 2 * sl * eps + 2 * zl * g_
+            c_ = (L * L - k0) / math.hypot(kc, ks)
+            return max(0.0, math.atan2(ks, kc) + math.acos(max(-1.0, min(1.0, c_))))
 
         # (the main strip, with a window for each waiting flap's strip)
-        wn = 0.5 * (ws - 4.0)
-        windows = [(Lk + k * step + jl - 3.0 - k * wait - 0.6, Lk + k * step + jl - 3.0 + 0.6)
+        wn = 3.5  # (the window's half width: the strip keeps 5 mm or more beside it)
+        windows = [(Lk + k * step + jl - neck - k * wait - 0.5, Lk + k * step + jl + 0.5)
                    for k in range(1, n)] if wait else []
         under_polys = [under_poly]
         if windows:
@@ -194,9 +231,12 @@ class Flaps:
             tab = self.add(Panel(f"{pfk}.Tab", pfk, "tab", [tab_poly],
                                  lambda t, Tt=Tt: pa(t) @ Tt, page, None, f"{lk}: hinge tab"))
 
+            gk = glue_at[k]
+            glk = min(10.0, Lf - gk, 0.5 * gk) if Lf - gk > 1 else 1.0
+            Lkk = math.hypot(sl + gk, zl - eps)
             if hold:
-                def th_now(t, hold=hold):
-                    return late(t, hold)
+                def th_now(t, gk=gk, hold=hold):
+                    return late(t, gk, hold)
             else:
                 th_now = theta
 
@@ -209,11 +249,11 @@ class Flaps:
                                                              fn=th_of, expr=T)),
                                   f"{lk}: flap"))
 
-            def Gs(th, Hk=Hk):
+            def Gs(th, Hk=Hk, gk=gk):
                 """Glue point under the flap (just below its surface), in page coords."""
                 f = fdir(th)
                 nf = f.cross(Hd)
-                return Hk + zl * Z + g * f - eps * nf
+                return Hk + zl * Z + gk * f - eps * nf
 
             def asm_glue(t, Gs=Gs, th_now=th_now):
                 th = th_now(t)
@@ -223,9 +263,13 @@ class Flaps:
                 th = th_now(t)
                 return pa(t) @ frame(Gs(th), (Sk - Gs(th)).normalized(), Hd)
 
-            glue = self.add(Panel(f"{psk}.Glue", psk, "tab", [glue_poly], asm_glue, flap.name,
+            glue = self.add(Panel(f"{psk}.Glue", psk, "tab",
+                                  [[(-glk, -ws / 2), (0, -ws / 2), (0, ws / 2), (-glk, ws / 2)]],
+                                  asm_glue, flap.name,
                                   None, f"{lk}: strip glue end"))
-            link = self.add(Panel(f"{psk}.Link", psk, "panel", [link_poly], asm_link, glue.name,
+            link = self.add(Panel(f"{psk}.Link", psk, "panel",
+                                  [[(0, -ws / 2), (Lkk, -ws / 2), (Lkk, ws / 2),
+                                    (0, ws / 2)]], asm_link, glue.name,
                                   None if hold else
                                   Hinge(hl, hl, "PULL", dict(var="p", uid=uid, fn=fn_link,
                                                              expr=ex_link)),
@@ -241,8 +285,10 @@ class Flaps:
             else:
                 # its end glued on to the main strip, under it, where it
                 # comes through its own slit
-                join_poly = [(Lk, -ws / 2), (Lk + jl, -ws / 2), (Lk + jl, ws / 2), (Lk, ws / 2)]
-                Mk = Matrix.Translation(off + (th + TAB_LIFT) * Z) @ Mu0  # (page and strip)
+                e = Lkk + jl
+                join_poly = [(Lkk, -ws / 2), (e, -ws / 2), (e, ws / 2), (Lkk, ws / 2)]
+                Mk = (Matrix.Translation(off + (th + TAB_LIFT) * Z) @ Mu0  # (page and strip)
+                      @ Matrix.Translation((Lk - Lkk, 0.0, 0.0)))  # (from its own slit)
 
                 def asm_join(t, Mk=Mk, hold=hold):
                     went = max(0.0, d_of(self.pull_q(uid, t)) - hold)
@@ -250,13 +296,10 @@ class Flaps:
 
                 join_polys, kind, what = [join_poly], "tab", "strip glued to the pull strip"
                 if hold:  # (a neck through the window, a wider end under it)
-                    e = Lk + jl
-                    join_polys = [[(Lk, -ws / 2), (e - 3.0, -ws / 2), (e - 3.0, ws / 2),
-                                   (Lk, ws / 2)],
-                                  [(e - 3.0, 0.3 - wn), (e, 0.3 - wn), (e, wn - 0.3),
-                                   (e - 3.0, wn - 0.3)],
-                                  [(e, -ws / 2 + 0.5), (e + 4.0, -ws / 2 + 0.5),
-                                   (e + 4.0, ws / 2 - 0.5), (e, ws / 2 - 0.5)]]
+                    join_polys = [[(Lkk, -ws / 2), (e - neck, -ws / 2), (e - neck, ws / 2),
+                                   (Lkk, ws / 2)],
+                                  [(e - neck, -3.0), (e, -3.0), (e, 3.0), (e - neck, 3.0)],
+                                  [(e, -5.5), (e + 6.0, -5.5), (e + 6.0, 5.5), (e, 5.5)]]
                     kind, what = "panel", "strip hooked through the pull strip"
                 join = self.add(Panel(f"{psk}.Join", psk, kind, join_polys, asm_join, page,
                                       None if hold else
@@ -339,6 +382,7 @@ class Flaps:
                 break
 
     # ------------------------------------------------------- in a flap's gully
+    CATCH_STRIP = 18.0  # a pull strip with catch windows in it is this wide
     REST_GULLY = 4.0  # degrees a flap rests up on what stands in its gully
     GULLY_KINDS = ("VFOLD", "BOX", "STANDUP", "CUBE", "TUBE", "PYRAMID", "PICTURE")
 

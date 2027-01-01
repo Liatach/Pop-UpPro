@@ -143,7 +143,7 @@ KINDS = [
      "through a hole at its centre: a hub with arms and a cap, or a four pac-man paper "
      "fastener. It turns with its Turn slider, with the spread open", "DRIVER_ROTATIONAL_DIFFERENCE",
      29),
-    ("PULLSLIDE", "Slide", "A window in a page with a pull strip under it: pulling slides "
+    ("PULLSLIDE", "Pull Tab Mechs (19 styles)", "A window in a page with a pull strip under it: pulling slides "
      "a second picture into the window in place of the first. With its own Pull control",
      "CON_FOLLOWPATH", 33),
     ("VPLAT", "V-fold Platform", "Two matching V-folds, one behind the other, carrying "
