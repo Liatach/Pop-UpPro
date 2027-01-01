@@ -1844,6 +1844,11 @@ tabs are glued: 1 opens the tubes to regular hexagons with the card flat,
 less leaves them squeezed, more stretches them. **Page Tabs** fold **Out**,
 away from the tubes, or **In**, under them; **Tab Size** is their depth.
 
+With 2 or 3 rings the dome is wide, and flat hexagons can't cover a round one
+evenly: the two tubes the pages pull take most of the squeeze. Keep **Dome
+Curve** low (about 0.08 for 2 rings, 0.05 for 3); a warning says when they're
+badly out of shape.
+
 The pattern is one curved strip of six faces per tube, with its glue tab
 (closing the tube, behind its north-west face); the faces glued together
 have markers on the reverse sheet, and the assembly list says which tube
@@ -2333,7 +2338,9 @@ The **Export** panel (also shown in the file dialog) sets:
 * **Line Width** in mm, and **Dashed Folds** (turn off for cutting machines,
   which treat each dash as a separate cut).
 
-Sheet 1 is the card; loose pieces are packed onto further sheets. Each SVG
+Sheet 1 is the card; loose pieces are nested onto further sheets by their own
+shapes, turned a quarter at a time where it doesn't matter which way up they
+are, with at least 4 mm between them. Each SVG
 has Inkscape layers for art, sketch, glue, guides, valley, mountain, cut and
 labels. Folds and slits are read from the actual mesh, so hand-edited
 outlines print as edited. Glue guides (dotted) are drawn on whichever piece

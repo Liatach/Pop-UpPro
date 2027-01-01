@@ -301,9 +301,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **1.4.0**: Much tighter print layouts: pieces nest by shape.
 * **1.3.1**: Stronger delayed flaps that all reach full lift; Slide renamed Pull Tab Mechs; a clash fix for the linkage styles.
 * **1.3.0**: Delayed flaps: several on one strip can lift one after another (Birmingham 101).
-* **1.2.0**: A woven slide, running on top of the page between two slits (Birmingham 86).
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

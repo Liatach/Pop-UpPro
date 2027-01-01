@@ -71,9 +71,9 @@ for pt, (x, y) in zip(dr.strokes[0].points, ring):
 dr.strokes[0].cyclic = True
 build.rebuild(sc, force=True)
 assert [p for p, _ in holes.drawn(sc, *build.make_model(sc))] == [piece]
-# a new piece packed in first moves the stand-up along the sheet
+# a piece that grows bigger than the stand-up goes down first and moves it along
 box = next(m for m in st.mechs if m.kind == "BOX")  # an earlier piece grows
-box.height, box.depth = 60, 70
+box.height, box.depth = 90, 110
 build.rebuild(sc, force=True)
 model, layout = build.make_model(sc)
 assert layout["prints"][piece] != P, "layout did not move the piece (test setup)"

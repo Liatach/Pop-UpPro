@@ -140,6 +140,9 @@ look wrong.
   flap Step never stacks; `_clear_strap` (links.py) moves strap and stops past moving parts;
   Slide renamed "Pull Tab Mechs (19 styles)"; "Two Flaps" menu entry removed (op variant kept).
   Kim: Pull Bar fully functional, Woven Slide "perfect".
+* 1.4.0: core/layout.py nests by shape (raster + FFT, 2 mm cells, 4 mm gap, 4 turns unless
+  upright). Force Field warns when the pulled tubes are off regular by over 15 degrees
+  (Dome Curve is the cause; Kim is building one to check against card).
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).

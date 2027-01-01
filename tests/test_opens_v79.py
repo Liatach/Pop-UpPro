@@ -67,6 +67,8 @@ assert (fr.host_uid, fl.host_uid, ce.host_uid) == (0, 0, 0)  # straight in the c
 v = add("VFOLD")
 b = add("BOX")
 b.y = 150.0
+# (adding to the list can move what's in it: fetch them afresh)
+fr, fl, ce, v, b = st.mechs[:5]
 model = build.make_model(sc)[0]
 assert model.tmax == 120.0 and not model.warnings, model.warnings
 # the frame is Depth x sin(60) each side, and pulls flat exactly at 120

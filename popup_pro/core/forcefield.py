@@ -28,6 +28,19 @@ def solved(width, length, taper, spread, rings, ts):
     return hit
 
 
+def _off_regular(c, x):
+    """The worst corner turn of the pulled tubes, in degrees off 60."""
+    e, _ = c.creases(x.reshape(c.NF, cs.NPC)[:, 6])
+    worst = 0.0
+    for f, _, _ in c.pages:
+        E = [Vector(e[f, k].tolist()) for k in range(6)]
+        n = [E[k].cross(E[(k + 1) % 6]).normalized() for k in range(6)]
+        for k in range(6):
+            turn = math.degrees(n[k].angle(n[(k + 1) % 6], 0.0))
+            worst = max(worst, abs(turn - 60.0))
+    return worst
+
+
 class ForceFields:
     def _forcefield(self, m, host):
         """A force field: seven short hexagonal tubes on a hexagon across the
@@ -59,6 +72,16 @@ class ForceFields:
         reach = (0.87 * rings + 0.9) * Wd
         if host.is_spine and (y0 - reach < 0 or y0 + reach > self.H):
             self.warn(f"{lab}: may run off the card's top or bottom")
+        # the two tubes the pages pull: how far their corners are off a
+        # hexagon's 60 degrees, open (a rounder dome than flat hexagons can
+        # tile puts most of it on them)
+        off = _off_regular(c, xs[-1])
+        if off > 15.0 and tarr[-1] >= 179.0:  # (shut part way, squashed is right)
+            flatter = {1: 0.1, 2: 0.08, 3: 0.05}[rings]
+            self.warn(f"{lab}: the two tubes the pages pull are squeezed out of shape (up "
+                      f"to {off:.0f} degrees); "
+                      + (f"lower Dome Curve to about {flatter:g}" if taper > flatter + 1e-3
+                         else "bring Spread nearer 1"))
         self.forcefields[uid] = dict(c=c, ts=tarr, xs=xs)
         al, r1, r2 = c.al, c.rho1, c.rho2
 
