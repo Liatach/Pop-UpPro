@@ -161,6 +161,9 @@ look wrong.
   Rig bug, not the solver: free and planar bones used Euler angles, which lock at 90 degrees.
   Now quaternions (`_turn_of` in build.py). Still open: the lily solver never keeps one flower
   clear of another (only near glued walls), so petals overlap near shut.
+* Kim's card (1 Jan 2027): 1.5.1 fixed the passthroughs. Re-gluing the 59.47 lily 5 mm further
+  from the spine gave all the clearance needed (read as Spread about 1.58; the model is as
+  happy there as at 1.5). Default Spread not changed.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).
