@@ -143,6 +143,13 @@ look wrong.
 * 1.4.0: core/layout.py nests by shape (raster + FFT, 2 mm cells, 4 mm gap, 4 turns unless
   upright). Force Field warns when the pulled tubes are off regular by over 15 degrees
   (Dome Curve is the cause; Kim is building one to check against card).
+* Kim's card tests of 1.4.0 (1 Jan 2027, no code changed):
+  - Force field, 3 rings, Dome Curve 0.15: squeezed throughout and tending shut, worse than
+    the rigid model (which has no crease spring-back). To try: Spread 1.05, Dome Curve 0.05,
+    fewer rings. Don't change defaults until card says what works.
+  - Lily, Flower Size 59.47: petal tips creased on the card's fold when full open. The model
+    does not show it (nearest petals 10 mm above the fold), so no warning added yet.
+  - Print about 5 degrees skewed: the SVG's spine is exactly vertical; printer feed.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).
