@@ -1150,6 +1150,7 @@ class POPUP_PT_mechs(_Base, bpy.types.Panel):
         col.prop(m, "lily_size")
         col.prop(m, "lily_split")
         col.prop(m, "lily_width")
+        col.prop(m, "lily_spine")
         col.prop(m, "lily_glue")
         col.prop(m, "lily_spread")
         col.label(text="7 flowers, each cut from 8 segments", icon="INFO")

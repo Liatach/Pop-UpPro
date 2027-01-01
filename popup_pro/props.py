@@ -1506,6 +1506,10 @@ class PopupMech(bpy.types.PropertyGroup):
                               update=_changed, description="How wide the petals are at their "
                               "widest, as a share of their length (each stays inside its "
                               "eighth of the flower)")
+    lily_spine: FloatProperty(name="Spine Petals", default=0.75, min=0.55, max=1.0,
+                              update=_changed, description="Length of the four petals that "
+                              "lie along the fold, two at each end, as a share of the others. "
+                              "At full length their tips catch in the card's crease as it opens")
     lily_glue: FloatProperty(name="Glued Tips", default=0.4, min=0.3, max=0.5,
                              update=_changed, description="How much of each glued petal's "
                              "end is glued (to the page, or back to back to its neighbour), "
@@ -2551,7 +2555,7 @@ class PopupMech(bpy.types.PropertyGroup):
         elif self.kind == "BOUQUET":
             d.update(type="BOUQUET", lily_size=self.lily_size, lily_split=self.lily_split,
                      lily_width=self.lily_width, lily_spread=self.lily_spread,
-                     lily_glue=self.lily_glue)
+                     lily_glue=self.lily_glue, lily_spine=self.lily_spine)
         elif self.kind == "XFOLD":
             d.update(type="XFOLD", width=self.width, height=self.height, depth=self.depth,
                      xpairs=self.xpairs, xslit=self.xslit)

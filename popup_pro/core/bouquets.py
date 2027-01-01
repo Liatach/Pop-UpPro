@@ -39,6 +39,7 @@ class Bouquets:
         spread = float(m.get("lily_spread", 1.5)) * R
         width = float(m.get("lily_width", 0.42))
         glue = float(m.get("lily_glue", 0.4))
+        trim = max(0.55, min(1.0, float(m.get("lily_spine", 0.75))))
         rings = 1
         y0 = float(m.get("y", 0.5 * self.H))
         tmax = self.tmax
@@ -122,6 +123,8 @@ class Bouquets:
             return (A @ Bm.transposed()).to_4x4(), nk
 
         pet = ls.petal_outline(r0, R, width)
+        c_ = r0 * math.cos(AL / 2.0)
+        short = ls.petal_outline(r0, c_ + trim * (R - c_), width)
         joins_of = {}
         for (fa, ka, fb, kb) in b.joins:
             joins_of[(fa, ka)] = (fb, kb)
@@ -148,7 +151,10 @@ class Bouquets:
                 body.free = True
                 mid, acr = _ray((k + 0.5) * AL), _ray((k + 0.5) * AL + 0.5 * math.pi)
                 Mp = r0 * math.cos(AL / 2.0) * mid
-                poly = [tuple(Mp + s * mid + w * acr) for s, w in pet]
+                # (a free petal pointing along the fold: its tip would lie in the crease)
+                spine = ((f, k) not in joins_of and (f, k) not in pages and
+                         abs(b.pos[f][0] + ls.DIRS[k][0]) < 0.1)
+                poly = [tuple(Mp + s * mid + w * acr) for s, w in (short if spine else pet)]
 
                 def asm_p(t, f=f, k=k):
                     Wf, E, phi, phi2 = state(t)[f]
@@ -171,7 +177,6 @@ class Bouquets:
 
                 glued = (f, k) in pages or ((f, k) in joins_of and
                                             (f, k) < joins_of[(f, k)])
-                c_ = r0 * math.cos(AL / 2.0)
                 half = c_ + b.s1  # (it bends a second time halfway along)
                 cut = R - b.glue * (R - c_)  # (the glued end of the petal)
                 inner = clip_halfplane(poly, (-mid.x, -mid.y), -half)
