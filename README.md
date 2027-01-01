@@ -301,9 +301,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **1.5.1**: Lily petals no longer swing out of place as the card closes.
 * **1.5.0**: Lily petals along the fold are shorter, so they no longer catch.
 * **1.4.1**: A calmer force field warning, after a card test.
-* **1.4.0**: Much tighter print layouts: pieces nest by shape.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

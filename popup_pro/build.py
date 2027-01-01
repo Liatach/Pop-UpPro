@@ -465,19 +465,29 @@ def _driver(rig, pb, hinge, const, t0=0.0, top=180.0):
     return d
 
 
+def _turn_of(K, prev):
+    """K's turn as a quaternion, the same way round as prev. (Not Euler angles:
+    a part standing at 90 degrees to its parent's axis locks them, and it
+    swings wildly between the tabulated values.)"""
+    q = K.to_3x3().normalized().to_quaternion()
+    if prev is not None:
+        q.make_compatible(prev)
+    return q
+
+
 def _free_drivers(rig, pb, model, name, rest, pp, pf, s, t0, top=180.0):
     """A part glued to nothing (a bending strip's far end): its whole pose,
-    position and turn, tabulated every degree as six driver curves."""
+    position and turn, tabulated every degree as seven driver curves."""
     keys = []
     prev = None
     ri = rest.inverted()
     for tt in model.TABLE_T:
         K = scaled(ri @ pp @ model.rel(name, tt) @ pf, s)
-        e = K.to_euler("YZX") if prev is None else K.to_euler("YZX", prev)
+        e = _turn_of(K, prev)
         prev = e
         keys.append((tt, K.to_translation(), e))
-    for path, k_ in (("location", 1), ("rotation_euler", 2)):
-        for i in range(3):
+    for path, k_, size in (("location", 1, 3), ("rotation_quaternion", 2, 4)):
+        for i in range(size):
             d = _fresh(pb.driver_add(path, i))
             _var(d, "t", "OBJECT", rig, '["pop_open"]')
             d.expression = open_expr(t0, top)
@@ -497,7 +507,7 @@ def _free_drivers(rig, pb, model, name, rest, pp, pf, s, t0, top=180.0):
 
 def _planar_drivers(rig, pb, model, name, rest, pp, pf, s, t0, top):
     """A flat part of a pull-strip linkage: its whole pose against the page,
-    tabulated over the pull as six driver curves."""
+    tabulated over the pull as seven driver curves."""
     uid = model.panels[name].planar
     keys, prev = [], None
     ri = rest.inverted()
@@ -506,14 +516,14 @@ def _planar_drivers(rig, pb, model, name, rest, pp, pf, s, t0, top):
         model.pull[uid] = i / 64.0
         p_ = model.pull_q(uid, model.tmax)
         K = scaled(ri @ pp @ model.rel(name, model.tmax) @ pf, s)
-        e = K.to_euler("YZX") if prev is None else K.to_euler("YZX", prev)
+        e = _turn_of(K, prev)
         prev = e
         keys.append((p_, K.to_translation(), e))
     model.pull[uid] = was
     if keys[0][0] > 1e-6:  # (before it rests on its pop-ups)
         keys.insert(0, (0.0,) + keys[0][1:])
-    for path, k_ in (("location", 1), ("rotation_euler", 2)):
-        for i in range(3):
+    for path, k_, size in (("location", 1, 3), ("rotation_quaternion", 2, 4)):
+        for i in range(size):
             d = _fresh(pb.driver_add(path, i))
             _pull_var(rig, d, uid, t0, top)
             d.expression = "p"
@@ -703,6 +713,9 @@ def build_rig(scene, rig, model, layout, s, t0=0.0):
         e = K.to_euler("YZX")
         pb.location = K.to_translation()
         pb.rotation_euler = e
+        if getattr(p, "free", False) or getattr(p, "planar", None) is not None:
+            pb.rotation_mode = "QUATERNION"
+            pb.rotation_quaternion = _turn_of(K, None)
         if getattr(p, "free", False):
             _free_drivers(rig, pb, model, name, rest, pp, panel_frame(p), s, t0, top)
         elif getattr(p, "planar", None) is not None:

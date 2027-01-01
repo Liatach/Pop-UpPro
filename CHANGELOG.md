@@ -3,6 +3,7 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **1.5.1**: Lily petals and glued tips no longer swing out of place (even through the pages) as the card closes. Rebuild an existing card to get the fix.
 * **1.5.0**: **Lily Bouquet**: new **Spine Petals** setting. The four petals along the fold are now 75% length, so their tips no longer catch in the crease as the card opens.
 * **1.4.1**: **Force Field** only warns of squeezed tubes when badly out of shape (a card test showed 2 rings is fine).
 * **1.4.0**: The print layout nests pieces by their own shapes, often on half the sheets or fewer. **Force Field** warns when the tubes the pages pull are squeezed out of shape.
