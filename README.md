@@ -301,9 +301,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **1.5.2**: The lily bouquet opens a little wider: Spread starts at 1.618.
 * **1.5.1**: Lily petals no longer swing out of place as the card closes.
 * **1.5.0**: Lily petals along the fold are shorter, so they no longer catch.
-* **1.4.1**: A calmer force field warning, after a card test.
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

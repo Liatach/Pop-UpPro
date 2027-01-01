@@ -3,6 +3,7 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **1.5.2**: **Lily Bouquet**: **Spread** now starts at 1.618 (was 1.5), giving more clearance at the fold. A bouquet whose Spread you never changed takes the new value when rebuilt. Its movement is also smoother: a petal could jump to a different shape part way.
 * **1.5.1**: Lily petals and glued tips no longer swing out of place (even through the pages) as the card closes. Rebuild an existing card to get the fix.
 * **1.5.0**: **Lily Bouquet**: new **Spine Petals** setting. The four petals along the fold are now 75% length, so their tips no longer catch in the crease as the card opens.
 * **1.4.1**: **Force Field** only warns of squeezed tubes when badly out of shape (a card test showed 2 rings is fine).

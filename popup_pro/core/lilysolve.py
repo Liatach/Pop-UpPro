@@ -378,6 +378,15 @@ class Bouquet:
                         xj, cj = self.lm(xs[j], t, iters=40, tol=1e-5)
                         if sum(self.strain(xj, t)) < bad:
                             xs[i], cs[i], bad = xj, cj, sum(self.strain(xj, t))
+        # and once more down from the top, each from the one more open: where
+        # that gives a less bent shape the first pass was stuck (a petal
+        # folded the wrong way), which showed as a jump in the movement
+        for i in range(len(ts) - 2, -1, -1):
+            x, prev = xs[i + 1], ts[i + 1]
+            for k in range(1, 4):
+                x, c = self.lm(x, prev + (ts[i] - prev) * k / 3.0, iters=40, tol=1e-5)
+            if c < cs[i] and sum(self.strain(x, ts[i])) < max(1.0, sum(self.strain(xs[i], ts[i]))):
+                xs[i], cs[i] = x, c
         return np.array(xs), np.array(cs)
 
     def solve(self, ts):

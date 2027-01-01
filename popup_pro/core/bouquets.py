@@ -36,7 +36,7 @@ class Bouquets:
         uid, lab = m["uid"], m["label"]
         R = float(m.get("lily_size", 40.0))
         split = max(0.15, min(0.7, float(m.get("lily_split", 0.35))))
-        spread = float(m.get("lily_spread", 1.5)) * R
+        spread = float(m.get("lily_spread", 1.618)) * R
         width = float(m.get("lily_width", 0.42))
         glue = float(m.get("lily_glue", 0.4))
         trim = max(0.55, min(1.0, float(m.get("lily_spine", 0.75))))

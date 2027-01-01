@@ -1800,7 +1800,8 @@ stays inside its eighth of the flower), **Glued Tips** how much of each
 glued petal's end is glued (30 to 50% of its length; bigger takes the
 strain better), and **Spread** how far from the fold
 the two outer tips are glued, as a share of the flower size (1.45 to 1.75):
-further pulls the bouquet open wider. **Spine Petals** is the length of the
+further pulls the bouquet open wider (1.618, the golden ratio, to start).
+**Spine Petals** is the length of the
 four petals that lie along the fold, two at each end, as a share of the
 others (75% to start): at full length their tips catch in the crease as the
 card opens, so go shorter if yours still do. **Position** is where its
