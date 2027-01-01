@@ -1844,10 +1844,12 @@ tabs are glued: 1 opens the tubes to regular hexagons with the card flat,
 less leaves them squeezed, more stretches them. **Page Tabs** fold **Out**,
 away from the tubes, or **In**, under them; **Tab Size** is their depth.
 
-With 2 or 3 rings the dome is wide, and flat hexagons can't cover a round one
+With 3 rings the dome is wide, and flat hexagons can't cover a round one
 evenly: the two tubes the pages pull take most of the squeeze. Keep **Dome
-Curve** low (about 0.08 for 2 rings, 0.05 for 3); a warning says when they're
-badly out of shape.
+Curve** low (about 0.08 or less); a warning says when they're badly out of
+shape. In card, the creases want to spring shut and only two tubes are pulled,
+so a big force field may rest partly closed: crease each fold both ways before
+gluing, and use heavier card for the pages than for the tubes.
 
 The pattern is one curved strip of six faces per tube, with its glue tab
 (closing the tube, behind its north-west face); the faces glued together

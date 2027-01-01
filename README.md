@@ -301,9 +301,9 @@ Sunflower is a good way to make them.
 
 ## Version history
 
+* **1.4.1**: A calmer force field warning, after a card test.
 * **1.4.0**: Much tighter print layouts: pieces nest by shape.
 * **1.3.1**: Stronger delayed flaps that all reach full lift; Slide renamed Pull Tab Mechs; a clash fix for the linkage styles.
-* **1.3.0**: Delayed flaps: several on one strip can lift one after another (Birmingham 101).
 
 Earlier versions are in the [changelog](CHANGELOG.md).
 

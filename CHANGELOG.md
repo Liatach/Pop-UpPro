@@ -3,6 +3,7 @@
 Newest first. `python scripts/since_upload.py` shows what has changed since the
 last upload to GitHub.
 
+* **1.4.1**: **Force Field** only warns of squeezed tubes when badly out of shape (a card test showed 2 rings is fine).
 * **1.4.0**: The print layout nests pieces by their own shapes, often on half the sheets or fewer. **Force Field** warns when the tubes the pages pull are squeezed out of shape.
 * **1.3.1**: Delayed flaps all reach full lift, with a stronger catch; flaps are no longer stacked or dropped; the linkage styles’ guide strap keeps clear of the moving parts; **Slide** is renamed **Pull Tab Mechs**.
 * **1.3.0**: **Pull-tab Flap** gains **Delay**: further flaps on the same strip start later, one after another (Birmingham 101).

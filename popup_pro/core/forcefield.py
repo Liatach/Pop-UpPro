@@ -76,8 +76,8 @@ class ForceFields:
         # hexagon's 60 degrees, open (a rounder dome than flat hexagons can
         # tile puts most of it on them)
         off = _off_regular(c, xs[-1])
-        if off > 15.0 and tarr[-1] >= 179.0:  # (shut part way, squashed is right)
-            flatter = {1: 0.1, 2: 0.08, 3: 0.05}[rings]
+        if off > 30.0 and tarr[-1] >= 179.0:  # (shut part way, squashed is right)
+            flatter = {1: 0.15, 2: 0.15, 3: 0.08}[rings]
             self.warn(f"{lab}: the two tubes the pages pull are squeezed out of shape (up "
                       f"to {off:.0f} degrees); "
                       + (f"lower Dome Curve to about {flatter:g}" if taper > flatter + 1e-3

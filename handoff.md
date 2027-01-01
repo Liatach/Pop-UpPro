@@ -150,6 +150,10 @@ look wrong.
   - Lily, Flower Size 59.47: petal tips creased on the card's fold when full open. The model
     does not show it (nearest petals 10 mm above the fold), so no warning added yet.
   - Print about 5 degrees skewed: the SVG's spine is exactly vertical; printer feed.
+* 1.4.1: Kim's photos: a 19-tube field (Rings 2; Kim calls it "3 ring", counting the centre),
+  Dome Curve 0.15, is nearly regular hexagons held flat, and rests partly shut and squeezed
+  when let go (crease spring). Warning threshold raised to 30 degrees. Suggested trial: Spread
+  1.03, creases flexed both ways, heavier page card. Lily petal crease: not yet pinned down.
 * Kim reviewed plan step 9 (notes in the plan). Zig-zag and Quadrilaterals
   don't offer extra cuts and creases (an earlier note here calling that a bug
   was a misreading of `ui.py`).

@@ -34,6 +34,7 @@ def apart(a, b):
 
 for kind, kw, most in (("BOUQUET", {}, 1), ("FORCEFIELD", {}, 1),
                        ("FORCEFIELD", {"ff_rings": 2}, 2),
+                       ("FORCEFIELD", {"ff_rings": 3}, 4),
                        ("FORCEFIELD", {"ff_rings": 3, "ff_taper": 0.05}, 4)):
     st.mechs.clear()
     bpy.ops.popup.add(kind=kind)
@@ -42,7 +43,7 @@ for kind, kw, most in (("BOUQUET", {}, 1), ("FORCEFIELD", {}, 1),
         setattr(m, k, v)
     M = Model(st.card_dict(), [x.to_dict() for x in st.mechs])
     squeezed = any("squeezed" in w for w in M.warnings)
-    assert squeezed == (kw == {"ff_rings": 2}), (kind, kw, M.warnings)
+    assert squeezed == (kw == {"ff_rings": 3}), (kind, kw, M.warnings)
     L = build_layout(M)
     assert len(L["sheets"]) - 1 <= most, (kind, kw, len(L["sheets"]) - 1)
     placed = {}
